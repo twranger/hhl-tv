@@ -124,6 +124,10 @@
     .wall-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-bottom: .3em; }
     .wall-grade { width: 4.4em; -webkit-flex: none; flex: none; font-size: .9em; font-weight: 700; color: #8193A8; }
     .wall-grade.full { color: #E9B949; }
+    /* 賓果章：每排右邊固定留一欄，沒到齊就空著，格子才會上下對齊 */
+    .wall-stamp { width: 3.4em; -webkit-flex: none; flex: none; text-align: right; }
+    .wall-stamp span { display: inline-block; font-size: .78em; font-weight: 900; color: #E9B949; border: .12em solid #E9B949; border-radius: .3em;
+      padding: 0 .4em; line-height: 1.5em; letter-spacing: .08em; -webkit-transform: rotate(-6deg); transform: rotate(-6deg); }
     .wall-chips { -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex; }
     .wall-cell { -webkit-flex: none; flex: none; padding-right: .26em; -webkit-box-sizing: border-box; box-sizing: border-box; }
     .wall-chip { display: block; height: 1.62em; line-height: 1.5em; border-radius: .26em; text-align: center;
@@ -897,6 +901,7 @@
       for (i = 0; i < w.roster.length; i++) { g = String(w.roster[i]).split('-')[0]; (byGrade[g] = byGrade[g] || []).push(w.roster[i]); total++; }
       var most = 1;
       for (g = 1; g <= 6; g++) if (byGrade[g] && byGrade[g].length > most) most = byGrade[g].length;
+      var allSchool = total > 0;
       var cellW = (100 / Math.max(most, 10)).toFixed(3) + '%';
       for (g = 1; g <= 6; g++) {
         var list = byGrade[g];
@@ -904,15 +909,18 @@
         var chips = '', all = true;
         for (i = 0; i < list.length; i++) {
           var on = !!lit[list[i]];
-          if (!on) all = false;
+          if (!on) { all = false; allSchool = false; }
           chips += '<span class="wall-cell" style="width:' + cellW + '"><span class="wall-chip' + (on ? ' on' : '') + '">' + clsNo(list[i]) + '</span></span>';
         }
-        rows += '<div class="wall-row"><div class="wall-grade' + (all ? ' full' : '') + '">' + CN[g] + '年級</div><div class="wall-chips">' + chips + '</div></div>';
+        rows += '<div class="wall-row"><div class="wall-grade' + (all ? ' full' : '') + '">' + CN[g] + '年級</div><div class="wall-chips">' + chips + '</div>' +
+          '<div class="wall-stamp">' + (all ? '<span>賓果</span>' : '') + '</div></div>';
       }
       var foot = w.peak ? '<div class="wall-foot"><span>今天最熱鬧 ' + escapeHtml(w.peak.from) + '–' + escapeHtml(w.peak.to) + '</span>同時有 ' + w.peak.n + ' 個不同班級的學生在這邊相遇</div>' : '';
       return '<div class="slide slide-wall"><div class="wall-inner">' +
-        '<div class="wall-head"><div class="wall-title">今天，已經有 <b>' + w.lit.length + '</b> 個班級來過地下圖書室</div>' +
-        (total ? '<div class="wall-sub">全校 ' + total + ' 個班級，來過的班會亮起來</div>' : '') + '</div>' +
+        (allSchool
+          ? '<div class="wall-head"><div class="wall-title">今天，全校 <b>' + total + '</b> 個班級都來過了</div><div class="wall-sub">全校賓果！每一班都有同學來借書、還書</div></div>'
+          : '<div class="wall-head"><div class="wall-title">今天，已經有 <b>' + w.lit.length + '</b> 個班級來過地下圖書室</div>' +
+            (total ? '<div class="wall-sub">全校 ' + total + ' 個班級，來過的班會亮起來</div>' : '') + '</div>') +
         rows + foot + '</div></div>';
     }
     // 書塔：十本書疊起來，每本代表目標的十分之一；疊好的有顏色，還沒疊的是虛線。寬度、位置錯開，像真的書堆
