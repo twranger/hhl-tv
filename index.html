@@ -111,31 +111,38 @@
     .highlight-stamp { display: inline-block; color: #d32f2f; background: #fdfaf3; border: 4px solid #d32f2f; padding: 8px 30px; border-radius: 6px; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 65px; font-weight: 900; letter-spacing: 8px; -webkit-transform: rotate(-3deg); transform: rotate(-3deg); box-shadow: 3px 3px 0px rgba(211, 47, 47, 0.2); margin: 10px 0 25px 0; text-shadow: none; }
     .highlight-book { display: inline-block; font-size: 58px; color: #fffde7; font-weight: 900; text-shadow: 0 0 15px rgba(255, 249, 196, 0.6); margin: 10px 0 20px 0; padding: 0 10px; letter-spacing: 2px; }
 
-    /* 櫃台加強的電視牆投影片（2026-12-18）：班級點燈、海佃書塔、上月最大躍進班。資料由試算表從櫃台雲端拿，只有班級代碼與數字 */
-    .slide-wall { background: #0f1a2b; z-index: 10; }
+    /* 櫃台加強的電視牆投影片（2026-12-18）：班級點燈、海佃書塔、上月最大躍進班。資料由試算表從櫃台雲端拿，只有班級代碼與數字。
+       色票：墨藍底、紙色字、金色只給「有了／做到了」；不用發光、不用漸層。只用 flex（webOS 4 / Chromium 53）。 */
+    /* 尺寸全部跟著畫面高度縮放（1em ＝ 畫面高的 1/24，720p 約 30px、1080p 約 45px），不同電視看起來一樣 */
+    .slide-wall { background: #0D1522; color: #F4EAD5; z-index: 10; font-size: 4.1667vh; }
     .slide-wall.active { z-index: 10; }
-    .wall-inner { position: absolute; top: 96px; left: 6vw; right: 6vw; bottom: 96px; }
-    .wall-title { font-size: 46px; font-weight: 900; color: #fff6dd; line-height: 1.25; margin: 0 0 22px; }
-    .wall-title b { color: #f2c14e; }
-    .wall-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-bottom: 14px; }
-    .wall-grade { width: 150px; font-size: 30px; font-weight: 800; color: #9fb3c8; -webkit-flex: none; flex: none; }
-    .wall-grade.full { color: #f2c14e; }
-    .wall-chip { display: inline-block; width: 92px; height: 52px; line-height: 52px; margin-right: 12px; border-radius: 10px; text-align: center;
-      font-size: 28px; font-weight: 800; color: #5d6f85; border: 2px solid #34465c; -webkit-box-sizing: border-box; box-sizing: border-box; }
-    .wall-chip.narrow { width: 72px; margin-right: 6px; }
-    .wall-chips { white-space: nowrap; }
-    .wall-chip.on { background: #f2c14e; border-color: #f2c14e; color: #2a1d02; }
-    .wall-foot { position: absolute; left: 0; right: 0; bottom: 0; font-size: 34px; font-weight: 700; color: #e8dcc0; }
-    .tower { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; }
-    .tower-layer { position: absolute; left: 18%; right: 18%; height: 8.2%; border-radius: 6px; border: 3px solid #4a5d74; -webkit-box-sizing: border-box; box-sizing: border-box; }
-    .tower-layer.on { background: #f2c14e; border-color: #f2c14e; }
+    .wall-inner { position: absolute; top: 13.5vh; left: 6vw; right: 6vw; bottom: 12.5vh; }
+    .wall-head { margin-bottom: .75em; }
+    .wall-title { font-size: 1.55em; font-weight: 900; line-height: 1.2; margin: 0; letter-spacing: .03em; }
+    .wall-title b { color: #E9B949; }
+    .wall-sub { font-size: .82em; font-weight: 500; color: #8193A8; margin-top: .3em; letter-spacing: .04em; }
+    .wall-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-bottom: .3em; }
+    .wall-grade { width: 4.4em; -webkit-flex: none; flex: none; font-size: .9em; font-weight: 700; color: #8193A8; }
+    .wall-grade.full { color: #E9B949; }
+    .wall-chips { -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex; }
+    .wall-cell { -webkit-flex: none; flex: none; padding-right: .26em; -webkit-box-sizing: border-box; box-sizing: border-box; }
+    .wall-chip { display: block; height: 1.62em; line-height: 1.5em; border-radius: .26em; text-align: center;
+      font-size: .9em; font-weight: 800; color: #50627A; border: .07em solid #26354A; -webkit-box-sizing: border-box; box-sizing: border-box; }
+    .wall-chip.on { background: #E9B949; border-color: #E9B949; color: #24180A; }
+    .wall-foot { position: absolute; left: 0; right: 0; bottom: 0; padding-top: .55em; border-top: .07em solid #26354A; font-size: 1em; font-weight: 700; }
+    .wall-foot span { color: #8193A8; font-weight: 500; margin-right: .6em; }
+    .tower { position: absolute; left: 0; top: 4%; bottom: 0; width: 36%; }
+    .tower-book { position: absolute; height: 8.4%; border-radius: .2em; border: .07em dashed #2B3B52; -webkit-box-sizing: border-box; box-sizing: border-box; }
+    .tower-book.on { border-style: solid; }
     .tower-text { position: absolute; left: 42%; right: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
-    .tower-big { font-size: 64px; font-weight: 900; color: #fff6dd; line-height: 1.2; margin-bottom: 26px; }
-    .tower-big b { color: #f2c14e; }
-    .tower-line { font-size: 38px; font-weight: 700; color: #e8dcc0; line-height: 1.5; margin-bottom: 14px; }
-    .jump-row { font-size: 46px; font-weight: 800; color: #fff6dd; line-height: 1.6; }
-    .jump-row span { display: inline-block; width: 220px; color: #9fb3c8; font-weight: 700; }
-    .jump-row b { color: #f2c14e; margin-left: 24px; }
+    .tower-big { font-size: 2em; font-weight: 900; line-height: 1.25; margin-bottom: .5em; }
+    .tower-big b { color: #E9B949; }
+    .tower-line { font-size: 1.2em; font-weight: 700; line-height: 1.45; margin-bottom: .3em; }
+    .tower-line.muted { color: #8193A8; font-weight: 500; }
+    .jump-row { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; padding: .2em 0; border-bottom: .05em solid #1C2A3D; font-size: 1.1em; font-weight: 800; }
+    .jump-grade { width: 5.4em; color: #8193A8; font-weight: 700; font-size: .8em; }
+    .jump-cls { -webkit-flex: 1; flex: 1; }
+    .jump-d { color: #E9B949; }
     /* 一般投影片文字框 */
     .content {
       position: absolute; left: 6vw; bottom: 11vh; z-index: 25;
@@ -885,12 +892,12 @@
     function clsNo(code) { var p = String(code).split('-'); return Number(p[0]) * 100 + Number(p[1]); }
     function fmtNum(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
     function renderLights(w) {
-      var lit = {}, i, g, rows = '', byGrade = {};
+      var lit = {}, i, g, rows = '', byGrade = {}, total = 0;   // 名單（全校各班）由試算表依「各年級班級數」給，每學年不同
       for (i = 0; i < w.lit.length; i++) lit[w.lit[i]] = true;
-      for (i = 0; i < w.roster.length; i++) { g = String(w.roster[i]).split('-')[0]; (byGrade[g] = byGrade[g] || []).push(w.roster[i]); }
-      var most = 0;
+      for (i = 0; i < w.roster.length; i++) { g = String(w.roster[i]).split('-')[0]; (byGrade[g] = byGrade[g] || []).push(w.roster[i]); total++; }
+      var most = 1;
       for (g = 1; g <= 6; g++) if (byGrade[g] && byGrade[g].length > most) most = byGrade[g].length;
-      var narrow = most > 9 ? ' narrow' : '';
+      var cellW = (100 / Math.max(most, 10)).toFixed(3) + '%';
       for (g = 1; g <= 6; g++) {
         var list = byGrade[g];
         if (!list || !list.length) continue;
@@ -898,36 +905,43 @@
         for (i = 0; i < list.length; i++) {
           var on = !!lit[list[i]];
           if (!on) all = false;
-          chips += '<span class="wall-chip' + narrow + (on ? ' on' : '') + '">' + clsNo(list[i]) + '</span>';
+          chips += '<span class="wall-cell" style="width:' + cellW + '"><span class="wall-chip' + (on ? ' on' : '') + '">' + clsNo(list[i]) + '</span></span>';
         }
-        rows += '<div class="wall-row"><div class="wall-grade' + (all ? ' full' : '') + '">' + CN[g] + '年級</div><div>' + chips + '</div></div>';
+        rows += '<div class="wall-row"><div class="wall-grade' + (all ? ' full' : '') + '">' + CN[g] + '年級</div><div class="wall-chips">' + chips + '</div></div>';
       }
-      var foot = w.peak ? '今天最熱鬧：' + escapeHtml(w.peak.from) + '–' + escapeHtml(w.peak.to) + '，同時有 ' + w.peak.n + ' 個班級在圖書室相遇' : '';
+      var foot = w.peak ? '<div class="wall-foot"><span>今天最熱鬧 ' + escapeHtml(w.peak.from) + '–' + escapeHtml(w.peak.to) + '</span>同時有 ' + w.peak.n + ' 個不同班級的學生在這邊相遇</div>' : '';
       return '<div class="slide slide-wall"><div class="wall-inner">' +
-        '<div class="wall-title">今天已經有 <b>' + w.lit.length + '</b> 個班級來過地下圖書室</div>' + rows +
-        (foot ? '<div class="wall-foot">' + foot + '</div>' : '') + '</div></div>';
+        '<div class="wall-head"><div class="wall-title">今天，已經有 <b>' + w.lit.length + '</b> 個班級來過地下圖書室</div>' +
+        (total ? '<div class="wall-sub">全校 ' + total + ' 個班級，來過的班會亮起來</div>' : '') + '</div>' +
+        rows + foot + '</div></div>';
     }
+    // 書塔：十本書疊起來，每本代表目標的十分之一；疊好的有顏色，還沒疊的是虛線。寬度、位置錯開，像真的書堆
+    var BOOK_W = [86, 78, 82, 74, 80, 70, 76, 68, 72, 64], BOOK_X = [4, 10, 6, 13, 8, 16, 11, 18, 14, 20];
+    var BOOK_C = ['#E9B949', '#2F7F7A', '#D9A441', '#3E9A93', '#C9A15A', '#2F7F7A', '#E9B949', '#3E9A93', '#D9A441', '#C9A15A'];
     function renderTower(w) {
-      var goal = w.goal || 3000, layers = '', done = Math.min(10, Math.floor(w.out / (goal / 10)));
-      for (var i = 0; i < 10; i++) layers += '<div class="tower-layer' + (i < done ? ' on' : '') + '" style="bottom:' + (i * 9.6) + '%"></div>';
+      var goal = w.goal || 3000, done = Math.min(10, Math.floor(w.out / (goal / 10))), books = '';
+      for (var i = 0; i < 10; i++) {
+        var st = 'bottom:' + (i * 9.6) + '%;left:' + BOOK_X[i] + '%;width:' + BOOK_W[i] + '%;';
+        if (i < done) st += 'background:' + BOOK_C[i] + ';border-color:' + BOOK_C[i] + ';';
+        books += '<div class="tower-book' + (i < done ? ' on' : '') + '" style="' + st + '"></div>';
+      }
       var h = w.out * 0.015, b = Math.floor(h / (w.building || 10.5));
-      var line2 = '疊起來約 ' + fmtNum(h) + ' 公尺高', line3 = b >= 1 ? '比 ' + b + ' 棟海佃校舍還高' : '正從地下圖書室往上長高';
-      return '<div class="slide slide-wall"><div class="wall-inner"><div class="tower">' + layers + '</div><div class="tower-text">' +
-        '<div class="tower-big">這個月全校已經借了 <b>' + fmtNum(w.out) + '</b> 本書</div>' +
-        '<div class="tower-line">' + line2 + '</div>' +
-        '<div class="tower-line">' + line3 + '</div>' +
-        (w.saved ? '<div class="tower-line">等同幫全校家庭賺了約 ' + fmtNum(w.saved) + ' 元</div>' : '') +
+      return '<div class="slide slide-wall"><div class="wall-inner"><div class="tower">' + books + '</div><div class="tower-text">' +
+        '<div class="tower-big">這個月全校已經借了<br><b>' + fmtNum(w.out) + '</b> 本書</div>' +
+        '<div class="tower-line">疊起來約 ' + fmtNum(h) + ' 公尺高</div>' +
+        '<div class="tower-line">' + (b >= 1 ? '比 ' + b + ' 棟海佃校舍還高' : '正從地下圖書室往上長高') + '</div>' +
         '<div class="tower-line">書塔蓋到第 ' + done + ' 層，每層 ' + fmtNum(goal / 10) + ' 本</div>' +
+        (w.saved ? '<div class="tower-line muted">書價加起來約 ' + fmtNum(w.saved) + ' 元</div>' : '') +
         '</div></div></div>';
     }
     function renderJump(w) {
       var rows = '';
       for (var i = 0; i < w.list.length; i++) {
         var p = String(w.list[i].cls).split('-');
-        rows += '<div class="jump-row"><span>' + CN[Number(p[0])] + '年級</span>' + CN[Number(p[0])] + '年' + escapeHtml(cnNum(Number(p[1]))) + '班<b>＋' + w.list[i].d + ' 本</b></div>';
+        rows += '<div class="jump-row"><span class="jump-grade">' + CN[Number(p[0])] + '年級</span><span class="jump-cls">' + CN[Number(p[0])] + '年' + escapeHtml(cnNum(Number(p[1]))) + '班</span><span class="jump-d">多借 ' + w.list[i].d + ' 本</span></div>';
       }
       return '<div class="slide slide-wall"><div class="wall-inner">' +
-        '<div class="wall-title">上月最大躍進班：比前一個月多借了最多本</div>' + rows + '</div></div>';
+        '<div class="wall-head"><div class="wall-title">上月最大躍進班</div><div class="wall-sub">和前一個月比，多借最多本的班級</div></div>' + rows + '</div></div>';
     }
     function cnNum(n) { var d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; return n < 10 ? d[n] : n === 10 ? '十' : n < 20 ? '十' + d[n - 10] : d[Math.floor(n / 10)] + '十' + d[n % 10]; }
     function escapeHtml(str) { return String(str === 0 ? '0' : (str || '')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
