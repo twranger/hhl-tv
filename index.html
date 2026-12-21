@@ -142,23 +142,28 @@
       font-size: .88em; font-weight: 800; color: var(--quiet); border: .06em solid var(--line); -webkit-box-sizing: border-box; box-sizing: border-box; }
     .wall-chip.on { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
 
-    /* 海佃書塔：左邊一疊真的書從地下圖書室長上來，右邊一個大數字、一句比喻、離目標多遠 */
-    .tw-pile { position: absolute; left: 0; top: 0; bottom: 0; width: 34%; }
-    .tw-under { position: absolute; left: -6vw; right: -2em; bottom: -12vh; height: calc(12vh + 18%); background: var(--deep); border-top: .06em solid var(--line); }
-    .tw-under span { position: absolute; left: 6vw; bottom: 12vh; padding-bottom: .2em; font-size: .62em; font-weight: 700; color: var(--muted); letter-spacing: .3em; }
-    .tw-stack { position: absolute; left: 6%; right: 6%; bottom: 9%; top: 0; }
-    .tw-goal { position: absolute; left: -4%; right: -4%; border-top: .06em solid var(--quiet); }
-    .tw-goal span { position: absolute; right: 0; bottom: .25em; font-size: .6em; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
-    .tw-goal.done { border-top-color: var(--gold); }
-    .tw-goal.done span { color: var(--gold); }
+    /* 海佃書塔（12-21 第二版）：左邊「全校書堆」和世界知名建築站在同一條地面上、同比例對照；右邊大數字、超越了誰、小知識、下一站 */
+    .tw-stage { position: absolute; left: 0; top: 1.2em; bottom: 2.2em; width: 38%; }
+    .tw-ground { position: absolute; left: -6vw; right: -1em; bottom: 0; border-top: .06em solid var(--quiet); }
+    .tw-cols { position: absolute; left: 4%; right: 4%; top: 0; bottom: 0; display: -webkit-flex; display: flex; -webkit-align-items: flex-end; align-items: flex-end; }
+    .tw-col { position: relative; -webkit-flex: 1; flex: 1; height: 100%; }
+    .tw-pile { position: absolute; left: 12%; right: 12%; bottom: 0; }
     .tw-book { position: absolute; border-radius: .14em; -webkit-box-sizing: border-box; box-sizing: border-box; }
     .tw-book i { position: absolute; top: 22%; bottom: 22%; width: 3%; background: rgba(13,21,34,.28); }
-    .tw-text { position: absolute; left: 40%; right: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
-    .tw-lead { font-size: 1.3em; font-weight: 900; line-height: 1.3; }
-    .tw-num { font-size: 4.4em; font-weight: 900; line-height: 1.1; color: var(--gold); letter-spacing: -.01em; margin: .02em 0 .22em; white-space: nowrap; }
+    .tw-lm { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; }
+    .tw-lm svg { height: 100%; width: auto; display: inline-block; }
+    .tw-tag { position: absolute; left: 0; right: 0; text-align: center; font-size: .95em; font-weight: 700; color: var(--paper); white-space: nowrap; }
+    .tw-tag b { color: var(--gold); font-weight: 900; }
+    .tw-label { position: absolute; left: 0; right: 0; top: 100%; margin-top: .35em; text-align: center; font-size: .95em; font-weight: 900; color: var(--paper); white-space: nowrap; }
+    .tw-text { position: absolute; left: 42%; right: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
+    .tw-lead { font-size: 1.35em; font-weight: 900; line-height: 1.3; }
+    .tw-num { font-size: 4.4em; font-weight: 900; line-height: 1.1; color: var(--gold); letter-spacing: -.01em; margin: .02em 0 .16em; white-space: nowrap; }
     .tw-num small { font-size: .3em; color: var(--paper); margin-left: .25em; letter-spacing: 0; }
-    .tw-say { font-size: 1.15em; font-weight: 700; line-height: 1.45; }
-    .tw-goalline { font-size: .9em; font-weight: 500; color: var(--muted); line-height: 1.55; margin-top: .4em; }
+    .tw-say { font-size: 1.45em; font-weight: 900; line-height: 1.4; }
+    .tw-say b { color: var(--gold); }
+    .tw-fact { font-size: 1.1em; font-weight: 700; color: var(--paper); opacity: .86; line-height: 1.5; margin-top: .5em; }
+    .tw-next { font-size: 1.2em; font-weight: 700; line-height: 1.5; margin-top: .8em; padding-top: .55em; border-top: .06em solid var(--line); }
+    .tw-next b { color: var(--gold); }
 
     /* 上月最大躍進班：每個年級一班，金色長條的長度就是多借的本數 */
     .jp-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; height: 1.95em; }
@@ -213,6 +218,387 @@
     <div id="marqueeWrap"><div id="marquee">Hidden below, growing beyond.</div></div>
   </div>
 
+  <!-- 書塔對照用的 17 座世界知名建築（12-21 交接包 tv_book_tower/landmarks.js，ES5） -->
+  <script>
+/* 世界知名建築高度階梯資料與建築輪廓 SVG（嚴格遵守 ES5，相容 LG webOS 4 / Chromium 53）
+ * 所有建築 SVG 統一使用 viewBox="0 0 240 360"，底部基準線 y=356，最高點 y=12（有效高度 344 單位），
+ * 方便與左側「書塔長條」進行精確的同比例高度對照。
+ */
+(function (root) {
+  "use strict";
+
+  var LANDMARKS = [
+    {
+      id: "stonehenge",
+      name: "巨石陣",
+      country: "英國",
+      city: "威爾特郡",
+      heightM: 4,
+      year: "約西元前 2500 年",
+      intro: "史前人類在草原上立起的巨大環狀石陣，每年夏至日出時陽光會精準穿過石門正中央。",
+      funFact: "最重的單塊巨石重達 25 公噸，從數十公里外搬運而來。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<rect x="10" y="346" width="220" height="10" fill="#24344D"/>' +
+          '<rect x="26" y="130" width="32" height="216" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="182" y="130" width="32" height="216" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="64" y="68" width="38" height="278" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="138" y="68" width="38" height="278" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="46" y="12" width="148" height="56" rx="4" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="16" y="88" width="54" height="42" rx="3" fill="#162436" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="170" y="88" width="54" height="42" rx="3" fill="#162436" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<line x1="83" y1="88" x2="83" y2="330" stroke="#8193A8" stroke-width="1.5"/>' +
+          '<line x1="157" y1="88" x2="157" y2="330" stroke="#8193A8" stroke-width="1.5"/>' +
+        '</svg>'
+    },
+    {
+      id: "moai",
+      name: "復活節島摩艾石像",
+      country: "智利",
+      city: "復活節島",
+      heightM: 10,
+      year: "約 13–16 世紀",
+      intro: "拉帕努伊先民用火山岩雕出的神祕巨型人像，高挺鼻樑與深邃眼窩面向村落守護族人。",
+      funFact: "其實摩艾不只有頭，埋在地底下的身體和雙手一樣雕得非常精細。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<rect x="36" y="346" width="168" height="10" fill="#24344D"/>' +
+          '<path d="M56,346 L68,214 L82,200 L78,38 C78,20 90,12 114,12 L154,12 C168,12 174,24 172,46 L168,84 L196,158 L168,166 L164,196 L154,202 L162,216 L180,346 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M128,84 L170,84 L158,100 L132,100 Z" fill="#0D1522" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<line x1="138" y1="184" x2="164" y2="184" stroke="#E9B949" stroke-width="3"/>' +
+          '<path d="M90,104 L90,164 L106,164" fill="none" stroke="#8193A8" stroke-width="2.5"/>' +
+          '<path d="M84,236 L142,236 L142,324" fill="none" stroke="#8193A8" stroke-width="2"/>' +
+        '</svg>'
+    },
+    {
+      id: "parthenon",
+      name: "帕德嫩神殿",
+      country: "希臘",
+      city: "雅典",
+      heightM: 14,
+      year: "西元前 438 年完工",
+      intro: "聳立在雅典衛城山頂的古希臘大理石神殿，以完美黃金比例與雄偉列柱聞名於世。",
+      funFact: "為了讓視覺看起來筆直，每根石柱其實都悄悄雕成微彎的弧線。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<rect x="12" y="332" width="216" height="24" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="20" y="314" width="200" height="18" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<polygon points="14,104 120,12 226,104" fill="#1C2C42" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/>' +
+          '<polygon points="44,96 120,30 196,96" fill="#131F31" stroke="#8193A8" stroke-width="2"/>' +
+          '<rect x="22" y="104" width="196" height="26" fill="#162436" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="30" y="130" width="20" height="184" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="64" y="130" width="20" height="184" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="98" y="130" width="20" height="184" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="132" y="130" width="20" height="184" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="166" y="130" width="20" height="184" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="196" y="130" width="18" height="184" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+        '</svg>'
+    },
+    {
+      id: "itsukushima",
+      name: "嚴島神社大鳥居",
+      country: "日本",
+      city: "廣島",
+      heightM: 16,
+      year: "1875 年重建",
+      intro: "矗立在瀨戶內海潮間帶的巨大木造鳥居，漲潮時宛如漂浮在海面上的神祕大門。",
+      funFact: "大鳥居沒有打地基，全靠超過 60 公噸的自重與頂部填石穩穩站在海底。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<rect x="14" y="346" width="212" height="10" fill="#24344D"/>' +
+          '<path d="M12,18 C58,42 182,42 228,18 L220,52 C176,66 64,66 20,52 Z" fill="#E9B949" stroke="#F4EAD5" stroke-width="2"/>' +
+          '<rect x="30" y="96" width="180" height="22" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="108" y="56" width="24" height="40" fill="#162436" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="64" y="58" width="24" height="290" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="152" y="58" width="24" height="290" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="44" y="246" width="14" height="102" fill="#162436" stroke="#E9B949" stroke-width="2"/>' +
+          '<rect x="94" y="246" width="14" height="102" fill="#162436" stroke="#E9B949" stroke-width="2"/>' +
+          '<rect x="132" y="246" width="14" height="102" fill="#162436" stroke="#E9B949" stroke-width="2"/>' +
+          '<rect x="182" y="246" width="14" height="102" fill="#162436" stroke="#E9B949" stroke-width="2"/>' +
+          '<line x1="38" y1="246" x2="114" y2="246" stroke="#E9B949" stroke-width="3"/>' +
+          '<line x1="126" y1="246" x2="202" y2="246" stroke="#E9B949" stroke-width="3"/>' +
+        '</svg>'
+    },
+    {
+      id: "sphinx",
+      name: "人面獅身像",
+      country: "埃及",
+      city: "吉薩",
+      heightM: 20,
+      year: "約西元前 2500 年",
+      intro: "由一整塊巨大石灰岩雕成的古老守護神，靜靜守在金字塔前超過四千五百年。",
+      funFact: "身長約 73 公尺，臉龐寬度超過 4 公尺。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<rect x="14" y="346" width="212" height="10" fill="#24344D"/>' +
+          '<path d="M26,346 L26,282 C26,246 58,236 96,232 L134,228 L138,164 L126,154 L132,74 C134,34 150,12 170,12 C190,12 204,34 206,74 L214,154 L196,170 L194,254 L220,312 L222,346 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M138,76 L202,76 M136,102 L204,102 M134,128 L206,128" stroke="#8193A8" stroke-width="2"/>' +
+          '<rect x="148" y="308" width="70" height="38" fill="#162436" stroke="#E9B949" stroke-width="2.5"/>' +
+        '</svg>'
+    },
+    {
+      id: "christ",
+      name: "救世基督像",
+      country: "巴西",
+      city: "里約熱內盧",
+      heightM: 38,
+      year: "1931 年完工",
+      intro: "矗立在科科瓦多山頂的裝飾藝術風格雕像，張開雙臂俯瞰整座港灣城市。",
+      funFact: "雙手展開的寬度達 28 公尺，表層貼滿六百萬片皂石。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<rect x="70" y="294" width="100" height="62" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="82" y="266" width="76" height="28" fill="#162436" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<path d="M98,266 L104,104 L20,104 L20,82 L102,74 L106,46 C108,24 114,12 120,12 C126,12 132,24 134,46 L138,74 L220,82 L220,104 L136,104 L142,266 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/>' +
+          '<line x1="120" y1="98" x2="120" y2="262" stroke="#8193A8" stroke-width="2"/>' +
+        '</svg>'
+    },
+    {
+      id: "pisa",
+      name: "比薩斜塔",
+      country: "義大利",
+      city: "比薩",
+      heightM: 56,
+      year: "1372 年完工",
+      intro: "因為地基土質鬆軟而傾斜的白色大理石鐘樓，經過多次加固後成為世界奇觀。",
+      funFact: "塔身傾斜約 4 度，裡面共有 294 級螺旋階梯。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<rect x="28" y="348" width="184" height="8" fill="#24344D"/>' +
+          '<g transform="rotate(4 120 350)">' +
+            '<rect x="84" y="64" width="72" height="286" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+            '<rect x="96" y="14" width="48" height="50" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+            '<line x1="80" y1="104" x2="160" y2="104" stroke="#E9B949" stroke-width="3"/>' +
+            '<line x1="80" y1="144" x2="160" y2="144" stroke="#E9B949" stroke-width="3"/>' +
+            '<line x1="80" y1="184" x2="160" y2="184" stroke="#E9B949" stroke-width="3"/>' +
+            '<line x1="80" y1="224" x2="160" y2="224" stroke="#E9B949" stroke-width="3"/>' +
+            '<line x1="80" y1="264" x2="160" y2="264" stroke="#E9B949" stroke-width="3"/>' +
+            '<line x1="80" y1="304" x2="160" y2="304" stroke="#E9B949" stroke-width="3"/>' +
+            '<line x1="102" y1="68" x2="102" y2="344" stroke="#8193A8" stroke-width="1.5"/>' +
+            '<line x1="120" y1="68" x2="120" y2="344" stroke="#8193A8" stroke-width="1.5"/>' +
+            '<line x1="138" y1="68" x2="138" y2="344" stroke="#8193A8" stroke-width="1.5"/>' +
+          '</g>' +
+        '</svg>'
+    },
+    {
+      id: "sydney",
+      name: "雪梨歌劇院",
+      country: "澳洲",
+      city: "雪梨",
+      heightM: 65,
+      year: "1973 年啟用",
+      intro: "矗立在港灣邊的白色風帆建築，靈感來自剝開的橘子瓣，是二十世紀最具代表性的表演廳。",
+      funFact: "屋頂鋪滿超過一百萬片會隨陽光變色的瓷磚。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<rect x="12" y="316" width="216" height="40" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+          '<path d="M18,316 C28,200 68,94 114,14 C106,118 110,224 128,316 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M74,316 C88,214 128,124 176,66 C168,158 172,242 186,316 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M138,316 C152,244 182,188 222,150 C216,214 218,268 226,316 Z" fill="#162436" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M36,316 C48,236 74,176 96,136" fill="none" stroke="#8193A8" stroke-width="2"/>' +
+          '<path d="M98,316 C112,244 136,192 158,158" fill="none" stroke="#8193A8" stroke-width="2"/>' +
+        '</svg>'
+    },
+    {
+      id: "liberty",
+      name: "自由女神像",
+      country: "美國",
+      city: "紐約",
+      heightM: 93,
+      year: "1886 年落成",
+      intro: "法國贈送給美國的銅製巨像，高舉火炬象徵自由與友誼，迎接著每一艘進港的船隻。",
+      funFact: "王冠上的七道光芒代表世界七大洲與七大洋。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<polygon points="62,356 76,220 164,220 178,356" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="72" y="204" width="96" height="16" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<path d="M94,204 L98,108 L84,116 L76,104 L96,86 L108,84 L110,66 L128,66 L130,84 L144,86 L146,54 L142,32 L156,32 L152,54 L154,106 L142,118 L146,204 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/>' +
+          '<polygon points="149,12 143,28 155,28" fill="#E9B949"/>' +
+          '<path d="M104,64 L96,52 M112,60 L108,46 M120,58 L120,44 M128,60 L132,46 M136,64 L142,54" stroke="#E9B949" stroke-width="2"/>' +
+        '</svg>'
+    },
+    {
+      id: "pyramid",
+      name: "古夫大金字塔",
+      country: "埃及",
+      city: "吉薩",
+      heightM: 139,
+      year: "約西元前 2560 年",
+      intro: "古代世界七大奇蹟中唯一保存至今的宏偉陵墓，由超過兩百三十萬塊巨石精準堆砌而成。",
+      funFact: "曾經稱霸「世界最高建築」的寶座超過三千八百年。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<polygon points="16,356 120,14 224,356" fill="#1C2C42" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/>' +
+          '<polygon points="120,14 224,356 154,356" fill="#131F31"/>' +
+          '<line x1="120" y1="14" x2="154" y2="356" stroke="#E9B949" stroke-width="2"/>' +
+          '<line x1="94" y1="100" x2="146" y2="100" stroke="#8193A8" stroke-width="1.5"/>' +
+          '<line x1="72" y1="172" x2="168" y2="172" stroke="#8193A8" stroke-width="1.5"/>' +
+          '<line x1="50" y1="244" x2="190" y2="244" stroke="#8193A8" stroke-width="1.5"/>' +
+          '<line x1="28" y1="316" x2="212" y2="316" stroke="#8193A8" stroke-width="1.5"/>' +
+        '</svg>'
+    },
+    {
+      id: "sagrada",
+      name: "聖家堂",
+      country: "西班牙",
+      city: "巴塞隆納",
+      heightM: 172,
+      year: "1882 年動工",
+      intro: "建築大師高第設計的奇幻教堂，高聳的尖塔就像森林裡的樹幹一樣直指天空。",
+      funFact: "建造時間超過一百四十年，陽光透過彩繪玻璃會把教堂染成彩虹。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<rect x="40" y="256" width="160" height="100" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+          '<path d="M52,256 L62,102 L72,256 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<path d="M78,256 L90,68 L102,256 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<path d="M104,256 L120,14 L136,256 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<path d="M138,256 L150,68 L162,256 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<path d="M168,256 L178,102 L188,256 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<path d="M98,356 L98,300 C98,282 142,282 142,300 L142,356 Z" fill="#0D1522" stroke="#E9B949" stroke-width="2.5"/>' +
+        '</svg>'
+    },
+    {
+      id: "goldengate",
+      name: "金門大橋塔",
+      country: "美國",
+      city: "舊金山",
+      heightM: 227,
+      year: "1937 年通車",
+      intro: "跨越舊金山海峽的紅色懸索橋，高達 227 公尺的裝飾藝術主塔在濃霧中依然十分醒目。",
+      funFact: "橋身漆成特製的「國際橘」，就是為了讓船隻在大霧裡也能一眼看清。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<path d="M12,248 Q44,120 74,20 M228,248 Q196,120 166,20" fill="none" stroke="#8193A8" stroke-width="2.5"/>' +
+          '<rect x="64" y="12" width="24" height="344" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="152" y="12" width="24" height="344" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="88" y="42" width="64" height="20" fill="#162436" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="88" y="102" width="64" height="20" fill="#162436" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="88" y="162" width="64" height="20" fill="#162436" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="12" y="246" width="216" height="16" fill="#E9B949"/>' +
+          '<line x1="88" y1="296" x2="152" y2="296" stroke="#8193A8" stroke-width="2"/>' +
+          '<line x1="88" y1="262" x2="152" y2="334" stroke="#8193A8" stroke-width="1.5"/>' +
+          '<line x1="152" y1="262" x2="88" y2="334" stroke="#8193A8" stroke-width="1.5"/>' +
+        '</svg>'
+    },
+    {
+      id: "eiffel",
+      name: "艾菲爾鐵塔",
+      country: "法國",
+      city: "巴黎",
+      heightM: 330,
+      year: "1889 年落成",
+      intro: "為巴黎世界博覽會打造的鏤空鐵塔，優雅的弧線與鋼骨結構讓它成為法國最閃亮的象徵。",
+      funFact: "夏天鋼鐵熱脹冷縮，鐵塔最多會比冬天「長高」約 15 公分。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<path d="M46,356 C78,292 104,196 115,44 L125,44 C136,196 162,292 194,356 L158,356 C148,314 138,296 120,296 C102,296 92,314 82,356 Z" fill="#1C2C42" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/>' +
+          '<line x1="120" y1="12" x2="120" y2="44" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="74" y="256" width="92" height="12" fill="#E9B949"/>' +
+          '<rect x="92" y="190" width="56" height="10" fill="#E9B949"/>' +
+          '<line x1="100" y1="130" x2="140" y2="130" stroke="#8193A8" stroke-width="2"/>' +
+          '<line x1="88" y1="224" x2="152" y2="224" stroke="#8193A8" stroke-width="2"/>' +
+        '</svg>'
+    },
+    {
+      id: "empirestate",
+      name: "帝國大廈",
+      country: "美國",
+      city: "紐約",
+      heightM: 381,
+      year: "1931 年落成",
+      intro: "紐約曼哈頓最具代表性的摩天大樓，層層收縮的石灰岩立面展現經典的裝飾藝術風格。",
+      funFact: "大樓共有 102 層樓，當年僅花 410 天就奇蹟般完工。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<line x1="120" y1="12" x2="120" y2="60" stroke="#E9B949" stroke-width="3.5"/>' +
+          '<rect x="110" y="60" width="20" height="32" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="98" y="92" width="44" height="28" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="82" y="120" width="76" height="148" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="64" y="268" width="112" height="44" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="48" y="312" width="144" height="44" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+          '<line x1="102" y1="126" x2="102" y2="264" stroke="#8193A8" stroke-width="1.5"/>' +
+          '<line x1="120" y1="126" x2="120" y2="264" stroke="#8193A8" stroke-width="1.5"/>' +
+          '<line x1="138" y1="126" x2="138" y2="264" stroke="#8193A8" stroke-width="1.5"/>' +
+        '</svg>'
+    },
+    {
+      id: "taipei101",
+      name: "台北 101",
+      country: "台灣",
+      city: "台北",
+      heightM: 508,
+      year: "2004 年落成",
+      intro: "融合台灣傳統竹節「節節高升」意象的超高大樓，八個倒梯形樓段象徵好運與成長。",
+      funFact: "大樓內部懸掛一顆重達 660 公噸的金色大阻尼球，幫忙對抗颱風與地震。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<line x1="120" y1="12" x2="120" y2="56" stroke="#E9B949" stroke-width="3.5"/>' +
+          '<rect x="108" y="56" width="24" height="26" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<polygon points="94,82 146,82 140,108 100,108" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<polygon points="92,108 148,108 142,134 98,134" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<polygon points="90,134 150,134 144,160 96,160" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<polygon points="88,160 152,160 146,186 94,186" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<polygon points="86,186 154,186 148,212 92,212" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<polygon points="84,212 156,212 150,238 90,238" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<polygon points="82,238 158,238 152,264 88,264" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<polygon points="80,264 160,264 154,290 86,290" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<polygon points="74,290 166,290 176,356 64,356" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+          '<circle cx="120" cy="296" r="8" fill="#E9B949"/>' +
+        '</svg>'
+    },
+    {
+      id: "skytree",
+      name: "東京晴空塔",
+      country: "日本",
+      city: "東京",
+      heightM: 634,
+      year: "2012 年開業",
+      intro: "世界最高的自立式電波塔，底部呈三角形往上漸漸變成圓形，借鏡日本古塔的抗震智慧。",
+      funFact: "634 公尺的日文諧音正好是東京古地名「武藏（Mu-sa-shi）」。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<line x1="120" y1="12" x2="120" y2="86" stroke="#E9B949" stroke-width="3.5"/>' +
+          '<rect x="112" y="86" width="16" height="44" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="102" y="130" width="36" height="16" rx="4" fill="#E9B949"/>' +
+          '<polygon points="108,146 132,146 138,186 102,186" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="92" y="186" width="56" height="20" rx="4" fill="#E9B949"/>' +
+          '<polygon points="100,206 140,206 168,356 72,356" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<line x1="94" y1="244" x2="146" y2="244" stroke="#8193A8" stroke-width="1.5"/>' +
+          '<line x1="86" y1="284" x2="154" y2="284" stroke="#8193A8" stroke-width="1.5"/>' +
+          '<line x1="78" y1="322" x2="162" y2="322" stroke="#8193A8" stroke-width="1.5"/>' +
+        '</svg>'
+    },
+    {
+      id: "burj",
+      name: "哈里發塔",
+      country: "阿拉伯聯合大公國",
+      city: "杜拜",
+      heightM: 828,
+      year: "2010 年啟用",
+      intro: "目前世界最高的摩天大樓，層層內縮的螺旋造型像沙漠裡的蜘蛛蘭，直插雲霄超過 160 層樓。",
+      funFact: "從一樓搭高速電梯到觀景台只要大約一分鐘，在塔頂還能多看一次日落。",
+      svg:
+        '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true">' +
+          '<line x1="120" y1="12" x2="120" y2="68" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="114" y="68" width="12" height="44" fill="#1C2C42" stroke="#E9B949" stroke-width="2"/>' +
+          '<rect x="108" y="112" width="24" height="42" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="100" y="154" width="40" height="46" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="90" y="200" width="60" height="48" fill="#1C2C42" stroke="#E9B949" stroke-width="2.5"/>' +
+          '<rect x="78" y="248" width="84" height="52" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/>' +
+          '<rect x="64" y="300" width="112" height="56" fill="#162436" stroke="#E9B949" stroke-width="3"/>' +
+          '<line x1="120" y1="68" x2="120" y2="356" stroke="#8193A8" stroke-width="1.5"/>' +
+        '</svg>'
+    }
+  ];
+
+  var api = { LANDMARKS: LANDMARKS };
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+  root.LibraryLandmarks = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+  </script>
   <script>
     var GAS_API_URL = 'https://script.google.com/a/macros/go.edu.tw/s/AKfycbwSAYrzs4Mc9oEGnJYFqd-bOZ8PJ3dYrXdutp5b3TniGzWt56uYXLiRDRFPGe-7n_lN/exec';
 
@@ -944,39 +1330,47 @@
             (total ? '<div class="wall-sub">全校 ' + total + ' 個班級，來過的班會亮起來</div>' : '') + '</div>') +
         rows + foot + '</div></div>';
     }
-    // 書塔（12-21 改版）：書一本本平放疊起來，疊到最上面那條線就是本月目標；沒疊到的地方空著，不畫虛線框
+    // 書塔（12-21 第二版）：書堆和世界知名建築同比例對照。每本以 2 公分計（50 本＝1 公尺）。
+    // 建築從 4 公尺的巨石陣到 828 公尺的哈里發塔共 17 座，每個月不管借多少，都有一座剛超越的、一座下一站
     var TW_C = ['#C9A15A', '#2F7F7A', '#A4553F', '#4B6584', '#E8DCC0', '#6E8B5A', '#D9A441', '#3E9A93', '#8A5A44', '#5C6F8A'];
     var MONTH_CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
-    function towerSay(out, buildingM) {
-      var h = out * 0.015;                                   // 一本書平放約 1.5 公分
-      if (h < 1) return '疊起來約 ' + Math.max(1, Math.round(h * 100)) + ' 公分高';
-      if (h < 3.5) return '疊起來約 ' + h.toFixed(1) + ' 公尺，比大人還高';
-      var b = h / (buildingM || 10.5);
-      if (b >= 2) return '疊起來約 ' + fmtNum(h) + ' 公尺，是海佃校舍的 ' + Math.floor(b) + ' 倍高';
-      if (b >= 1) return '疊起來約 ' + fmtNum(h) + ' 公尺，比海佃校舍還高';
-      return '疊起來約 ' + fmtNum(h) + ' 公尺，差不多 ' + Math.max(1, Math.round(h / 3.5)) + ' 層樓高';
+    var BOOK_CM = 2;
+    function fmtM(m) { return m >= 100 ? fmtNum(Math.round(m)) : (Math.round(m * 10) / 10).toFixed(1).replace(/\.0$/, ''); }
+    function towerState(out) {
+      var L = (window.LibraryLandmarks && window.LibraryLandmarks.LANDMARKS) || [];
+      var h = Math.round(out * BOOK_CM) / 100, passed = -1, i;
+      for (i = 0; i < L.length; i++) if (h >= L[i].heightM) passed = i;
+      return { L: L, h: h, passed: passed, show: L[Math.max(0, passed)], next: L[passed + 1] || null };
     }
     function renderTower(w) {
-      var goal = w.goal || 3000, n = 22, ratio = Math.min(1, w.out / goal), shown = Math.max(1, Math.round(n * ratio));
-      var bh = 82 / n, books = '', i, seed;
-      for (i = 0; i < shown; i++) {
+      var st = towerState(w.out), lm = st.show;
+      if (!lm) return '';
+      var scale = Math.max(lm.heightM, st.h, 1);
+      var tPct = Math.max(w.out > 0 ? 3 : 0, Math.round(st.h / scale * 86)), lPct = Math.max(10, Math.round(lm.heightM / scale * 86));
+      var n = Math.max(1, Math.min(24, Math.round(24 * tPct / 86))), bh = tPct / n, books = '', i, seed;
+      for (i = 0; i < n; i++) {
         seed = (i * 37 + 11) % 100;
-        var wd = 70 + (seed % 23), x = (100 - wd) / 2 + ((i * 13) % 9 - 4), h = bh * (0.82 + (seed % 5) * 0.04);
-        books += '<div class="tw-book" style="bottom:' + (i * bh).toFixed(2) + '%;height:' + h.toFixed(2) + '%;left:' + x.toFixed(1) + '%;width:' + wd + '%;background:' + TW_C[(i * 7) % TW_C.length] + '">' +
+        var wd = 72 + (seed % 21), x = (100 - wd) / 2 + ((i * 13) % 9 - 4);
+        books += '<div class="tw-book" style="bottom:' + (i * bh / tPct * 100).toFixed(2) + '%;height:' + (bh / tPct * 100 * (0.84 + (seed % 4) * 0.04)).toFixed(2) + '%;left:' + x.toFixed(1) + '%;width:' + wd + '%;background:' + TW_C[(i * 7) % TW_C.length] + '">' +
           '<i style="left:' + (8 + seed % 6) + '%"></i><i style="right:' + (10 + seed % 5) + '%"></i></div>';
       }
-      var done = w.out >= goal, m = Number(String(w.month || '').slice(5, 7)) || (new Date().getMonth() + 1);
-      var left = goal - w.out;
+      var m = Number(String(w.month || '').slice(5, 7)) || (new Date().getMonth() + 1);
+      var say, next = '';
+      if (st.passed < 0) say = '已經有<b>' + escapeHtml(lm.name) + '</b>的 ' + Math.min(99, Math.round(st.h / lm.heightM * 100)) + '% 高';
+      else if (!st.next && st.h >= lm.heightM * 1.5) say = '是<b>' + escapeHtml(lm.name) + '</b>的 ' + (Math.floor(st.h / lm.heightM * 10) / 10) + ' 倍高！';
+      else say = '已經比<b>' + escapeHtml(lm.name) + '</b>還高了！';
+      var tgt = st.passed < 0 ? lm : st.next;
+      if (tgt) next = '<div class="tw-next">下一站<b>' + escapeHtml(tgt.name) + '</b> ' + fmtNum(tgt.heightM) + ' 公尺<br>再借 ' + fmtNum(Math.max(1, Math.ceil((tgt.heightM - st.h) * 100 / BOOK_CM))) + ' 本就到了</div>';
       return '<div class="slide slide-wall"><div class="wall-inner">' +
-        '<div class="tw-pile"><div class="tw-under"><span>地下圖書室</span></div><div class="tw-stack">' +
-          '<div class="tw-goal' + (done ? ' done' : '') + '" style="bottom:82%"><span>本月目標 ' + fmtNum(goal) + ' 本</span></div>' + books +
+        '<div class="tw-stage"><div class="tw-ground"></div><div class="tw-cols">' +
+          '<div class="tw-col"><div class="tw-tag" style="bottom:' + (tPct + 1.5) + '%"><b>' + fmtM(st.h) + '</b> 公尺</div><div class="tw-pile" style="height:' + tPct + '%">' + books + '</div><div class="tw-label">全校書堆</div></div>' +
+          '<div class="tw-col"><div class="tw-tag" style="bottom:' + (lPct + 1.5) + '%">' + fmtNum(lm.heightM) + ' 公尺</div><div class="tw-lm" style="height:' + lPct + '%">' + lm.svg + '</div><div class="tw-label">' + escapeHtml(lm.name) + '</div></div>' +
         '</div></div>' +
         '<div class="tw-text">' +
-          '<div class="tw-lead">' + MONTH_CN[m] + '月，全校已經借出</div>' +
-          '<div class="tw-num">' + fmtNum(w.out) + '<small>本書</small></div>' +
-          '<div class="tw-say">' + towerSay(w.out, w.building) + '</div>' +
-          '<div class="tw-goalline">' + (done ? '本月目標 ' + fmtNum(goal) + ' 本，已經達成' : '離本月目標 ' + fmtNum(goal) + ' 本，還差 ' + fmtNum(left) + ' 本') + '</div>' +
-          (w.saved ? '<div class="tw-goalline">書價加起來約 ' + fmtNum(w.saved >= 100000 ? Math.round(w.saved / 1000) * 1000 : w.saved) + ' 元</div>' : '') +
+          '<div class="tw-lead">' + MONTH_CN[m] + '月全校借的 ' + fmtNum(w.out) + ' 本書疊起來</div>' +
+          '<div class="tw-num">' + fmtM(st.h) + '<small>公尺</small></div>' +
+          '<div class="tw-say">' + say + '</div>' +
+          '<div class="tw-fact">' + escapeHtml(lm.funFact) + '</div>' + next +
         '</div></div></div>';
     }
     function renderJump(w) {
