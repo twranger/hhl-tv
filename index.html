@@ -162,6 +162,8 @@
     .tw-say { font-size: 1.45em; font-weight: 900; line-height: 1.4; }
     .tw-say b { color: var(--gold); }
     .tw-fact { font-size: 1.1em; font-weight: 700; color: var(--paper); opacity: .86; line-height: 1.5; margin-top: .5em; }
+    .tw-price { display: inline-block; vertical-align: bottom; margin: 0 0 .42em .9em; padding-left: .7em; border-left: .06em solid var(--line); font-size: .3em; font-weight: 700; line-height: 1.35; letter-spacing: 0; color: var(--paper); }
+    .tw-price b { display: block; font-size: 1.25em; font-weight: 900; color: var(--gold); }
     .tw-next { font-size: 1.2em; font-weight: 700; line-height: 1.5; margin-top: .8em; padding-top: .55em; border-top: .06em solid var(--line); }
     .tw-next b { color: var(--gold); }
 
@@ -1400,7 +1402,7 @@
         '</div></div>' +
         '<div class="tw-text">' +
           '<div class="tw-lead">' + MONTH_CN[m] + '月全校借的 ' + fmtNum(w.out) + ' 本書疊起來</div>' +
-          '<div class="tw-num">' + fmtM(st.h) + '<small>公尺</small></div>' +
+          '<div class="tw-num">' + fmtM(st.h) + '<small>公尺</small>' + (w.saved ? '<span class="tw-price">書價加起來約<b>' + (w.saved >= 100000 ? fmtNum(Math.round(w.saved / 10000)) + ' 萬元' : fmtNum(w.saved) + ' 元') + '</b></span>' : '') + '</div>' +
           '<div class="tw-say">' + say + '</div>' +
           '<div class="tw-fact">' + balanceZh(lm.funFact, 18) + '</div>' + next +
         '</div></div></div>';
