@@ -111,42 +111,63 @@
     .highlight-stamp { display: inline-block; color: #d32f2f; background: #fdfaf3; border: 4px solid #d32f2f; padding: 8px 30px; border-radius: 6px; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 65px; font-weight: 900; letter-spacing: 8px; -webkit-transform: rotate(-3deg); transform: rotate(-3deg); box-shadow: 3px 3px 0px rgba(211, 47, 47, 0.2); margin: 10px 0 25px 0; text-shadow: none; }
     .highlight-book { display: inline-block; font-size: 58px; color: #fffde7; font-weight: 900; text-shadow: 0 0 15px rgba(255, 249, 196, 0.6); margin: 10px 0 20px 0; padding: 0 10px; letter-spacing: 2px; }
 
-    /* 櫃台加強的電視牆投影片（2026-12-18）：班級點燈、海佃書塔、上月最大躍進班。資料由試算表從櫃台雲端拿，只有班級代碼與數字。
-       色票：墨藍底、紙色字、金色只給「有了／做到了」；不用發光、不用漸層。只用 flex（webOS 4 / Chromium 53）。 */
-    /* 尺寸全部跟著畫面高度縮放（1em ＝ 畫面高的 1/24，720p 約 30px、1080p 約 45px），不同電視看起來一樣 */
-    .slide-wall { background: #0D1522; color: #F4EAD5; z-index: 10; font-size: 4.1667vh; }
+    /* 櫃台加強的電視牆投影片：班級點燈、海佃書塔、上月最大躍進班。資料由試算表從櫃台雲端拿，只有班級代碼與數字。
+       12-21 改版：三張同一套版型——左上一句大標題、一個主角（格子／書堆／長條）、底下一條細線收尾。
+       色票：墨藍底、紙色字、金色只給「有了／做到了」；不用發光、不用漸層。只用 flex（webOS 4 / Chromium 53 支援 CSS 變數）。
+       尺寸全部跟著畫面高度縮放（1em ＝ 畫面高的 1/24，720p 約 30px、1080p 約 45px），不同電視看起來一樣 */
+    .slide-wall {
+      --ink: #0D1522; --deep: #08101B; --paper: #F4EAD5; --gold: #E9B949; --gold-ink: #24180A;
+      --muted: #8796AA; --quiet: #50627A; --line: #22324A;
+      background: var(--ink); color: var(--paper); z-index: 10; font-size: 4.1667vh;
+    }
     .slide-wall.active { z-index: 10; }
-    .wall-inner { position: absolute; top: 13.5vh; left: 6vw; right: 6vw; bottom: 12.5vh; }
-    .wall-head { margin-bottom: .75em; }
-    .wall-title { font-size: 1.55em; font-weight: 900; line-height: 1.2; margin: 0; letter-spacing: .03em; }
-    .wall-title b { color: #E9B949; }
-    .wall-sub { font-size: .82em; font-weight: 500; color: #8193A8; margin-top: .3em; letter-spacing: .04em; }
-    .wall-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-bottom: .3em; }
-    .wall-grade { width: 4.4em; -webkit-flex: none; flex: none; font-size: .9em; font-weight: 700; color: #8193A8; }
-    .wall-grade.full { color: #E9B949; }
-    /* 賓果章：每排右邊固定留一欄，沒到齊就空著，格子才會上下對齊 */
-    .wall-stamp { width: 3.4em; -webkit-flex: none; flex: none; text-align: right; }
-    .wall-stamp span { display: inline-block; font-size: .78em; font-weight: 900; color: #E9B949; border: .12em solid #E9B949; border-radius: .3em;
+    .wall-inner { position: absolute; top: 13vh; left: 6vw; right: 6vw; bottom: 12vh; }
+    .wall-head { margin-bottom: .8em; }
+    .wall-title { font-size: 1.6em; font-weight: 900; line-height: 1.2; margin: 0; letter-spacing: .02em; }
+    .wall-title b { color: var(--gold); }
+    .wall-sub { font-size: .8em; font-weight: 500; color: var(--muted); margin-top: .35em; letter-spacing: .04em; }
+    .wall-foot { position: absolute; left: 0; right: 0; bottom: 0; padding-top: .5em; border-top: .06em solid var(--line); font-size: .92em; font-weight: 700; }
+    .wall-foot span { color: var(--muted); font-weight: 500; margin-right: .6em; }
+
+    /* 班級點燈 */
+    .wall-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-bottom: .32em; }
+    .wall-grade { width: 4.4em; -webkit-flex: none; flex: none; font-size: .86em; font-weight: 700; color: var(--muted); }
+    .wall-grade.full { color: var(--gold); }
+    .wall-stamp { width: 3.4em; -webkit-flex: none; flex: none; text-align: right; }   /* 每排右邊固定留一欄，格子才會上下對齊 */
+    .wall-stamp span { display: inline-block; font-size: .78em; font-weight: 900; color: var(--gold); border: .12em solid var(--gold); border-radius: .3em;
       padding: 0 .4em; line-height: 1.5em; letter-spacing: .08em; -webkit-transform: rotate(-6deg); transform: rotate(-6deg); }
     .wall-chips { -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex; }
-    .wall-cell { -webkit-flex: none; flex: none; padding-right: .26em; -webkit-box-sizing: border-box; box-sizing: border-box; }
-    .wall-chip { display: block; height: 1.62em; line-height: 1.5em; border-radius: .26em; text-align: center;
-      font-size: .9em; font-weight: 800; color: #50627A; border: .07em solid #26354A; -webkit-box-sizing: border-box; box-sizing: border-box; }
-    .wall-chip.on { background: #E9B949; border-color: #E9B949; color: #24180A; }
-    .wall-foot { position: absolute; left: 0; right: 0; bottom: 0; padding-top: .55em; border-top: .07em solid #26354A; font-size: 1em; font-weight: 700; }
-    .wall-foot span { color: #8193A8; font-weight: 500; margin-right: .6em; }
-    .tower { position: absolute; left: 0; top: 4%; bottom: 0; width: 36%; }
-    .tower-book { position: absolute; height: 8.4%; border-radius: .2em; border: .07em dashed #2B3B52; -webkit-box-sizing: border-box; box-sizing: border-box; }
-    .tower-book.on { border-style: solid; }
-    .tower-text { position: absolute; left: 42%; right: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
-    .tower-big { font-size: 2em; font-weight: 900; line-height: 1.25; margin-bottom: .5em; }
-    .tower-big b { color: #E9B949; }
-    .tower-line { font-size: 1.2em; font-weight: 700; line-height: 1.45; margin-bottom: .3em; }
-    .tower-line.muted { color: #8193A8; font-weight: 500; }
-    .jump-row { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; padding: .2em 0; border-bottom: .05em solid #1C2A3D; font-size: 1.1em; font-weight: 800; }
-    .jump-grade { width: 5.4em; color: #8193A8; font-weight: 700; font-size: .8em; }
-    .jump-cls { -webkit-flex: 1; flex: 1; }
-    .jump-d { color: #E9B949; }
+    .wall-cell { -webkit-flex: none; flex: none; padding-right: .24em; -webkit-box-sizing: border-box; box-sizing: border-box; }
+    .wall-chip { display: block; height: 1.6em; line-height: 1.5em; border-radius: .22em; text-align: center;
+      font-size: .88em; font-weight: 800; color: var(--quiet); border: .06em solid var(--line); -webkit-box-sizing: border-box; box-sizing: border-box; }
+    .wall-chip.on { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+
+    /* 海佃書塔：左邊一疊真的書從地下圖書室長上來，右邊一個大數字、一句比喻、離目標多遠 */
+    .tw-pile { position: absolute; left: 0; top: 0; bottom: 0; width: 34%; }
+    .tw-under { position: absolute; left: -6vw; right: -2em; bottom: -12vh; height: calc(12vh + 18%); background: var(--deep); border-top: .06em solid var(--line); }
+    .tw-under span { position: absolute; left: 6vw; bottom: 12vh; padding-bottom: .2em; font-size: .62em; font-weight: 700; color: var(--muted); letter-spacing: .3em; }
+    .tw-stack { position: absolute; left: 6%; right: 6%; bottom: 9%; top: 0; }
+    .tw-goal { position: absolute; left: -4%; right: -4%; border-top: .06em solid var(--quiet); }
+    .tw-goal span { position: absolute; right: 0; bottom: .25em; font-size: .6em; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
+    .tw-goal.done { border-top-color: var(--gold); }
+    .tw-goal.done span { color: var(--gold); }
+    .tw-book { position: absolute; border-radius: .14em; -webkit-box-sizing: border-box; box-sizing: border-box; }
+    .tw-book i { position: absolute; top: 22%; bottom: 22%; width: 3%; background: rgba(13,21,34,.28); }
+    .tw-text { position: absolute; left: 40%; right: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
+    .tw-lead { font-size: 1.3em; font-weight: 900; line-height: 1.3; }
+    .tw-num { font-size: 4.4em; font-weight: 900; line-height: 1.1; color: var(--gold); letter-spacing: -.01em; margin: .02em 0 .22em; white-space: nowrap; }
+    .tw-num small { font-size: .3em; color: var(--paper); margin-left: .25em; letter-spacing: 0; }
+    .tw-say { font-size: 1.15em; font-weight: 700; line-height: 1.45; }
+    .tw-goalline { font-size: .9em; font-weight: 500; color: var(--muted); line-height: 1.55; margin-top: .4em; }
+
+    /* 上月最大躍進班：每個年級一班，金色長條的長度就是多借的本數 */
+    .jp-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; height: 1.95em; }
+    .jp-grade { width: 4.4em; -webkit-flex: none; flex: none; font-size: .86em; font-weight: 700; color: var(--muted); }
+    .jp-cls { width: 6.6em; -webkit-flex: none; flex: none; font-size: 1.12em; font-weight: 900; }
+    .jp-track { -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+    .jp-bar { height: .72em; background: var(--gold); border-radius: 0 .14em .14em 0; -webkit-flex: none; flex: none; }
+    .jp-d { -webkit-flex: none; flex: none; margin-left: .45em; font-size: 1.05em; font-weight: 900; color: var(--gold); white-space: nowrap; }
+    .jp-d small { font-size: .7em; color: var(--paper); font-weight: 700; margin-left: .15em; }
     /* 一般投影片文字框 */
     .content {
       position: absolute; left: 6vw; bottom: 11vh; z-index: 25;
@@ -915,7 +936,7 @@
         rows += '<div class="wall-row"><div class="wall-grade' + (all ? ' full' : '') + '">' + CN[g] + '年級</div><div class="wall-chips">' + chips + '</div>' +
           '<div class="wall-stamp">' + (all ? '<span>賓果</span>' : '') + '</div></div>';
       }
-      var foot = w.peak ? '<div class="wall-foot"><span>今天最熱鬧 ' + escapeHtml(w.peak.from) + '–' + escapeHtml(w.peak.to) + '</span>同時有 ' + w.peak.n + ' 個不同班級的學生在這邊相遇</div>' : '';
+      var foot = w.peak ? '<div class="wall-foot"><span>今天最熱鬧 ' + escapeHtml(w.peak.from) + '–' + escapeHtml(w.peak.to) + '</span>' + w.peak.n + ' 個不同班級的同學在這裡相遇</div>' : '';
       return '<div class="slide slide-wall"><div class="wall-inner">' +
         (allSchool
           ? '<div class="wall-head"><div class="wall-title">今天，全校 <b>' + total + '</b> 個班級都來過了</div><div class="wall-sub">全校賓果！每一班都有同學來借書、還書</div></div>'
@@ -923,33 +944,55 @@
             (total ? '<div class="wall-sub">全校 ' + total + ' 個班級，來過的班會亮起來</div>' : '') + '</div>') +
         rows + foot + '</div></div>';
     }
-    // 書塔：十本書疊起來，每本代表目標的十分之一；疊好的有顏色，還沒疊的是虛線。寬度、位置錯開，像真的書堆
-    var BOOK_W = [86, 78, 82, 74, 80, 70, 76, 68, 72, 64], BOOK_X = [4, 10, 6, 13, 8, 16, 11, 18, 14, 20];
-    var BOOK_C = ['#E9B949', '#2F7F7A', '#D9A441', '#3E9A93', '#C9A15A', '#2F7F7A', '#E9B949', '#3E9A93', '#D9A441', '#C9A15A'];
+    // 書塔（12-21 改版）：書一本本平放疊起來，疊到最上面那條線就是本月目標；沒疊到的地方空著，不畫虛線框
+    var TW_C = ['#C9A15A', '#2F7F7A', '#A4553F', '#4B6584', '#E8DCC0', '#6E8B5A', '#D9A441', '#3E9A93', '#8A5A44', '#5C6F8A'];
+    var MONTH_CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+    function towerSay(out, buildingM) {
+      var h = out * 0.015;                                   // 一本書平放約 1.5 公分
+      if (h < 1) return '疊起來約 ' + Math.max(1, Math.round(h * 100)) + ' 公分高';
+      if (h < 3.5) return '疊起來約 ' + h.toFixed(1) + ' 公尺，比大人還高';
+      var b = h / (buildingM || 10.5);
+      if (b >= 2) return '疊起來約 ' + fmtNum(h) + ' 公尺，是海佃校舍的 ' + Math.floor(b) + ' 倍高';
+      if (b >= 1) return '疊起來約 ' + fmtNum(h) + ' 公尺，比海佃校舍還高';
+      return '疊起來約 ' + fmtNum(h) + ' 公尺，差不多 ' + Math.max(1, Math.round(h / 3.5)) + ' 層樓高';
+    }
     function renderTower(w) {
-      var goal = w.goal || 3000, done = Math.min(10, Math.floor(w.out / (goal / 10))), books = '';
-      for (var i = 0; i < 10; i++) {
-        var st = 'bottom:' + (i * 9.6) + '%;left:' + BOOK_X[i] + '%;width:' + BOOK_W[i] + '%;';
-        if (i < done) st += 'background:' + BOOK_C[i] + ';border-color:' + BOOK_C[i] + ';';
-        books += '<div class="tower-book' + (i < done ? ' on' : '') + '" style="' + st + '"></div>';
+      var goal = w.goal || 3000, n = 22, ratio = Math.min(1, w.out / goal), shown = Math.max(1, Math.round(n * ratio));
+      var bh = 82 / n, books = '', i, seed;
+      for (i = 0; i < shown; i++) {
+        seed = (i * 37 + 11) % 100;
+        var wd = 70 + (seed % 23), x = (100 - wd) / 2 + ((i * 13) % 9 - 4), h = bh * (0.82 + (seed % 5) * 0.04);
+        books += '<div class="tw-book" style="bottom:' + (i * bh).toFixed(2) + '%;height:' + h.toFixed(2) + '%;left:' + x.toFixed(1) + '%;width:' + wd + '%;background:' + TW_C[(i * 7) % TW_C.length] + '">' +
+          '<i style="left:' + (8 + seed % 6) + '%"></i><i style="right:' + (10 + seed % 5) + '%"></i></div>';
       }
-      var h = w.out * 0.015, b = Math.floor(h / (w.building || 10.5));
-      return '<div class="slide slide-wall"><div class="wall-inner"><div class="tower">' + books + '</div><div class="tower-text">' +
-        '<div class="tower-big">這個月全校已經借了<br><b>' + fmtNum(w.out) + '</b> 本書</div>' +
-        '<div class="tower-line">疊起來約 ' + fmtNum(h) + ' 公尺高</div>' +
-        '<div class="tower-line">' + (b >= 1 ? '比 ' + b + ' 棟海佃校舍還高' : '正從地下圖書室往上長高') + '</div>' +
-        '<div class="tower-line">書塔蓋到第 ' + done + ' 層，每層 ' + fmtNum(goal / 10) + ' 本</div>' +
-        (w.saved ? '<div class="tower-line muted">書價加起來約 ' + fmtNum(w.saved) + ' 元</div>' : '') +
+      var done = w.out >= goal, m = Number(String(w.month || '').slice(5, 7)) || (new Date().getMonth() + 1);
+      var left = goal - w.out;
+      return '<div class="slide slide-wall"><div class="wall-inner">' +
+        '<div class="tw-pile"><div class="tw-under"><span>地下圖書室</span></div><div class="tw-stack">' +
+          '<div class="tw-goal' + (done ? ' done' : '') + '" style="bottom:82%"><span>本月目標 ' + fmtNum(goal) + ' 本</span></div>' + books +
+        '</div></div>' +
+        '<div class="tw-text">' +
+          '<div class="tw-lead">' + MONTH_CN[m] + '月，全校已經借出</div>' +
+          '<div class="tw-num">' + fmtNum(w.out) + '<small>本書</small></div>' +
+          '<div class="tw-say">' + towerSay(w.out, w.building) + '</div>' +
+          '<div class="tw-goalline">' + (done ? '本月目標 ' + fmtNum(goal) + ' 本，已經達成' : '離本月目標 ' + fmtNum(goal) + ' 本，還差 ' + fmtNum(left) + ' 本') + '</div>' +
+          (w.saved ? '<div class="tw-goalline">書價加起來約 ' + fmtNum(w.saved >= 100000 ? Math.round(w.saved / 1000) * 1000 : w.saved) + ' 元</div>' : '') +
         '</div></div></div>';
     }
     function renderJump(w) {
-      var rows = '';
-      for (var i = 0; i < w.list.length; i++) {
-        var p = String(w.list[i].cls).split('-');
-        rows += '<div class="jump-row"><span class="jump-grade">' + CN[Number(p[0])] + '年級</span><span class="jump-cls">' + CN[Number(p[0])] + '年' + escapeHtml(cnNum(Number(p[1]))) + '班</span><span class="jump-d">多借 ' + w.list[i].d + ' 本</span></div>';
+      var rows = '', max = 1, i;
+      for (i = 0; i < w.list.length; i++) if (w.list[i].d > max) max = w.list[i].d;
+      for (i = 0; i < w.list.length; i++) {
+        var p = String(w.list[i].cls).split('-'), g = Number(p[0]);
+        rows += '<div class="jp-row"><span class="jp-grade">' + CN[g] + '年級</span><span class="jp-cls">' + CN[g] + '年' + escapeHtml(cnNum(Number(p[1]))) + '班</span>' +
+          '<span class="jp-track"><span class="jp-bar" style="width:' + Math.max(4, Math.round(w.list[i].d / max * 78)) + '%"></span>' +
+          '<span class="jp-d">+' + w.list[i].d + '<small>本</small></span></span></div>';
       }
+      var m = Number(String(w.month || '').slice(5, 7));
+      var prev = m ? (m === 1 ? 12 : m - 1) : 0;
       return '<div class="slide slide-wall"><div class="wall-inner">' +
-        '<div class="wall-head"><div class="wall-title">上月最大躍進班</div><div class="wall-sub">和前一個月比，多借最多本的班級</div></div>' + rows + '</div></div>';
+        '<div class="wall-head"><div class="wall-title">' + (m ? MONTH_CN[m] + '月' : '上個月') + '進步最多的班</div>' +
+        '<div class="wall-sub">' + (prev ? '和' + MONTH_CN[prev] + '月比，' : '和前一個月比，') + '每個年級多借最多本的那一班</div></div>' + rows + '</div></div>';
     }
     function cnNum(n) { var d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; return n < 10 ? d[n] : n === 10 ? '十' : n < 20 ? '十' + d[n - 10] : d[Math.floor(n / 10)] + '十' + d[n % 10]; }
     function escapeHtml(str) { return String(str === 0 ? '0' : (str || '')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
