@@ -156,14 +156,13 @@
     .tw-tag b { color: var(--gold); font-weight: 900; }
     .tw-label { position: absolute; left: 0; right: 0; top: 100%; margin-top: .35em; text-align: center; font-size: .95em; font-weight: 900; color: var(--paper); white-space: nowrap; }
     .tw-text { position: absolute; left: 42%; right: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
-    .tw-lead { font-size: 1.35em; font-weight: 900; line-height: 1.3; }
-    .tw-num { font-size: 4.4em; font-weight: 900; line-height: 1.1; color: var(--gold); letter-spacing: -.01em; margin: .02em 0 .16em; white-space: nowrap; }
+    .tw-lead { font-size: 1.3em; font-weight: 900; line-height: 1.4; }
+    .tw-lead b { color: var(--gold); }
+    .tw-num { font-size: 4.1em; font-weight: 900; line-height: 1.1; color: var(--gold); letter-spacing: -.01em; margin: .02em 0 .16em; white-space: nowrap; }
     .tw-num small { font-size: .3em; color: var(--paper); margin-left: .25em; letter-spacing: 0; }
     .tw-say { font-size: 1.45em; font-weight: 900; line-height: 1.4; }
     .tw-say b { color: var(--gold); }
     .tw-fact { font-size: 1.1em; font-weight: 700; color: var(--paper); opacity: .86; line-height: 1.5; margin-top: .5em; }
-    .tw-price { display: inline-block; vertical-align: bottom; margin: 0 0 .42em .9em; padding-left: .7em; border-left: .06em solid var(--line); font-size: .3em; font-weight: 700; line-height: 1.35; letter-spacing: 0; color: var(--paper); }
-    .tw-price b { display: block; font-size: 1.25em; font-weight: 900; color: var(--gold); }
     .tw-next { font-size: 1.2em; font-weight: 700; line-height: 1.5; margin-top: .8em; padding-top: .55em; border-top: .06em solid var(--line); }
     .tw-next b { color: var(--gold); }
 
@@ -1401,8 +1400,8 @@
           '<div class="tw-col"><div class="tw-tag" style="bottom:' + (lPct + 1.5) + '%">' + fmtNum(lm.heightM) + ' 公尺</div><div class="tw-lm" style="height:' + lPct + '%">' + lm.svg + '</div><div class="tw-label">' + escapeHtml(lm.name) + '</div></div>' +
         '</div></div>' +
         '<div class="tw-text">' +
-          '<div class="tw-lead">' + MONTH_CN[m] + '月全校借的 ' + fmtNum(w.out) + ' 本書疊起來</div>' +
-          '<div class="tw-num">' + fmtM(st.h) + '<small>公尺</small>' + (w.saved ? '<span class="tw-price">書價加起來約<b>' + (w.saved >= 100000 ? fmtNum(Math.round(w.saved / 10000)) + ' 萬元' : fmtNum(w.saved) + ' 元') + '</b></span>' : '') + '</div>' +
+          (w.saved ? '<div class="tw-lead">' + MONTH_CN[m] + '月全校借了 <b>' + fmtNum(w.out) + '</b> 本書，<br>書價加起來約 <b>' + (w.saved >= 100000 ? fmtNum(Math.round(w.saved / 10000)) + '</b> 萬元' : fmtNum(w.saved) + '</b> 元') + '，疊起來有</div>' : '<div class="tw-lead">' + MONTH_CN[m] + '月全校借的 <b>' + fmtNum(w.out) + '</b> 本書疊起來有</div>') +
+          '<div class="tw-num">' + fmtM(st.h) + '<small>公尺</small>' + '</div>' +
           '<div class="tw-say">' + say + '</div>' +
           '<div class="tw-fact">' + balanceZh(lm.funFact, 18) + '</div>' + next +
         '</div></div></div>';
