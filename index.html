@@ -219,7 +219,7 @@
     <div id="marqueeWrap"><div id="marquee">Hidden below, growing beyond.</div></div>
   </div>
 
-  <!-- 書塔對照用的 17 座世界知名建築（12-21 交接包 tv_book_tower/landmarks.js，ES5） -->
+  <!-- 書塔對照用的 17 座世界知名建築，加 12 個從 4 公分開始的小小站（12-21 交接包 tv_book_tower/landmarks.js，ES5） -->
   <script>
 /* 世界知名建築高度階梯資料與建築輪廓 SVG（嚴格遵守 ES5，相容 LG webOS 4 / Chromium 53）
  * 所有建築 SVG 統一使用 viewBox="0 0 240 360"，底部基準線 y=356，最高點 y=12（有效高度 344 單位），
@@ -234,7 +234,7 @@
       name: "巨石陣",
       country: "英國",
       city: "威爾特郡",
-      heightM: 4,
+      heightM: 7.3,
       year: "約西元前 2500 年",
       intro: "史前人類在草原上立起的巨大環狀石陣，每年夏至日出時陽光會精準穿過石門正中央。",
       funFact: "最重的單塊巨石重達 25 公噸，從數十公里外搬運而來。",
@@ -617,6 +617,29 @@
   root.LibraryLandmarks = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
+/* 小小站（12-23）：從幾公分開始，給「今天的書塔」用。全部自己畫的一般物品與動物，不用卡通角色、不用真人
+ * w＝viewBox 寬（高度一律 360，底線 y=356、最高 y=12）；about＝高度是約略值 */
+(function (root) {
+  "use strict";
+  var S = [
+    { id: "pingpong", name: "桌球", heightM: 0.04, about: false, w: 360, funFact: "比賽用的桌球只有 2.7 公克，比一張 A4 紙還輕", svg: '<svg viewBox="0 0 360 360" class="bt-landmark-svg" aria-hidden="true"><circle cx="180" cy="184" r="170" fill="#E8DCC0" stroke="#E9B949" stroke-width="4"/><path d="M34,120 C120,168 240,168 326,120" fill="none" stroke="#B9AB88" stroke-width="4"/><ellipse cx="122" cy="90" rx="40" ry="22" transform="rotate(-32 122 90)" fill="#F7F1E1"/></svg>' },
+    { id: "baseball", name: "棒球", heightM: 0.074, about: true, w: 360, funFact: "一顆棒球上的紅線，總共縫了 108 針", svg: '<svg viewBox="0 0 360 360" class="bt-landmark-svg" aria-hidden="true"><circle cx="180" cy="184" r="170" fill="#F1EADB" stroke="#E9B949" stroke-width="4"/><path d="M66,58 C124,130 124,238 66,310" fill="none" stroke="#C9BEA6" stroke-width="3"/><path d="M294,58 C236,130 236,238 294,310" fill="none" stroke="#C9BEA6" stroke-width="3"/><path d="M72,52 L88,60 L72,68" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M288,52 L272,60 L288,68" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M82,83 L98,91 L82,99" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M278,83 L262,91 L278,99" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M89,114 L105,122 L89,130" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M271,114 L255,122 L271,130" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M94,145 L110,153 L94,161" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M266,145 L250,153 L266,161" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M96,176 L112,184 L96,192" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M264,176 L248,184 L264,192" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M94,207 L110,215 L94,223" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M266,207 L250,215 L266,223" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M90,238 L106,246 L90,254" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M270,238 L254,246 L270,254" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M82,269 L98,277 L82,285" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M278,269 L262,277 L278,285" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M73,300 L89,308 L73,316" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/><path d="M287,300 L271,308 L287,316" fill="none" stroke="#B44127" stroke-width="5" stroke-linecap="round"/></svg>' },
+    { id: "boba", name: "珍珠奶茶", heightM: 0.18, about: true, w: 240, funFact: "珍珠奶茶是台灣發明的，現在全世界都喝得到", svg: '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true"><polygon points="138,12 154,12 140,330 126,330" fill="#B44127"/><path d="M50,86 L190,86 L172,356 L68,356 Z" fill="#C9A15A" stroke="#E9B949" stroke-width="4" stroke-linejoin="round"/><path d="M50,86 L190,86 L187,130 L53,130 Z" fill="#E8DCC0"/><polygon points="137,86 151,86 145,226 131,226" fill="#B44127" opacity="0.55"/><rect x="42" y="72" width="156" height="18" rx="6" fill="#E8DCC0" stroke="#E9B949" stroke-width="3"/><circle cx="84" cy="338" r="11" fill="#2A1A12"/><circle cx="108" cy="340" r="11" fill="#2A1A12"/><circle cx="132" cy="338" r="11" fill="#2A1A12"/><circle cx="156" cy="340" r="11" fill="#2A1A12"/><circle cx="94" cy="318" r="11" fill="#2A1A12"/><circle cx="118" cy="320" r="11" fill="#2A1A12"/><circle cx="142" cy="318" r="11" fill="#2A1A12"/><circle cx="160" cy="320" r="11" fill="#2A1A12"/><circle cx="106" cy="300" r="11" fill="#2A1A12"/><circle cx="130" cy="299" r="11" fill="#2A1A12"/><circle cx="152" cy="301" r="11" fill="#2A1A12"/><circle cx="86" cy="300" r="11" fill="#2A1A12"/></svg>' },
+    { id: "soccer", name: "足球", heightM: 0.22, about: true, w: 360, funFact: "這是比賽用的大小，國小生踢的會再小一號", svg: '<svg viewBox="0 0 360 360" class="bt-landmark-svg" aria-hidden="true"><circle cx="180" cy="184" r="170" fill="#F1EADB" stroke="#E9B949" stroke-width="4"/><polygon points="180.0,126.0 235.2,166.1 214.1,230.9 145.9,230.9 124.8,166.1" fill="#1C2C42"/><line x1="180" y1="126" x2="180" y2="66" stroke="#1C2C42" stroke-width="6"/><line x1="235" y1="166" x2="292" y2="148" stroke="#1C2C42" stroke-width="6"/><line x1="214" y1="231" x2="249" y2="279" stroke="#1C2C42" stroke-width="6"/><line x1="146" y1="231" x2="111" y2="279" stroke="#1C2C42" stroke-width="6"/><line x1="125" y1="166" x2="68" y2="148" stroke="#1C2C42" stroke-width="6"/><polygon points="180,66 230,47 221,20 139,20 130,47" fill="#1C2C42"/><line x1="230" y1="47" x2="295" y2="94" stroke="#1C2C42" stroke-width="6"/><polygon points="292,148 326,189 349,172 323,94 295,94" fill="#1C2C42"/><line x1="326" y1="189" x2="301" y2="266" stroke="#1C2C42" stroke-width="6"/><polygon points="249,279 220,324 243,341 309,293 301,266" fill="#1C2C42"/><line x1="220" y1="324" x2="140" y2="324" stroke="#1C2C42" stroke-width="6"/><polygon points="111,279 59,266 51,293 117,341 140,324" fill="#1C2C42"/><line x1="59" y1="266" x2="34" y2="189" stroke="#1C2C42" stroke-width="6"/><polygon points="68,148 65,94 37,94 11,172 34,189" fill="#1C2C42"/><line x1="65" y1="94" x2="130" y2="47" stroke="#1C2C42" stroke-width="6"/></svg>' },
+    { id: "shiba", name: "柴犬", heightM: 0.4, about: true, w: 240, funFact: "尾巴捲成一個圈，開心時會搖個不停", svg: '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true"><path d="M176,214 C222,206 226,150 194,150 C172,150 172,180 192,180" fill="none" stroke="#C9803A" stroke-width="22" stroke-linecap="round"/><path d="M62,170 L178,170 L186,300 L54,300 Z" fill="#C9803A" stroke="#E9B949" stroke-width="3"/><path d="M88,170 L152,170 L144,290 L96,290 Z" fill="#F1E3C8"/><rect x="58" y="280" width="40" height="76" rx="14" fill="#F1E3C8" stroke="#E9B949" stroke-width="3"/><rect x="142" y="280" width="40" height="76" rx="14" fill="#F1E3C8" stroke="#E9B949" stroke-width="3"/><polygon points="50,84 56,12 108,54" fill="#C9803A" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/><polygon points="190,84 184,12 132,54" fill="#C9803A" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/><ellipse cx="120" cy="116" rx="82" ry="72" fill="#C9803A" stroke="#E9B949" stroke-width="3"/><path d="M46,132 C70,128 92,120 120,122 C148,120 170,128 194,132 C186,176 154,188 120,188 C86,188 54,176 46,132 Z" fill="#F1E3C8"/><circle cx="88" cy="106" r="8" fill="#1A1410"/><circle cx="152" cy="106" r="8" fill="#1A1410"/><circle cx="86" cy="84" r="7" fill="#F1E3C8"/><circle cx="154" cy="84" r="7" fill="#F1E3C8"/><ellipse cx="120" cy="134" rx="13" ry="9" fill="#1A1410"/><path d="M96,152 Q108,164 120,150 Q132,164 144,152" fill="none" stroke="#1A1410" stroke-width="4" stroke-linecap="round"/></svg>' },
+    { id: "capybara", name: "水豚", heightM: 0.55, about: true, w: 400, funFact: "老鼠家族裡個子最大的，最喜歡泡在水裡", svg: '<svg viewBox="0 0 400 360" class="bt-landmark-svg" aria-hidden="true"><rect x="86" y="270" width="38" height="86" rx="10" fill="#6E4A30" stroke="#E9B949" stroke-width="3"/><rect x="250" y="270" width="38" height="86" rx="10" fill="#6E4A30" stroke="#E9B949" stroke-width="3"/><path d="M30,220 C30,120 92,96 176,98 L282,92 C318,120 312,250 292,288 L70,292 C40,280 30,260 30,220 Z" fill="#8F6442" stroke="#E9B949" stroke-width="3"/><rect x="60" y="282" width="38" height="74" rx="10" fill="#8F6442" stroke="#E9B949" stroke-width="3"/><rect x="224" y="282" width="38" height="74" rx="10" fill="#8F6442" stroke="#E9B949" stroke-width="3"/><path d="M248,60 C250,36 276,30 296,34 L352,44 C386,50 392,74 390,104 C388,142 372,152 340,152 L278,170 C246,160 242,96 248,60 Z" fill="#8F6442" stroke="#E9B949" stroke-width="3"/><ellipse cx="264" cy="32" rx="16" ry="19" fill="#6E4A30" stroke="#E9B949" stroke-width="3"/><ellipse cx="374" cy="72" rx="9" ry="7" fill="#2A1A12"/><path d="M300,72 L324,74" stroke="#2A1A12" stroke-width="7" stroke-linecap="round"/><path d="M388,116 C370,126 354,124 340,116" fill="none" stroke="#2A1A12" stroke-width="4" stroke-linecap="round"/></svg>' },
+    { id: "penguin", name: "皇帝企鵝", heightM: 1.15, about: true, w: 240, funFact: "世界上最高的企鵝，由爸爸用腳背孵蛋", svg: '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true"><ellipse cx="92" cy="346" rx="30" ry="10" fill="#4A4036"/><ellipse cx="148" cy="346" rx="30" ry="10" fill="#4A4036"/><path d="M56,138 C28,180 24,232 36,268 C50,252 60,220 66,186 Z" fill="#25364E" stroke="#E9B949" stroke-width="3"/><path d="M184,138 C212,180 216,232 204,268 C190,252 180,220 174,186 Z" fill="#25364E" stroke="#E9B949" stroke-width="3"/><path d="M120,96 C188,96 196,190 192,260 C190,318 166,344 120,344 C74,344 50,318 48,260 C44,190 52,96 120,96 Z" fill="#25364E" stroke="#E9B949" stroke-width="3"/><path d="M120,128 C168,128 172,200 168,262 C166,308 150,328 120,328 C90,328 74,308 72,262 C68,200 72,128 120,128 Z" fill="#F1EADB"/><path d="M76,164 C84,130 104,122 120,122 C136,122 156,130 164,164 C140,146 100,146 76,164 Z" fill="#E9B949"/><ellipse cx="120" cy="70" rx="50" ry="57" fill="#25364E" stroke="#E9B949" stroke-width="3"/><path d="M74,72 C76,104 88,116 98,114 C96,96 88,78 74,72 Z" fill="#E9B949"/><path d="M166,72 C164,104 152,116 142,114 C144,96 152,78 166,72 Z" fill="#E9B949"/><circle cx="101" cy="60" r="6" fill="#F1EADB"/><circle cx="139" cy="60" r="6" fill="#F1EADB"/><polygon points="110,74 130,74 120,98" fill="#D9803A"/></svg>' },
+    { id: "blackbear", name: "臺灣黑熊", heightM: 1.7, about: true, w: 240, funFact: "胸前的白色 V 字，是牠的招牌記號", svg: '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true"><path d="M50,146 C20,186 18,232 32,262 L58,254 C56,220 66,196 76,180 Z" fill="#2B3242" stroke="#E9B949" stroke-width="3"/><path d="M190,146 C220,186 222,232 208,262 L182,254 C184,220 174,196 164,180 Z" fill="#2B3242" stroke="#E9B949" stroke-width="3"/><rect x="62" y="270" width="48" height="86" rx="18" fill="#2B3242" stroke="#E9B949" stroke-width="3"/><rect x="130" y="270" width="48" height="86" rx="18" fill="#2B3242" stroke="#E9B949" stroke-width="3"/><ellipse cx="120" cy="214" rx="78" ry="98" fill="#2B3242" stroke="#E9B949" stroke-width="3"/><path d="M66,138 L120,196 L174,138" fill="none" stroke="#F1EADB" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/><circle cx="64" cy="36" r="24" fill="#2B3242" stroke="#E9B949" stroke-width="3"/><circle cx="176" cy="36" r="24" fill="#2B3242" stroke="#E9B949" stroke-width="3"/><ellipse cx="120" cy="74" rx="68" ry="60" fill="#2B3242" stroke="#E9B949" stroke-width="3"/><ellipse cx="120" cy="96" rx="32" ry="24" fill="#B08A5E"/><ellipse cx="120" cy="86" rx="12" ry="8" fill="#14110F"/><path d="M108,104 Q120,114 132,104" fill="none" stroke="#14110F" stroke-width="4" stroke-linecap="round"/><circle cx="92" cy="64" r="7" fill="#F1EADB"/><circle cx="148" cy="64" r="7" fill="#F1EADB"/><circle cx="93" cy="65" r="4" fill="#14110F"/><circle cx="147" cy="65" r="4" fill="#14110F"/></svg>' },
+    { id: "hoop", name: "籃框", heightM: 3.05, about: false, w: 240, funFact: "正式比賽的籃框，全世界都一樣高", svg: '<svg viewBox="0 0 240 360" class="bt-landmark-svg" aria-hidden="true"><rect x="196" y="12" width="16" height="344" fill="#1C2C42" stroke="#E9B949" stroke-width="3"/><rect x="166" y="344" width="70" height="12" fill="#24344D"/><rect x="176" y="18" width="24" height="10" fill="#B44127"/><line x1="60" y1="26" x2="82" y2="104" stroke="#E8DCC0" stroke-width="3"/><line x1="84" y1="26" x2="97" y2="104" stroke="#E8DCC0" stroke-width="3"/><line x1="108" y1="26" x2="112" y2="104" stroke="#E8DCC0" stroke-width="3"/><line x1="132" y1="26" x2="127" y2="104" stroke="#E8DCC0" stroke-width="3"/><line x1="156" y1="26" x2="142" y2="104" stroke="#E8DCC0" stroke-width="3"/><line x1="180" y1="26" x2="157" y2="104" stroke="#E8DCC0" stroke-width="3"/><line x1="84" y1="26" x2="67" y2="104" stroke="#E8DCC0" stroke-width="3"/><line x1="108" y1="26" x2="82" y2="104" stroke="#E8DCC0" stroke-width="3"/><line x1="132" y1="26" x2="97" y2="104" stroke="#E8DCC0" stroke-width="3"/><line x1="156" y1="26" x2="112" y2="104" stroke="#E8DCC0" stroke-width="3"/><line x1="180" y1="26" x2="127" y2="104" stroke="#E8DCC0" stroke-width="3"/><rect x="48" y="12" width="136" height="12" rx="6" fill="#D9603A"/></svg>' },
+    { id: "trex", name: "暴龍", heightM: 4, about: true, w: 360, funFact: "量到腰就有 4 公尺，抬起頭還會更高", svg: '<svg viewBox="0 0 360 360" class="bt-landmark-svg" aria-hidden="true"><path d="M196,250 L236,262 L230,330 L262,344 L262,356 L204,356 L204,320 Z" fill="#4E6B45" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/><path d="M8,206 C60,196 92,160 134,132 C160,112 190,100 206,72 L212,38 C220,18 240,12 264,12 L330,26 C350,32 354,50 350,70 L286,76 L348,86 C344,104 326,110 300,108 L262,112 C256,150 262,190 244,226 C226,262 176,272 140,248 C100,226 60,220 8,206 Z" fill="#6E8B5A" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/><path d="M136,196 C172,180 204,204 196,250 L172,288 L186,338 L216,346 L216,356 L150,356 L142,292 L128,250 Z" fill="#6E8B5A" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/><path d="M252,146 L282,160 L276,178" fill="none" stroke="#6E8B5A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="260" cy="38" r="7" fill="#F1EADB"/><circle cx="262" cy="38" r="4" fill="#14110F"/><path d="M294,72 L300,82 L306,71 L312,81 L318,70 L324,80 L330,69 L336,79 L342,69" fill="none" stroke="#F1EADB" stroke-width="4"/></svg>' },
+    { id: "giraffe", name: "長頸鹿", heightM: 5.5, about: true, w: 260, funFact: "脖子雖然很長，頸椎和人一樣只有 7 塊", svg: '<svg viewBox="0 0 260 360" class="bt-landmark-svg" aria-hidden="true"><rect x="82" y="256" width="15" height="100" fill="#B98A3E" stroke="#E9B949" stroke-width="2.5"/><rect x="164" y="256" width="15" height="100" fill="#B98A3E" stroke="#E9B949" stroke-width="2.5"/><rect x="64" y="260" width="15" height="96" fill="#DDB265" stroke="#E9B949" stroke-width="2.5"/><rect x="146" y="260" width="15" height="96" fill="#DDB265" stroke="#E9B949" stroke-width="2.5"/><path d="M56,232 C40,240 40,262 46,280" fill="none" stroke="#DDB265" stroke-width="6" stroke-linecap="round"/><path d="M56,226 C70,206 120,206 158,196 L182,60 L206,60 L204,206 C202,250 188,272 160,272 L82,272 C56,272 48,244 56,226 Z" fill="#DDB265" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/><path d="M178,34 C184,24 204,24 214,34 L246,58 C250,70 240,76 228,74 L184,72 C174,62 172,44 178,34 Z" fill="#DDB265" stroke="#E9B949" stroke-width="3"/><line x1="188" y1="30" x2="186" y2="14" stroke="#8A5A34" stroke-width="6" stroke-linecap="round"/><line x1="202" y1="30" x2="204" y2="14" stroke="#8A5A34" stroke-width="6" stroke-linecap="round"/><circle cx="208" cy="46" r="5" fill="#14110F"/><circle cx="84" cy="238" r="13" fill="#8A5A34"/><circle cx="112" cy="226" r="12" fill="#8A5A34"/><circle cx="140" cy="240" r="13" fill="#8A5A34"/><circle cx="102" cy="258" r="10" fill="#8A5A34"/><circle cx="164" cy="226" r="12" fill="#8A5A34"/><circle cx="150" cy="262" r="10" fill="#8A5A34"/><circle cx="180" cy="200" r="10" fill="#8A5A34"/><circle cx="188" cy="170" r="9" fill="#8A5A34"/><circle cx="192" cy="140" r="8" fill="#8A5A34"/><circle cx="196" cy="110" r="7" fill="#8A5A34"/></svg>' },
+    { id: "brachio", name: "腕龍", heightM: 13, about: true, w: 360, funFact: "柏林博物館的腕龍骨架，足足有 13 公尺高", svg: '<svg viewBox="0 0 360 360" class="bt-landmark-svg" aria-hidden="true"><rect x="112" y="262" width="26" height="94" rx="6" fill="#34566A" stroke="#E9B949" stroke-width="3"/><rect x="206" y="250" width="26" height="106" rx="6" fill="#34566A" stroke="#E9B949" stroke-width="3"/><path d="M6,330 C50,316 70,262 104,234 C140,208 190,204 216,176 C250,140 258,90 268,44 C272,20 290,12 306,14 L346,30 C354,42 346,52 330,52 L298,56 C296,120 288,184 262,226 C246,262 220,284 180,288 C130,292 96,286 80,296 C56,322 34,336 6,330 Z" fill="#4F7F96" stroke="#E9B949" stroke-width="3" stroke-linejoin="round"/><rect x="138" y="272" width="28" height="84" rx="6" fill="#4F7F96" stroke="#E9B949" stroke-width="3"/><rect x="228" y="252" width="28" height="104" rx="6" fill="#4F7F96" stroke="#E9B949" stroke-width="3"/><circle cx="306" cy="30" r="5" fill="#14110F"/></svg>' }
+  ];
+  var L = root.LibraryLandmarks.LANDMARKS.concat(S);
+  L.sort(function (a, b) { return a.heightM - b.heightM; });
+  root.LibraryLandmarks.LANDMARKS = L;
+})(window);
+
   </script>
   <script>
     var GAS_API_URL = 'https://script.google.com/a/macros/go.edu.tw/s/AKfycbwSAYrzs4Mc9oEGnJYFqd-bOZ8PJ3dYrXdutp5b3TniGzWt56uYXLiRDRFPGe-7n_lN/exec';
@@ -680,8 +703,20 @@
       }
     }
 
+    // 今天的書塔（12-23）：每天早上從 0 開始長。今天借了幾本跟著「躍進班」或「最熱鬧時段」一起送來（試算表會原封不動轉過來）
+    function addTodayTower() {
+      var n = 0, at = -1, i, w;
+      for (i = 0; i < slides.length; i++) {
+        w = slides[i].wall;
+        if (!w) continue;
+        if (slides[i].type === 'qyp-tower') at = i;
+        n = Math.max(n, Number(w.today) || 0, (w.peak && Number(w.peak.today)) || 0);
+      }
+      if (n > 0 && at >= 0) slides.splice(at, 0, { type: 'qyp-today', title: '今天的書塔', subtitle: '', duration: 15, wall: { out: n, today: true } });
+    }
     function refreshSlides() {
       buildSlides();
+      addTodayTower();
       var sig = JSON.stringify(slides);
       if (sig === lastSlidesSig) return;
       lastSlidesSig = sig;
@@ -784,7 +819,7 @@
 
       // 櫃台加強的電視牆投影片（2026-12-18）
       if (item.type === 'qyp-lights' && item.wall) { return renderLights(item.wall); }
-      if (item.type === 'qyp-tower' && item.wall) { return renderTower(item.wall); }
+      if ((item.type === 'qyp-tower' || item.type === 'qyp-today') && item.wall) { return renderTower(item.wall); }
       if (item.type === 'qyp-jump' && item.wall) { return renderJump(item.wall); }
 
       if (item.title && item.title.indexOf('錢天堂') > -1) {
@@ -1350,11 +1385,14 @@
         rows + foot + '</div></div>';
     }
     // 書塔（12-21 第二版）：書堆和世界知名建築同比例對照。每本以 2 公分計（50 本＝1 公尺）。
-    // 建築從 4 公尺的巨石陣到 828 公尺的哈里發塔共 17 座，每個月不管借多少，都有一座剛超越的、一座下一站
+    // 從 4 公分的桌球到 828 公尺的哈里發塔共 29 站。「今天」多半落在幾公分到十幾公尺，「本月」落在世界建築
     var TW_C = ['#C9A15A', '#2F7F7A', '#A4553F', '#4B6584', '#E8DCC0', '#6E8B5A', '#D9A441', '#3E9A93', '#8A5A44', '#5C6F8A'];
     var MONTH_CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
     var BOOK_CM = 2;
     function fmtM(m) { return m >= 100 ? fmtNum(Math.round(m)) : (Math.round(m * 10) / 10).toFixed(1).replace(/\.0$/, ''); }
+    function hNum(m) { return m < 1 ? String(Math.round(m * 1000) / 10) : m >= 100 ? fmtNum(Math.round(m)) : String(Math.round(m * 100) / 100); }   // 站的高度
+    function hUnit(m) { return m < 1 ? '公分' : '公尺'; }
+    function pileNum(m) { return m < 1 ? String(Math.round(m * 100)) : fmtM(m); }                                                               // 書塔的高度
     function towerState(out) {
       var L = (window.LibraryLandmarks && window.LibraryLandmarks.LANDMARKS) || [];
       var h = Math.round(out * BOOK_CM) / 100, passed = -1, i;
@@ -1378,9 +1416,11 @@
     function renderTower(w) {
       var st = towerState(w.out), lm = st.show;
       if (!lm) return '';
-      var scale = Math.max(lm.heightM, st.h, 1);
-      var tPct = Math.max(w.out > 0 ? 3 : 0, Math.round(st.h / scale * 86)), lPct = Math.max(10, Math.round(lm.heightM / scale * 86));
-      var n = Math.max(1, Math.min(24, Math.round(24 * tPct / 86))), bh = tPct / n, books = '', i, seed;
+      var scale = Math.max(lm.heightM, st.h, 0.02);
+      // 球這種圓的、恐龍這種長的，太高會寬到壓住書堆：整個畫面一起縮小，比例還是對的
+      var top = lm.w > 300 ? Math.min(86, Math.round(18500 / lm.w * scale / lm.heightM)) : 86;
+      var tPct = Math.max(w.out > 0 ? 3 : 0, Math.round(st.h / scale * top)), lPct = Math.max(10, Math.round(lm.heightM / scale * top));
+      var n = Math.max(1, w.out <= 24 ? w.out : Math.min(24, Math.round(24 * tPct / 86))), bh = tPct / n, books = '', i, seed;
       for (i = 0; i < n; i++) {
         seed = (i * 37 + 11) % 100;
         var wd = 72 + (seed % 21), x = (100 - wd) / 2 + ((i * 13) % 9 - 4);
@@ -1391,17 +1431,18 @@
       var say, next = '';
       if (st.passed < 0) say = '已經有<b>' + escapeHtml(lm.name) + '</b>的 ' + Math.min(99, Math.round(st.h / lm.heightM * 100)) + '% 高';
       else if (!st.next && st.h >= lm.heightM * 1.5) say = '是<b>' + escapeHtml(lm.name) + '</b>的 ' + (Math.floor(st.h / lm.heightM * 10) / 10) + ' 倍高！';
+      else if (Math.abs(st.h - lm.heightM) < 0.005) say = '跟<b>' + escapeHtml(lm.name) + '</b>一樣高了！';
       else say = '已經比<b>' + escapeHtml(lm.name) + '</b>還高了！';
       var tgt = st.passed < 0 ? lm : st.next;
-      if (tgt) next = '<div class="tw-next">下一站<b>' + escapeHtml(tgt.name) + '</b> ' + fmtNum(tgt.heightM) + ' 公尺<br>再借 ' + fmtNum(Math.max(1, Math.ceil((tgt.heightM - st.h) * 100 / BOOK_CM))) + ' 本就到了</div>';
+      if (tgt) next = '<div class="tw-next">下一站<b>' + escapeHtml(tgt.name) + '</b> ' + (tgt.about ? '約 ' : '') + hNum(tgt.heightM) + ' ' + hUnit(tgt.heightM) + '<br>再借 ' + fmtNum(Math.max(1, Math.ceil((tgt.heightM - st.h) * 100 / BOOK_CM))) + ' 本就到了</div>';
       return '<div class="slide slide-wall"><div class="wall-inner">' +
         '<div class="tw-stage"><div class="tw-ground"></div><div class="tw-cols">' +
-          '<div class="tw-col"><div class="tw-tag" style="bottom:' + (tPct + 1.5) + '%"><b>' + fmtM(st.h) + '</b> 公尺</div><div class="tw-pile" style="height:' + tPct + '%">' + books + '</div><div class="tw-label">全校書堆</div></div>' +
-          '<div class="tw-col"><div class="tw-tag" style="bottom:' + (lPct + 1.5) + '%">' + fmtNum(lm.heightM) + ' 公尺</div><div class="tw-lm" style="height:' + lPct + '%">' + lm.svg + '</div><div class="tw-label">' + escapeHtml(lm.name) + '</div></div>' +
+          '<div class="tw-col"><div class="tw-tag" style="bottom:' + (tPct + 1.5) + '%"><b>' + pileNum(st.h) + '</b> ' + hUnit(st.h) + '</div><div class="tw-pile" style="height:' + tPct + '%">' + books + '</div><div class="tw-label">' + (w.today ? '今天的書' : '全校書堆') + '</div></div>' +
+          '<div class="tw-col"><div class="tw-tag" style="bottom:' + (lPct + 1.5) + '%">' + (lm.about ? '約 ' : '') + hNum(lm.heightM) + ' ' + hUnit(lm.heightM) + '</div><div class="tw-lm" style="height:' + lPct + '%">' + lm.svg + '</div><div class="tw-label">' + escapeHtml(lm.name) + '</div></div>' +
         '</div></div>' +
         '<div class="tw-text">' +
-          (w.saved ? '<div class="tw-lead">' + MONTH_CN[m] + '月全校借了 <b>' + fmtNum(w.out) + '</b> 本書，<br>書價加起來約 <b>' + (w.saved >= 100000 ? fmtNum(Math.round(w.saved / 10000)) + '</b> 萬元' : fmtNum(w.saved) + '</b> 元') + '，疊起來有</div>' : '<div class="tw-lead">' + MONTH_CN[m] + '月全校借的 <b>' + fmtNum(w.out) + '</b> 本書疊起來有</div>') +
-          '<div class="tw-num">' + fmtM(st.h) + '<small>公尺</small>' + '</div>' +
+          (w.today ? '<div class="tw-lead">今天全校借了 <b>' + fmtNum(w.out) + '</b> 本書，<br>疊起來有</div>' : w.saved ? '<div class="tw-lead">' + MONTH_CN[m] + '月全校借了 <b>' + fmtNum(w.out) + '</b> 本書，<br>書價加起來約 <b>' + (w.saved >= 100000 ? fmtNum(Math.round(w.saved / 10000)) + '</b> 萬元' : fmtNum(w.saved) + '</b> 元') + '，疊起來有</div>' : '<div class="tw-lead">' + MONTH_CN[m] + '月全校借的 <b>' + fmtNum(w.out) + '</b> 本書疊起來有</div>') +
+          '<div class="tw-num">' + pileNum(st.h) + '<small>' + hUnit(st.h) + '</small>' + '</div>' +
           '<div class="tw-say">' + say + '</div>' +
           '<div class="tw-fact">' + balanceZh(lm.funFact, 18) + '</div>' + next +
         '</div></div></div>';
