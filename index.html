@@ -743,7 +743,7 @@
       h = '<div class="wall wall-frames"><svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="wgT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6CF"/><stop offset=".5" stop-color="#F6C945"/><stop offset="1" stop-color="#C47A0A"/></linearGradient>';
       for (i = 0; i < 3; i++) h += '<linearGradient id="wgC' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[i].d + '"/><stop offset="1" stop-color="' + C[i].b + '"/></linearGradient><radialGradient id="wgR' + i + '" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="' + C[i].l + '" stop-opacity=".55"/><stop offset="1" stop-color="' + C[i].l + '" stop-opacity="0"/></radialGradient><clipPath id="wgK' + i + '"><polygon points="' + cut(X[i] - 292, 300, 584, 596, 34) + '"/></clipPath>';
       h += '</defs><text x="56" y="232" font-size="124" font-weight="700" fill="url(#wgT)" stroke="#4A2A00" stroke-width="3">解鎖翅膀</text>' +
-        '<polygon points="' + cut(620, 122, 1252, 130, 24) + '" fill="#16263D" stroke="#4E6C94" stroke-width="4"/><polygon points="' + cut(644, 146, 158, 82, 14) + '" fill="#E0A21C"/><text x="723" y="205" text-anchor="middle" font-size="52" font-weight="700" fill="#2B1700">任務</text><text x="836" y="211" font-size="72" font-weight="700" fill="#fff">借你年級的書，或更難的書</text>';
+        '<polygon points="' + cut(620, 122, 1252, 130, 24) + '" fill="#16263D" stroke="#4E6C94" stroke-width="4"/><polygon points="' + cut(644, 146, 158, 82, 14) + '" fill="#E0A21C"/><text x="723" y="205" text-anchor="middle" font-size="52" font-weight="700" fill="#2B1700">任務</text><text x="836" y="211" font-size="72" font-weight="700" fill="#fff">挑戰自己年級以上的書</text>';
       for (i = 0; i < 3; i++) {
         x = X[i]; k = C[i]; f = FRAMES[F[i]]; st = '';
         for (j = 0; j < f.c.length; j++) st += '<stop offset="' + Math.round(j * 100 / (f.c.length - 1)) + '%" stop-color="' + f.c[j] + '"/>';
@@ -758,7 +758,7 @@
           (f.edge ? '<circle r="101" fill="none" stroke="' + f.edge + '" stroke-width="3"/><circle r="85" fill="none" stroke="' + f.edge + '" stroke-width="3"/>' : '') + WINGS[i].g + '</g>';
         for (j = 0; j < 2; j++) h += '<text x="' + (x - 252) + '" y="' + (782 + j * 80) + '" font-size="50" font-weight="700" fill="#fff">' + ['一到四年級', '五、六年級'][j] + '</text><text x="' + (x + 252) + '" y="' + (785 + j * 80) + '" text-anchor="end" font-weight="700" fill="' + k.l + '"><tspan font-size="78">' + N[j][i] + '</tspan><tspan font-size="46" dx="8">本</tspan></text>';
       }
-      return h + '<text x="960" y="970" text-anchor="middle" font-size="52" font-weight="700" fill="#F5EBDD">太簡單的書不加經驗值，新學期從 Lv.0 重新開始</text></svg></div>';
+      return h + '<text x="960" y="970" text-anchor="middle" font-size="52" font-weight="700" fill="#F5EBDD">三年級就借三年級以上的書，新學期從 Lv.0 重新開始</text></svg></div>';
     }
     function addLadder() {
       var i;
