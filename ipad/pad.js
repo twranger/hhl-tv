@@ -1,0 +1,181 @@
+(function () {
+  "use strict";
+  var A = window.QA, app = document.getElementById("app"), me = null, st = null, idleT = null, stepT = null, cur = "", busy = false, words = "";
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  // 注音：「字|音」用空白隔開，畫成字上面的小注音
+  function Z(s) { return s.split(" ").map(function (w) { var a = w.split("|"); if (w === "/") return "<br>"; return a[1] ? "<ruby>" + a[0] + "<rt>" + a[1] + "</rt></ruby>" : a[0]; }).join(""); }
+  function plain(s) { return s.split(" ").map(function (w) { return w === "/" ? "" : w.split("|")[0]; }).join(""); }
+  var T = {
+    home: "把|ㄅㄚˇ 借|ㄐㄧㄝˋ 書|ㄕㄨ 證|ㄓㄥˋ / 放|ㄈㄤˋ 進|ㄐㄧㄣˋ 框|ㄎㄨㄤ 框|ㄎㄨㄤ",
+    book: "選|ㄒㄩㄢˇ 一|ㄧˋ 本|ㄅㄣˇ 書|ㄕㄨ ，看|ㄎㄢˋ 看|ㄎㄢˋ 誰|ㄕㄟˊ 住|ㄓㄨˋ 在|ㄗㄞˋ 裡|ㄌㄧˇ 面|ㄇㄧㄢˋ",
+    gift: "選|ㄒㄩㄢˇ 一|ㄧˊ 樣|ㄧㄤˋ 送|ㄙㄨㄥˋ 給|ㄍㄟˇ 牠|ㄊㄚ",
+    menu: "還|ㄏㄞˊ 可|ㄎㄜˇ 以|ㄧˇ 玩|ㄨㄢˊ",
+    none: "先|ㄒㄧㄢ 去|ㄑㄩˋ 借|ㄐㄧㄝˋ 一|ㄧˋ 本|ㄅㄣˇ 書|ㄕㄨ 吧|ㄅㄚ",
+    beast: "你|ㄋㄧˇ 要|ㄧㄠˋ 選|ㄒㄩㄢˇ 哪|ㄋㄚˇ 一|ㄧˋ 隻|ㄓ ？", egg: "選|ㄒㄩㄢˇ 一|ㄧˋ 顆|ㄎㄜ 蛋|ㄉㄢˋ ，幫|ㄅㄤ 牠|ㄊㄚ 加|ㄐㄧㄚ 溫|ㄨㄣ",
+    comic: "接|ㄐㄧㄝ 下|ㄒㄧㄚˋ 來|ㄌㄞˊ 發|ㄈㄚ 生|ㄕㄥ 什|ㄕㄣˊ 麼|ㄇㄜ˙ 事|ㄕˋ ？", fly: "點|ㄉㄧㄢˇ 一|ㄧˊ 下|ㄒㄧㄚˋ ，放|ㄈㄤˋ 走|ㄗㄡˇ 蝴|ㄏㄨˊ 蝶|ㄉㄧㄝˊ",
+    world: "送|ㄙㄨㄥˋ 一|ㄧˊ 樣|ㄧㄤˋ 東|ㄉㄨㄥ 西|ㄒㄧ 到|ㄉㄠˋ 地|ㄉㄧˋ 下|ㄒㄧㄚˋ 世|ㄕˋ 界|ㄐㄧㄝˋ", tv: "快|ㄎㄨㄞˋ 看|ㄎㄢˋ 電|ㄉㄧㄢˋ 視|ㄕˋ ！",
+    done: "下|ㄒㄧㄚˋ 次|ㄘˋ 見|ㄐㄧㄢˋ ！", news: "你|ㄋㄧˇ 不|ㄅㄨˊ 在|ㄗㄞˋ 的|ㄉㄜ˙ 時|ㄕˊ 候|ㄏㄡˋ", woke: "牠|ㄊㄚ 醒|ㄒㄧㄥˇ 了|ㄌㄜ˙ ！", hatch: "孵|ㄈㄨ 出|ㄔㄨ 來|ㄌㄞˊ 了|ㄌㄜ˙ ！"
+  };
+  var N = { beast: "神|ㄕㄣˊ 獸|ㄕㄡˋ 投|ㄊㄡˊ 票|ㄆㄧㄠˋ", egg: "一|ㄧˋ 起|ㄑㄧˇ 孵|ㄈㄨ 蛋|ㄉㄢˋ", comic: "漫|ㄇㄢˋ 畫|ㄏㄨㄚˋ 接|ㄐㄧㄝ 龍|ㄌㄨㄥˊ", story: "故|ㄍㄨˋ 事|ㄕˋ 接|ㄐㄧㄝ 龍|ㄌㄨㄥˊ", fly: "放|ㄈㄤˋ 蝴|ㄏㄨˊ 蝶|ㄉㄧㄝˊ", world: "兩|ㄌㄧㄤˇ 個|ㄍㄜˋ 世|ㄕˋ 界|ㄐㄧㄝˋ" };
+  var COL = { beast: "#6b4a86", egg: "#c9705a", comic: "#3f7fa0", story: "#7a6a3c", fly: "#4f8a62", world: "#8a6748" };
+
+  function say(s) { try { var y = window.speechSynthesis; if (!y) return; y.cancel(); var u = new SpeechSynthesisUtterance(s); u.lang = "zh-TW"; u.rate = .95; y.speak(u); } catch (e) {} }
+  var ac = null;
+  function tone(list) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume(); list.forEach(function (f, i) { var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .11; o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.16, t + .02); g.gain.linearRampToValueAtTime(.0001, t + .24); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .26); }); } catch (e) {} }
+  var S = { pick: function () { tone([523, 784]); }, big: function () { tone([523, 659, 784, 1047]); }, soft: function () { tone([392]); } };
+
+  function show(name, title, mid, foot, more) {
+    cur = name; busy = false; clearTimeout(stepT); words = plain(title) + (more || "");
+    app.className = name === "menu" || name === "done" ? "withrope" : "";
+    app.innerHTML = '<div class="top"><h1>' + Z(title) + '</h1><button class="say" data-a="say">' + Z("唸|ㄋㄧㄢˋ 給|ㄍㄟˇ 我|ㄨㄛˇ 聽|ㄊㄧㄥ") + "</button></div>" + '<div class="mid">' + mid + "</div>" + (foot ? '<div class="foot">' + foot + "</div>" : "");
+    idle();
+  }
+  function idle() { clearTimeout(idleT); if (cur !== "home") idleT = setTimeout(home, cur === "story" ? 60000 : 30000); }
+  function later(f, ms) { clearTimeout(stepT); stepT = setTimeout(f, ms); }
+  var NEXT = '<span></span><button class="go" data-a="next">' + Z("繼|ㄐㄧˋ 續|ㄒㄩˋ") + "</button>", BYE = '<button class="plain" data-a="bye">' + Z("下|ㄒㄧㄚˋ 次|ㄘˋ 再|ㄗㄞˋ 玩|ㄨㄢˊ") + "</button><span></span>", BACK = '<button class="plain" data-a="menu">' + Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 一|ㄧˊ 頁|ㄧㄝˋ") + "</button><span></span>";
+
+  // ---------- 掃借書證 ----------
+  function home() {
+    me = null; st = null; cur = "home"; busy = false; clearTimeout(idleT); clearTimeout(stepT); words = plain(T.home); app.className = "";
+    var d = Math.floor(Math.random() * 999), cr = [0, 1].map(function (i) { return A.creature({ b: (d + i * 2) % 6, p: (d + i * 5) % 15, e: (d >> i) % 6, r: (d + i * 3) % 8, t: d % 5, f: d % 3, m: (d + i) % 5, o: (d + i) % 5 }, i ? ["hat3"] : ["right1"]); });
+    app.innerHTML = '<div class="mid home"><div id="cam"' + (Scan.back ? ' class="back"' : "") + '><video id="v" playsinline muted autoplay></video><i></i><div class="ph" id="ph"></div></div><div class="side"><div class="z"><span class="bob">' + cr[0] + '</span><span class="bob" style="animation-delay:-1.2s">' + cr[1] + "</span></div><h1>" + Z(T.home) + '</h1><p id="tip" role="status">' + (window.DEMO ? "試玩版：按下面的假借書證，代替掃描。" : "條碼要橫著放，離螢幕遠一點點。") + "</p></div></div>";
+    if (window.DEMO) document.getElementById("ph").innerHTML = "這裡是 iPad 的相機畫面"; else Scan.show();
+  }
+  var Scan = {
+    back: false, stream: null, reader: null, cv: document.createElement("canvas"), t: null, last: "", at: 0, wait: "",
+    show: function () {
+      var v = document.getElementById("v"), ph = document.getElementById("ph"), self = this;
+      if (this.stream) { v.srcObject = this.stream; var p = v.play(); if (p && p.catch) p.catch(function () {}); this.last = ""; this.loop(); return; }
+      ph.innerHTML = '<button class="go" data-a="cam">按這裡打開相機</button>'; self.last = "";
+    },
+    open: function () {
+      var self = this, ph = document.getElementById("ph"), Zx = window.ZXing;
+      if (!Zx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (ph) ph.innerHTML = "相機打不開。請用 Safari 開這個網址，確認網路後重新整理。"; return; }
+      if (!this.reader) { var F = Zx.BarcodeFormat, h = new Map(); h.set(Zx.DecodeHintType.POSSIBLE_FORMATS, [F.CODE_39, F.CODE_128, F.CODABAR]); h.set(Zx.DecodeHintType.TRY_HARDER, true); this.reader = new Zx.MultiFormatReader(); this.reader.setHints(h); }
+      if (this.stream) this.stream.getTracks().forEach(function (t) { t.stop(); }); this.stream = null;
+      if (ph) ph.textContent = "正在開相機";
+      navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: this.back ? "environment" : "user", width: { ideal: 1280 }, height: { ideal: 720 } } }).then(function (s) { self.stream = s; if (cur === "home") { document.getElementById("ph").innerHTML = ""; self.show(); } }).catch(function (e) { if (cur === "home") document.getElementById("ph").innerHTML = '<div><p>相機沒有開。請按「允許」。</p><button class="go" data-a="cam">再試一次</button></div>'; });
+    },
+    loop: function () {
+      var self = this; clearTimeout(this.t); if (cur !== "home") return;
+      var v = document.getElementById("v"), r = null, W = v && v.videoWidth, H = v && v.videoHeight, Zx = window.ZXing;
+      if (W) try {
+        var k = Math.max(v.clientWidth / W, v.clientHeight / H), cw = Math.round(Math.min(W, v.clientWidth / k) * .92), ch = Math.round(Math.min(H, v.clientHeight / k) * .3), cx = this.cv.getContext("2d"), i, j;
+        this.cv.width = cw; this.cv.height = ch; cx.drawImage(v, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, cw, ch);
+        var d = cx.getImageData(0, 0, cw, ch).data, g = new Uint8ClampedArray(cw * ch); for (i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 151 + d[i + 2] * 28) >> 8;
+        r = this.reader.decodeWithState(new Zx.BinaryBitmap(new Zx.GlobalHistogramBinarizer(new Zx.RGBLuminanceSource(g, cw, ch)))).getText();
+      } catch (e) {}
+      if (r && r === this.last) { this.last = ""; if (r === this.wait && Date.now() - this.at < 4000) r = null; else { this.wait = r; this.at = Date.now(); hashed(r); return; } } else if (r) this.last = r;
+      this.t = setTimeout(function () { self.loop(); }, 60);
+    }
+  };
+  // 證號只在這台 iPad 上換成匿名代號，不送出去
+  function hashed(card) {
+    // 測試版：每台 iPad 自己產生一組亂數，代號離開這台就對不回去。接上櫃台後改用全校共用的那一組
+    var salt = ""; try { salt = localStorage.getItem("lab.salt") || ""; if (!salt) { salt = Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem("lab.salt", salt); } } catch (e) { salt = this_salt = this_salt || String(Math.random()); }
+    var b = unescape(encodeURIComponent((salt || "lab") + "|" + String(card).trim().toUpperCase())), a = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    crypto.subtle.digest("SHA-256", a).then(function (h) { enter(Array.prototype.map.call(new Uint8Array(h).slice(0, 8), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("")); });
+  }
+  var this_salt = "";
+  window.onCard = function (u) { enter(u); };
+  function enter(u) {
+    if (busy && cur === "home") return; busy = true; S.pick(); me = u;
+    window.api({ op: "hello", u: u }, function (r) {
+      if (me !== u) return; busy = false;
+      if (!r.ok) { sorry(); return; }
+      if (r.none) { show("none", T.none, '<div style="width:300px">' + A.creature(A.HERO, ["left2"]) + "</div>", ""); later(home, 5000); return; }
+      st = r;
+      if (r.notes.length) news(); else books();
+    });
+  }
+  function sorry() { show("err", "等|ㄉㄥˇ 一|ㄧˊ 下|ㄒㄧㄚˋ 再|ㄗㄞˋ 試|ㄕˋ", '<p class="name">網路沒有接上。過一下再掃一次借書證。</p>', ""); later(home, 5000); }
+
+  // ---------- 你不在的時候 ----------
+  function news() {
+    show("news", T.news, "<div style='width:100%;display:flex;flex-direction:column;align-items:center'>" + st.notes.map(function (n) {
+      return '<div class="note pop">' + (n.kind === "gift" ? A.gift(n.gift) : n.kind === "world" ? A.world(n.t) : n.g ? A.creature(n.g, []) : A.butterfly(3)) + "<span>" + (n.title ? "《" + esc(n.title) + "》的" : "") + esc(n.text) + "</span></div>"; }).join("") + "</div>", NEXT, "。" + st.notes.map(function (n) { return (n.title || "") + n.text; }).join("。"));
+  }
+  // ---------- 書裡的生物 ----------
+  function books() {
+    var b = st.books; if (!b.length) return menu();
+    if (b.length === 1) return gift(0);
+    show("books", T.book, '<div class="cards b' + b.length + '" style="--n:' + b.length + '">' + b.map(function (x, i) { return '<button data-a="book" data-i="' + i + '">' + A.creature(x.g, x.gifts, { sleep: x.sleep }) + '<span class="t">' + esc(short(x.title, 16)) + "</span></button>"; }).join("") + "</div>", BYE);
+  }
+  function short(s, n) { s = String(s).split(/[:：(（=]/)[0].trim() || String(s); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  function gift(i) {
+    var x = st.books[i]; st.i = i;
+    var sub = x.sleep ? (x.days ? "牠睡了 " + x.days + " 天，等你叫醒牠" : "牠一直在睡，等你叫醒牠") : x.readers ? "前面有 " + x.readers + " 個人送過牠禮物" : "你是第一個送牠禮物的人";
+    show("gift", T.gift, '<div class="gift"><div class="who"><div class="bob">' + A.creature(x.g, x.gifts, { sleep: x.sleep }) + '</div><p class="name">' + esc(short(x.title, 18)) + "</p><p>" + sub + '</p></div><div class="pick">' + x.offers.map(function (g) { return '<button data-a="give" data-g="' + g + '">' + A.gift(g) + A.GIFT[g][1] + "</button>"; }).join("") + "</div></div>", st.books.length > 1 ? '<button class="plain" data-a="books">' + Z("換|ㄏㄨㄢˋ 一|ㄧˋ 本|ㄅㄣˇ") + "</button><span></span>" : BYE, "。" + short(x.title, 18) + "。" + sub + "。" + x.offers.map(function (g) { return A.GIFT[g][1]; }).join("、"));
+  }
+  function give(g) {
+    var x = st.books[st.i], u = me; busy = true;
+    window.api({ op: "gift", u: u, code: x.code, g: g }, function (r) {
+      if (me !== u) return; if (!r.ok) { if (r.why === "net") return sorry(); st.books.splice(st.i, 1); return books(); }
+      st.books.splice(st.i, 1); S.big();
+      show("gave", r.woke ? T.woke : T.tv, '<div style="text-align:center"><div class="up" style="width:44vh;margin:auto"><div class="pop">' + A.creature(r.book.g, r.book.gifts) + '</div></div><p class="name">' + "《" + esc(short(x.title, 18)) + "》的牠，帶著" + A.GIFT[g][1] + "走上電視了</p></div>", "");
+      later(function () { if (st && st.books.length) books(); else menu(); }, 3200);
+    });
+  }
+  // ---------- 選玩法 ----------
+  function menu() {
+    var g = st.games, c = st.chances;
+    if (!c && !cur) return home();
+    if (!c) { show("done", T.done, '<div style="width:340px" class="bob">' + A.creature(g.beast.now, ["left1"]) + "</div>", '<p class="name">借書就能再玩。</p><button class="go" data-a="bye">' + Z("好|ㄏㄠˇ") + "</button>", "借書就能再玩。"); rope(); later(home, 9000); return; }
+    var im = { beast: A.creature(g.beast.now, []), egg: A.egg(g.egg.eggs[0]), comic: A.panel(g.comic.now[g.comic.now.length - 1]), story: A.panel(40 + g.story.ch), fly: '<span class="fly">' + A.butterfly(3) + "</span>", world: A.world(g.world.t[0]) };
+    show("menu", T.menu + " " + c + " 次|ㄘˋ", '<div class="menu">' + ["beast", "egg", "comic", "story", "fly", "world"].map(function (k) { return '<button data-a="game" data-g="' + k + '" style="--c:' + COL[k] + '"><span class="im' + (k === "comic" || k === "story" || k === "world" ? " w" : "") + '">' + im[k] + "</span><b>" + Z(N[k]) + "</b></button>"; }).join("") + "</div>", BYE, "。" + ["beast", "egg", "comic", "story", "fly", "world"].map(function (k) { return plain(N[k]); }).join("、"));
+    rope();
+  }
+  function rope() {
+    var b = document.createElement("button"); b.id = "rope"; b.setAttribute("aria-label", "拉一下繩子，電視會有流星"); b.setAttribute("data-a", "rope");
+    b.innerHTML = '<svg viewBox="0 0 74 188"><path d="M37 -160V120" stroke="#e8c98a" stroke-width="7" stroke-dasharray="12 5"/><path d="M37 108l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3Z" fill="#ffd05a"/><path d="M37 108l10 21 23 3-17 16 4 23-20-11Z" fill="#eab032"/></svg>'; app.appendChild(b);
+    var y0 = null, dy = 0; function mv(y) { dy = Math.max(0, Math.min(110, y - y0)); b.style.transform = "translateY(" + dy + "px)"; }
+    b.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; }); b.addEventListener("touchmove", function (e) { e.preventDefault(); mv(e.touches[0].clientY); }); b.addEventListener("touchend", function () { b.style.transform = ""; });
+  }
+  function pull() {
+    var b = document.getElementById("rope"); if (!b || b.disabled) return; b.disabled = true; b.style.transition = "transform .25s"; b.style.transform = "translateY(70px)"; S.big(); idle();
+    setTimeout(function () { b.style.transform = ""; }, 260); setTimeout(function () { b.disabled = false; }, 4000);
+    window.api({ op: "rope", u: me }, function () {});
+  }
+  // ---------- 六種玩法 ----------
+  function game(k) {
+    var g = st.games, s;
+    if (k === "beast") show(k, T.beast, '<div class="cards" style="--n:2;max-width:720px">' + g.beast.two.map(function (x, i) { return '<button data-a="play" data-i="' + i + '">' + A.creature(x, []) + "</button>"; }).join("") + "</div>", BACK, "。票比較多的那一隻，明天會繼續變。");
+    if (k === "egg") show(k, T.egg, '<div class="cards" style="--n:3;max-width:820px">' + g.egg.eggs.map(function (x, i) { return '<button data-a="play" data-i="' + i + '">' + A.egg(x) + '<span class="t">還差 ' + (g.egg.full - x.n) + " 次</span></button>"; }).join("") + "</div>", BACK);
+    if (k === "comic") { s = g.comic.now.slice(-3); show(k, T.comic, '<div style="width:100%"><div class="strip">' + s.map(A.panel).join("") + '</div><div class="cards" style="--n:3">' + g.comic.next.map(function (x, i) { return '<button data-a="play" data-i="' + i + '" style="padding:10px">' + A.panel(x) + "</button>"; }).join("") + "</div></div>", BACK); }
+    if (k === "story") { s = g.story; show(k, N.story, '<div class="story"><p>' + esc(s.text) + '</p><p style="font-weight:700;margin-top:14px">' + esc(s.q) + '</p><div class="two">' + s.c.map(function (x, i) { return '<button data-a="play" data-i="' + i + '">' + esc(x) + "</button>"; }).join("") + "</div></div>", BACK, "。" + s.text + s.q + "。" + s.c.join("。還是。")); say(words); }
+    if (k === "fly") show(k, T.fly, '<button data-a="play" data-i="0" class="fly" style="background:none;width:360px" aria-label="放走蝴蝶">' + A.butterfly(8) + "</button>", BACK);
+    if (k === "world") show(k, T.world, '<div class="wds">' + g.world.t.map(function (t, w) { return "<div><h2>" + (w ? "右邊的世界" : "左邊的世界") + "</h2>" + A.world(t) + '<div class="r">' + [["seed", "種子"], ["water", "水"], ["stone", "石頭"]].map(function (x, i) { return '<button data-a="play" data-i="' + (w * 3 + i) + '">' + A.res(x[0]) + x[1] + "</button>"; }).join("") + "</div></div>"; }).join("") + "</div>", BACK);
+  }
+  function play(k, i) {
+    var u = me; busy = true; S.pick(); if (window.speechSynthesis) speechSynthesis.cancel();
+    window.api({ op: "play", u: u, game: k, pick: i }, function (r) {
+      if (me !== u) return; if (!r.ok) { if (r.why === "net") return sorry(); st.chances = 0; return menu(); }
+      var old = st.games; st.chances = r.chances; st.games = r.games; S.big(); after(k, i, r, old);
+    });
+  }
+  function after(k, i, r, old) {
+    var m = "", t = "", ti = T.tv;
+    if (k === "beast") { m = A.creature(old.beast.two[i], []); t = "投好了。明天看看，是不是這一隻繼續變。"; }
+    if (k === "egg") { if (r.hatched) { m = A.creature(r.hatched.g, []); ti = T.hatch; t = r.hatched.n + " 個人一起孵出來的。"; } else { m = A.egg(r.egg); t = "再 " + (r.games.egg.full - r.egg.n) + " 次就會孵出來。"; } }
+    if (k === "comic") { m = A.panel(old.comic.next[i]); t = "這是今天的第 " + r.now.length + " 格。"; }
+    if (k === "story") { m = A.creature(A.HERO, ["right1"]); t = "你選了「" + old.story.c[i] + "」。明天看看大家選了哪一個。"; }
+    if (k === "fly") { m = '<div class="fly up">' + A.butterfly(8) + "</div>"; t = "過幾天再來，看看牠帶來了什麼。"; }
+    if (k === "world") { m = A.world(r.t[r.side]); t = "明天這裡會長得不一樣。"; }
+    show("after", ti, '<div style="text-align:center"><div class="pop" style="margin:0 auto 12px;width:' + (k === "world" || k === "comic" ? "min(560px,64vw)" : "min(300px,40vh)") + ";max-width:" + (k === "world" || k === "comic" ? 560 : 300) + 'px">' + m + '</div><p class="name">' + esc(t) + "</p></div>", NEXT, "。" + t);
+    later(menu, 6000);
+  }
+  function next() { if (cur === "news") books(); else if (cur === "after") menu(); }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target; while (b && b !== document && !(b.getAttribute && b.getAttribute("data-a"))) b = b.parentNode;
+    if (!b || b === document) return; var a = b.getAttribute("data-a"); idle();
+    if (a === "say") return say(words); if (a === "cam") return Scan.open(); if (a === "rope") return pull();
+    if (busy) return;
+    if (a === "bye") { show("done", T.done, '<div style="width:320px" class="bob">' + A.creature(st ? st.games.beast.now : A.HERO, ["left1"]) + "</div>", ""); later(home, 1800); return; }
+    if (a === "next") return next(); if (a === "menu") return menu(); if (a === "books") return books();
+    if (a === "book") return gift(Number(b.getAttribute("data-i"))); if (a === "give") return give(b.getAttribute("data-g"));
+    if (a === "game") return game(b.getAttribute("data-g")); if (a === "play") return play(cur, Number(b.getAttribute("data-i")));
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && Scan.stream) { Scan.stream.getTracks().forEach(function (t) { t.stop(); }); Scan.stream = null; if (cur === "home") home(); } });
+  Scan.back = /back/.test(location.hash); home();
+})();

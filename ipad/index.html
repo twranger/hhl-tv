@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>書裡住著誰 試玩</title>
+<meta name="claude:search" content="圖書室 iPad 互動的試玩頁。左邊是 iPad 畫面，右邊是電視牆畫面，按假的借書證就能玩：送禮物給書裡的生物、神獸投票、孵蛋、漫畫接龍、故事接龍、放蝴蝶、兩個世界、拉繩流星。可以按「過一天」看隔天的變化。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1522);--ink:light-dark(#2c2036,#f6ecf8);--soft:light-dark(#66566f,#c3b2cb);--rule:light-dark(#d9cde0,#453650);--act:light-dark(#5b3a78,#d8b7f0);--on:light-dark(#fff,#2a1838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+main{max-width:1500px;margin:auto;padding:20px 16px 48px}h1{font-size:32px;line-height:1.25;margin:0}h2{font-size:18px;margin:0 0 6px}p{margin:6px 0 0;max-width:44em}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 18px;align-items:center}button{font:inherit;font-weight:700;min-height:48px;padding:0 16px;border-radius:8px;border:2px solid var(--act);background:var(--bg);color:var(--act);cursor:pointer}button:hover{text-decoration:underline}button:active{transform:translateY(1px)}button:focus-visible{outline:3px solid #d98b1f;outline-offset:2px}.main{background:var(--act);color:var(--on)}
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}.f{position:relative;overflow:hidden;border-radius:12px;background:#33243f}.f iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0}
+.s{color:var(--soft);font-size:15px}#say{min-height:1.7em;font-weight:700}
+@media(max-width:900px){.st{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<h1>書裡住著誰</h1><p>按一張假借書證，就像學生拿證給 iPad 掃。左邊直接點著玩，右邊的電視會跟著演。</p>
+<div class="ctl" id="cards"></div>
+<div class="st"><section><h2>iPad</h2><div class="f" id="fp"><iframe title="iPad 畫面" src="pad.html"></iframe></div></section><section><h2>電視牆</h2><div class="f" id="ft"><iframe title="電視牆畫面" src="tv.html"></iframe></div></section></div>
+<div class="ctl"><button class="main" id="day">過一天，看看隔天的變化</button><button id="busy">讓全校玩一輪（40 人次）</button><button id="reset">全部重來</button></div>
+<p id="say" role="status"></p><p class="s">書名都是館裡會有的常見類型，學生是假的。關掉這一頁，紀錄就不見了。</p>
+</main>
+<script type="module">
+import { make, memory, rng } from "./core.js";
+const T = [["小熊的雨天", 8], ["海底為什麼是黑的", 3], ["會走路的房子", 8], ["火車怎麼轉彎", 4], ["恐龍的早餐", 3], ["奶奶的漢字盒", 8], ["臺南的老街", 7], ["畫一隻不一樣的貓", 9], ["螞蟻搬家記", 3], ["鬼屋裡的圖書館", 8], ["為什麼要排隊", 5], ["一百萬個為什麼", 0], ["月亮不見了", 8], ["想一想再說", 1], ["昆蟲旅館", 3], ["第十三號教室", 8], ["廟口的故事", 2], ["飛機的肚子", 4], ["雲的名字", 3], ["不睡覺的書", 8]].map(([title, cat], i) => ({ code: "D" + (1000 + i), title, cat }));
+let day, S, G, k, nWho;
+const WHO = [["小一，借 1 本", [0]], ["小三，借 3 本", [1, 5, 9]], ["小六，借 4 本", [3, 7, 13, 15]], ["沒借過書", []]];
+const $ = (i) => document.getElementById(i), pad = document.querySelector("#fp iframe"), tv = document.querySelector("#ft iframe");
+const next = () => { day = new Date(Date.parse(day + "T00:00:00Z") + 864e5).toISOString().slice(0, 10); };
+async function crowd(n) { const r = rng("crowd" + k++); for (let i = 0; i < n; i++) { const u = "z" + k + "_" + i, b = T[r(20)]; await G.run({ op: "borrow", u, ...b }); const h = await G.run({ op: "hello", u }); if (h.books[0]) await G.run({ op: "gift", u, code: h.books[0].code, g: h.books[0].offers[r(3)] }); const g = ["beast", "egg", "comic", "story", "fly", "world"][r(6)]; await G.run({ op: "play", u, game: g, pick: r({ beast: 2, egg: 3, comic: 3, story: 2, fly: 1, world: 6 }[g]) }); } }
+async function start() { day = "2026-12-28"; S = memory(); G = make(S, () => day); k = 0; for (let d = 0; d < 4; d++) { await crowd(d === 3 ? 14 : 34); if (d < 3) next(); } await lend(); }
+async function lend() { for (let i = 0; i < 3; i++) for (const b of WHO[i][1]) await G.run({ op: "borrow", u: "w" + i, ...T[b] }); }
+const ready = start();
+addEventListener("message", async (e) => { const d = e.data || {}; if (!d.lab) return; await ready; const r = await G.run(d.q).catch((x) => ({ ok: false, why: String(x) })); e.source.postMessage({ lab: 1, id: d.id, r }, "*"); if (d.q.op !== "tv" && d.q.op !== "hello") tv.contentWindow.postMessage({ poke: 1 }, "*"); });
+$("cards").innerHTML = WHO.map((w, i) => `<button class="${i === 1 ? "main" : ""}" data-u="w${i}">${w[0]}</button>`).join("");
+$("cards").onclick = (e) => { const u = e.target.dataset.u; if (u) pad.contentWindow.postMessage({ card: u }, "*"); };
+$("day").onclick = async () => { await ready; next(); await lend(); tv.src = "tv.html"; pad.src = "pad.html"; $("say").textContent = "過了一天。三位學生都又借了書，再掃一次證看看。"; };
+$("busy").onclick = async () => { await ready; await crowd(40); tv.contentWindow.postMessage({ poke: 1 }, "*"); $("say").textContent = "全校玩了一輪，電視會演最新的幾件。"; };
+$("reset").onclick = async () => { await start(); tv.src = "tv.html"; pad.src = "pad.html"; $("say").textContent = "重來了。"; };
+const fit = () => { for (const [b, f, w, h] of [["fp", pad, 1024, 768], ["ft", tv, 1280, 720]]) { const s = $(b).clientWidth / w; f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = `scale(${s})`; $(b).style.height = h * s + "px"; } };
+new ResizeObserver(fit).observe(document.querySelector(".st")); fit();
+</script></body></html>

@@ -1,0 +1,46 @@
+// 圖書室 iPad 測試版（獨立的一套，跟櫃台正在用的雲端分開）。
+// 頁面檔案放在 GitHub，這裡依固定版本取用；資料放 D1。資料庫裡只有匿名代號，沒有姓名、班級、證號。
+import { make } from "./core.js";
+const TYPE = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8" };
+const PAGES = { "/": "start.html", "/pad": "pad.html", "/tv": "tv.html", "/art.js": "art.js", "/net.js": "net.js", "/pad.js": "pad.js", "/tv.js": "tv.js" };
+// 測試版：沒接櫃台，掃到沒看過的代號就給幾本示範書
+const BOOKS = [["小熊的雨天", 8], ["海底為什麼是黑的", 3], ["會走路的房子", 8], ["火車怎麼轉彎", 4], ["恐龍的早餐", 3], ["奶奶的漢字盒", 8], ["臺南的老街", 7], ["畫一隻不一樣的貓", 9], ["螞蟻搬家記", 3], ["鬼屋裡的圖書館", 8], ["為什麼要排隊", 5], ["一百萬個為什麼", 0], ["月亮不見了", 8], ["想一想再說", 1], ["昆蟲旅館", 3], ["第十三號教室", 8]];
+export function demoBooks(u) { const n = parseInt(u.slice(0, 6), 16); return [0, 5, 11].map((k) => { const i = (n + k) % BOOKS.length; return { code: "D" + (1000 + i), title: BOOKS[i][0], cat: BOOKS[i][1] }; }); }
+export function store(db) {
+  const get = async (k) => { const r = await db.prepare("SELECT v FROM kv WHERE k=?").bind(k).first(); return r ? JSON.parse(r.v) : null; };
+  return { get, async update(k, fn) {
+    for (let i = 0; i < 40; i++) {                       // 兩台 iPad 同時改同一筆：版本不對就重讀再算一次，不會互相蓋掉
+      const r = await db.prepare("SELECT v, rev FROM kv WHERE k=?").bind(k).first(), v = fn(r ? JSON.parse(r.v) : null), s = JSON.stringify(v), t = Math.floor(Date.now() / 1000);
+      const w = r ? await db.prepare("UPDATE kv SET v=?, rev=rev+1, ts=? WHERE k=? AND rev=?").bind(s, t, k, r.rev).run() : await db.prepare("INSERT OR IGNORE INTO kv (k, v, rev, ts) VALUES (?, ?, 1, ?)").bind(k, s, t).run();
+      if (w.meta.changes) return JSON.parse(s);
+      await new Promise((ok) => setTimeout(ok, 5 + Math.random() * 25 * Math.min(i + 1, 6)));
+    }
+    throw new Error("busy");
+  } };
+}
+let skip = null;
+const day = () => new Date(Date.now() + (8 * 3600 + (skip || 0) * 86400) * 1000).toISOString().slice(0, 10);
+const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    if (url.pathname === "/api" && req.method === "POST") {
+      try {
+        const t = await req.text(); if (t.length > 2000) return json({ ok: false, why: "big" }, 413);
+        const q = JSON.parse(t), S = store(env.DB);
+        const off = await S.get("lab:skip"); skip = off || 0;
+        if (q.op === "skip") { skip = await S.update("lab:skip", (n) => Math.min((n || 0) + 1, 3000)); return json({ ok: true, day: day() }); }
+        if (!["hello", "gift", "play", "rope", "tv"].includes(q.op)) return json({ ok: false, why: "op" }, 400);   // 借書紀錄只能由櫃台送，測試版不開放
+        if (q.op !== "tv" && !/^[0-9a-f]{16}$/.test(q.u || "")) return json({ ok: false, why: "u" }, 400);
+        const G = make(S, day);
+        return json(await G.run({ op: q.op, u: q.u, code: String(q.code || "").slice(0, 24), g: String(q.g || "").slice(0, 8), game: String(q.game || ""), pick: q.pick, after: q.after, day: q.day, demo: q.op === "hello" ? demoBooks(q.u) : null }));
+      } catch (e) { return json({ ok: false, why: "error" }, 500); }
+    }
+    const f = PAGES[url.pathname]; if (!f) return new Response("找不到這一頁", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+    const key = new Request("https://static.invalid/" + env.SRC + "/" + f), hit = await caches.default.match(key); if (hit) return hit;
+    const r = await fetch(env.SRC + "/" + f); if (!r.ok) return new Response("頁面暫時拿不到，請重新整理", { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } });
+    const out = new Response(await r.text(), { headers: { "content-type": TYPE[f.split(".").pop()], "cache-control": "public, max-age=60", "permissions-policy": "camera=(self)", "x-robots-tag": "noindex" } });
+    ctx.waitUntil(caches.default.put(key, out.clone())); return out;
+  },
+  async scheduled(e, env) { await env.DB.prepare("DELETE FROM kv WHERE k LIKE 'u:%' AND ts < ?").bind(Math.floor(Date.now() / 1000) - 60 * 86400).run(); }
+};
