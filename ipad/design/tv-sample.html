@@ -1,0 +1,37 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#0f1a22}svg{display:block}</style><div id=o></div><script src="/home/claude/ipad-lab/art.js"></script><script>
+var W=1920,H=1080,d='',s='',r=11;function R(a,b){r=(r*16807)%2147483647;return a+(r%10000)/10000*(b-a)}
+function P(p,f,x){return '<path d="'+p+'" fill="'+f+'" '+(x||'')+'/>'}function E(x,y,a,b,f,o){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+f+'" '+(o||'')+'/>'}
+function rg(id,st,x){return '<radialGradient id="'+id+'" '+(x||'')+'>'+st.map(function(t){return '<stop offset="'+t[0]+'" stop-color="'+t[1]+'" stop-opacity="'+(t[2]==null?1:t[2])+'"/>'}).join('')+'</radialGradient>'}
+function lg(id,st,v){return '<linearGradient id="'+id+'" '+(v||'x1="0" y1="0" x2="0" y2="1"')+'>'+st.map(function(t){return '<stop offset="'+t[0]+'" stop-color="'+t[1]+'" stop-opacity="'+(t[2]==null?1:t[2])+'"/>'}).join('')+'</linearGradient>'}
+d+=rg('air',[[0,'#7fc0b4'],[.35,'#3f8288'],[.7,'#1f4a5a'],[1,'#122b3a']],'cx=".5" cy=".42" r=".72"')+rg('warm',[[0,'#ffe2a0',.85],[.3,'#ffb95e',.35],[1,'#ff9a3c',0]])+rg('spot',[[0,'#fff3cf',.55],[1,'#fff3cf',0]])+lg('floor',[[0,'#4f7f78'],[.35,'#2f5a5e'],[1,'#132c38']])+lg('rock',[[0,'#0c1d28'],[1,'#173541']])+lg('ray',[[0,'#eafff2',.34],[1,'#eafff2',0]])+lg('wood',[[0,'#7a5236'],[1,'#4b3024']])+rg('vig',[[.55,'#07131b',0],[1,'#07131b',.72]],'cx=".5" cy=".5" r=".75"')+'<filter id="b8"><feGaussianBlur stdDeviation="8"/></filter><filter id="b30" x="-.3" width="1.6"><feGaussianBlur stdDeviation="26"/></filter><filter id="b3"><feGaussianBlur stdDeviation="2.6"/></filter>';
+s+='<rect width="1920" height="1080" fill="url(#air)"/>';
+// 遠處：一層層刻在岩壁裡的書架
+function shelf(x,y,w,rows,rh,c,dim){var o='',i,j;for(i=0;i<rows;i++){o+='<rect x="'+x+'" y="'+(y+i*rh)+'" width="'+w+'" height="'+(rh-10)+'" fill="'+c[0]+'"/>';var px=x+6;while(px<x+w-16){var bw=R(9,21),bh=R(rh*.52,rh*.8),lean=R(0,1)>.93;o+='<rect x="'+px.toFixed(1)+'" y="'+(y+i*rh+rh-10-bh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="1.5" fill="'+c[1+Math.floor(R(0,c.length-1))]+'"'+(lean?' transform="rotate(8 '+px+' '+(y+i*rh+rh-10)+')"':'')+'/>';if(bw>14)o+='<rect x="'+(px+2).toFixed(1)+'" y="'+(y+i*rh+rh-10-bh+bh*.2).toFixed(1)+'" width="'+(bw-4).toFixed(1)+'" height="3" fill="#fff" opacity=".28"/>';px+=bw+R(1,3);if(R(0,1)>.94)px+=R(14,34)}o+='<rect x="'+(x-6)+'" y="'+(y+i*rh+rh-10)+'" width="'+(w+12)+'" height="10" fill="'+c[c.length-1]+'"/>'}return '<g opacity="'+dim+'">'+o+'</g>'}
+s+='<g filter="url(#b3)">'+shelf(560,190,250,5,86,['#2c5f66','#4b8c8a','#5b9c92','#3f7c84','#6fae9d','#386f74'],.75)+shelf(1110,190,250,5,86,['#2c5f66','#4b8c8a','#5b9c92','#3f7c84','#6fae9d','#386f74'],.75)+'</g>';
+s+=P('M0 0H1920V150C1700 210 1620 120 1420 190C1250 246 1130 150 960 156C790 150 680 246 500 190C300 120 210 210 0 150Z','#1a3f4c');
+s+=P('M760 0L620 900H820L860 0ZM980 0L1010 880H1240L1090 0Z','url(#ray)','filter="url(#b30)"');
+// 地面
+s+=P('M0 730C300 690 620 716 960 706S1620 690 1920 730V1080H0Z','url(#floor)')+E(960,800,820,120,'url(#spot)');
+// 近處書架（左右）
+s+=shelf(40,210,330,6,104,['#1b2f38','#a8574a','#c98d4a','#4d8a86','#7c5b86','#d9b873','#4b3024'],1)+shelf(1550,210,330,6,104,['#1b2f38','#4d8a86','#a8574a','#d9b873','#5d7fa3','#c98d4a','#4b3024'],1);
+s+=P('M0 730C140 712 260 712 400 716V850H0ZM1920 730C1780 712 1660 712 1520 716V850H1920Z','#0b1d27','opacity=".25" filter="url(#b30)"');
+// 書堆台子：讓三隻站在書上，主角最高
+function pile(cx,by,n,w){var o='',y=by,i,C=[['#b9584c','#8d3f38'],['#d39a4e','#a8742f'],['#4f938b','#366e69'],['#7f6294','#5d456f'],['#5a83ab','#3f6286']];o+=E(cx,by+4,w*.72,24,'#071820','opacity=".5" filter="url(#b8)"');for(i=0;i<n;i++){var h=R(38,48),ww=w-R(0,46)-i*8,x=cx-ww/2+R(-12,12),c=C[(i*2+Math.floor(cx/100))%5];y-=h;o+='<rect x="'+x+'" y="'+y+'" width="'+ww+'" height="'+h+'" rx="7" fill="'+c[0]+'"/><rect x="'+(x+14)+'" y="'+(y+6)+'" width="'+(ww-14)+'" height="'+(h-12)+'" fill="#f4e6c6"/><path d="M'+(x+16)+' '+(y+h*.36)+'h'+(ww-18)+'M'+(x+16)+' '+(y+h*.52)+'h'+(ww-18)+'M'+(x+16)+' '+(y+h*.68)+'h'+(ww-18)+'" stroke="#d8c39a" stroke-width="1.6"/><path d="M'+x+' '+(y+7)+'q0 -7 7 -7h15v'+h+'h-15q-7 0 -7 -7Z" fill="'+c[1]+'"/><rect x="'+x+'" y="'+(y+h-7)+'" width="'+ww+'" height="7" rx="3" fill="'+c[1]+'"/><rect x="'+(x+ww*.55)+'" y="'+(y+6)+'" width="'+(ww*.45)+'" height="'+(h-12)+'" fill="#1a2c38" opacity=".16"/>'}return [o,y]}
+function lamp(x,y,k){return '<g transform="translate('+x+' '+y+') scale('+k+')"><circle r="230" fill="url(#warm)"/><path d="M0 -'+(y/k+40)+'V-52" stroke="#0c1d28" stroke-width="5"/><path d="M-24 -44h48l10 18v58l-10 16h-48l-10 -16v-58Z" fill="#ffd98a"/><path d="M-9 -34h18v74h-18Z" fill="#fff6d8"/><path d="M-36 -30h72M-36 34h72M-24 -44v92M24 -44v92" stroke="#5b3a26" stroke-width="7" fill="none"/><path d="M-28 -44L0 -66L28 -44Z" fill="#5b3a26"/></g>'}
+s+=lamp(470,250,1)+lamp(1450,250,1)+lamp(960,96,.66);
+// 生物：同一套造型，換成有體積的打光
+var cid=0;function cr(G,cx,fy,k,dim){var C=QA.PAL[G.p%15],id='c'+(++cid),t=QA.creature(G,[]).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');d+=rg(id,[[0,C[1]],[.42,C[0]],[1,C[2]]],'cx=".34" cy=".24" r=".86"');var body=t.match(/<clipPath[^>]*><path d="([^"]+)"/)[1];t=t.split('<path d="'+body+'" fill="'+C[0]+'"').join('<path d="'+body+'" fill="url(#'+id+')"');t=t.replace(/<ellipse cx="100" cy="202"[^>]*>/,'');
+return '<g transform="translate('+(cx-100*k)+' '+(fy-196*k)+') scale('+k+')">'+E(100,196,70,9,'#0a1a22','opacity=".45"')+t+'</g>'}
+var now={b:0,p:12,e:0,r:0,t:0,f:0,m:0,o:0},A={b:0,p:12,e:0,r:6,t:1,f:0,m:1,o:1},B={b:0,p:10,e:2,r:4,t:2,f:2,m:4,o:1};
+var pl=pile(520,872,3,400),pr=pile(1400,872,3,400),pc=pile(960,800,3,270);
+s+=pc[0]+cr(now,960,pc[1]+4,1.35)+pl[0]+cr(A,520,pl[1]+4,2.05)+pr[0]+cr(B,1400,pr[1]+4,2.05);
+// 前景
+s+=P('M0 1080V860C70 850 130 900 190 968C260 1000 330 1030 380 1080ZM1920 1080V860C1850 850 1790 900 1730 968C1660 1000 1590 1030 1540 1080Z','url(#rock)');
+function mush(x,y,k,c){return '<g transform="translate('+x+' '+y+') scale('+k+')"><circle cy="-34" r="80" fill="url(#warm)" opacity=".5"/><path d="M-9 0C-11 -20 -8 -30 -6 -38H8C10 -30 11 -20 10 0Z" fill="#e9dcc0"/><path d="M-36 -32C-32 -74 34 -74 38 -32C24 -24 -22 -24 -36 -32Z" fill="'+c+'"/><path d="M4 -63C24 -62 36 -48 38 -32C30 -27 18 -26 6 -26C16 -38 16 -52 4 -63Z" fill="#000" opacity=".14"/><circle cx="-12" cy="-46" r="6" fill="#fff6dc"/><circle cx="8" cy="-52" r="5" fill="#fff6dc"/><circle cx="22" cy="-38" r="4" fill="#fff6dc"/></g>'}
+s+=mush(168,960,1.5,'#d9695a')+mush(238,1000,1,'#e6a24e')+mush(1748,966,1.5,'#d9695a')+mush(1680,1004,1,'#e6a24e');
+for(var i=0;i<34;i++){var x=R(80,1840),y=R(150,840),q=R(1.6,4.2);s+=E(x,y,q*4,q*4,'url(#warm)','opacity=".6"')+E(x,y,q,q,'#fff3c4','opacity="'+R(.4,.95).toFixed(2)+'"')}
+s+='<rect width="1920" height="1080" fill="url(#vig)"/>';
+var F='font-family="Noto Serif CJK TC,Noto Serif TC,serif" font-weight="700" text-anchor="middle"';
+s+='<g '+F+' fill="#fff4d8"><text x="960" y="978" font-size="78" letter-spacing="4">明天，牠會變成哪一隻？</text><text x="960" y="1040" font-size="38" fill="#cfe6da">今天有 1 個人選過，去 iPad 幫牠選</text></g>';
+o.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs>'+d+'</defs>'+s+'</svg>';
+</script>

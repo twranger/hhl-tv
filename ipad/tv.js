@@ -79,5 +79,8 @@
       if (queue.length && Date.now() > hold) step();
     });
   }
+  // 視窗不是 16:9（例如電腦瀏覽器）時整個縮小置中，不切掉上下
+  function fit() { var k = Math.min(1, window.innerHeight / (window.innerWidth * .5625)); box.style.transform = k < 1 ? "scale(" + k + ")" : ""; }
+  window.addEventListener("resize", fit); fit();
   window.onPoke = poll; poll();
 })();
