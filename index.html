@@ -206,7 +206,22 @@
     }
     @-webkit-keyframes marquee { from { -webkit-transform: translate3d(0,0,0); } to { -webkit-transform: translate3d(-100%,0,0); } }
     @keyframes marquee { from { transform: translate3d(0,0,0); } to { transform: translate3d(-100%,0,0); } }
-  </style>
+  
+    /* 閱讀外框等級表（12-28） */
+    .wall-frames { box-sizing: border-box; width: 100%; height: 100%; padding: 9.5vh 4vw 0; background: #0D1522; color: #F5EBDD; text-align: center; }
+    .fr-h { font-size: 6.4vh; font-weight: 700; line-height: 1.2; }
+    .fr-row { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; margin-top: 3vh; }
+    .fr-c { width: 19%; }
+    .fr-svg { display: block; width: 26vh; height: 26.8vh; margin: 0 auto; }
+    .fr-n { display: inline-block; position: relative; margin-top: -3.6vh; padding: .5vh 1.8vh; border: .35vh solid #fff; border-radius: 3.4vh; color: #fff; font-size: 3.5vh; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+    .fr-b { margin-top: 1vh; font-size: 4.6vh; font-weight: 700; }
+    .fr-b b { color: #E9B949; font-size: 7vh; }
+    .fr-g { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; margin-top: 3.4vh; padding-top: 3.4vh; border-top: 2px solid #24344D; text-align: left; }
+    .fr-gem { width: 23vh; height: 10vh; margin-right: 4vh; -webkit-flex: none; flex: none; }
+    .fr-g1 { font-size: 4.9vh; font-weight: 700; line-height: 1.35; }
+    .fr-g2 { margin-top: .8vh; font-size: 4.1vh; line-height: 1.35; color: #D6CCBC; }
+    .fr-g b { color: #E9B949; }
+</style>
 </head>
 
 <body>
@@ -680,8 +695,44 @@
       }
     }
 
+    // ---------- 閱讀外框等級表（12-28）：外框＝借得多，寶石＝讀得深 ----------
+    // 門檻跟櫃台外掛一樣（frameLevels），改的時候兩邊一起改。老電視沒有 conic-gradient，外框用 SVG 漸層畫
+    var FRAMES = [
+      { name: '見習讀者', n: 10, plate: '#7C4A1E', c: ['#F0C48E', '#C98A4B', '#7C4A1E'] },
+      { name: '書頁旅人', n: 60, plate: '#4F5B69', c: ['#FFFFFF', '#C9D2DC', '#6B7785'] },
+      { name: '文字騎士', n: 120, plate: '#7A5200', c: ['#FFF1B8', '#E2B23A', '#8A6100'] },
+      { name: '閱讀聖騎士', n: 300, plate: '#4C1D95', c: ['#E5484D', '#F59E0B', '#22C55E', '#3B82F6', '#EC4899'] },
+      { name: '萬卷之主', n: 500, plate: '#101B36', c: ['#2B4180', '#1A2B57', '#22356A'], edge: '#D8A93A' }
+    ];
+    function gemSvg(x, y, r) {
+      function p(a) { var o = [], i; for (i = 0; i < a.length; i += 2) o.push((x + a[i] * r / 20).toFixed(1) + ',' + (y + a[i + 1] * r / 20).toFixed(1)); return o.join(' '); }
+      function g(a, c) { return '<polygon points="' + p(a) + '" fill="' + c + '"/>'; }
+      return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#E9B949"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.8) + '" fill="#6B4B00"/>' +
+        g([0, -14, 10, -10, 14, 0, 10, 10, 0, 14, -10, 10, -14, 0, -10, -10], '#1668C7') + g([0, -14, 10, -10, 5, -5, -5, -5, -10, -10], '#9ED0FF') +
+        g([-10, -10, -5, -5, -5, 5, -10, 10, -14, 0], '#4B9BEF') + g([-10, 10, -5, 5, 5, 5, 10, 10, 0, 14], '#0D4A94') + g([-5, -5, 5, -5, 5, 5, -5, 5], '#5FB0FF') + g([-5, -5, 1, -5, -5, 1], '#E8F5FF');
+    }
+    function renderLadder() {
+      var h = '<div class="wall wall-frames"><div class="fr-h">閱讀外框，你到哪一級了？</div><div class="fr-row">', i, j, f, st;
+      for (i = 0; i < FRAMES.length; i++) {
+        f = FRAMES[i]; st = '';
+        for (j = 0; j < f.c.length; j++) st += '<stop offset="' + Math.round(j * 100 / (f.c.length - 1)) + '%" stop-color="' + f.c[j] + '"/>';
+        h += '<div class="fr-c"><svg viewBox="0 0 200 206" class="fr-svg" aria-hidden="true"><defs><linearGradient id="fr' + i + '" x1="0" y1="0" x2="1" y2="1">' + st + '</linearGradient></defs>' +
+          '<circle cx="100" cy="100" r="84" fill="#E8F1F0"/><clipPath id="fc' + i + '"><circle cx="100" cy="100" r="84"/></clipPath><g clip-path="url(#fc' + i + ')"><circle cx="100" cy="84" r="32" fill="#9FB4BF"/><path d="M36,190 C38,132 162,132 164,190 Z" fill="#9FB4BF"/></g>' +
+          '<circle cx="100" cy="100" r="88" fill="none" stroke="url(#fr' + i + ')" stroke-width="15"/>' + (f.edge ? '<circle cx="100" cy="100" r="96" fill="none" stroke="' + f.edge + '" stroke-width="3"/><circle cx="100" cy="100" r="80" fill="none" stroke="' + f.edge + '" stroke-width="3"/>' : '') +
+          '</svg><div class="fr-n" style="background:' + f.plate + (f.edge ? ';color:#F3D27A;border-color:#D8A93A' : '') + '">' + f.name + '</div><div class="fr-b"><b>' + f.n + '</b> 本</div></div>';
+      }
+      h += '</div><div class="fr-g"><svg viewBox="0 0 176 76" class="fr-gem" aria-hidden="true">' + gemSvg(27, 46, 24) + gemSvg(88, 36, 33) + gemSvg(149, 46, 24) + '</svg>' +
+        '<div class="fr-gt"><div class="fr-g1">借<b>適合自己年級</b>、或更難的書，就有寶石</div>' +
+        '<div class="fr-g2">一到四年級 <b>5、15、30</b> 本　五、六年級 <b>3、8、15</b> 本，各得一顆</div><div class="fr-g2">每學期重新累積</div></div></div></div>';
+      return h;
+    }
+    function addLadder() {
+      var i;
+      for (i = 0; i < slides.length; i++) if (slides[i].type === 'qyp-tower') { slides.splice(i + 1, 0, { type: 'qyp-frames', title: '閱讀外框', subtitle: '', duration: 18 }); return; }
+    }
     function refreshSlides() {
       buildSlides();
+      addLadder();
       var sig = JSON.stringify(slides);
       if (sig === lastSlidesSig) return;
       lastSlidesSig = sig;
@@ -784,6 +835,7 @@
 
       // 櫃台加強的電視牆投影片（2026-12-18）
       if (item.type === 'qyp-lights' && item.wall) { return renderLights(item.wall); }
+      if (item.type === 'qyp-frames') { return renderLadder(); }
       if (item.type === 'qyp-tower' && item.wall) { return renderTower(item.wall); }
       if (item.type === 'qyp-jump' && item.wall) { return renderJump(item.wall); }
 
