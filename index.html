@@ -208,19 +208,8 @@
     @keyframes marquee { from { transform: translate3d(0,0,0); } to { transform: translate3d(-100%,0,0); } }
   
     /* 閱讀外框等級表（12-28） */
-    .wall-frames { box-sizing: border-box; width: 100%; height: 100%; padding: 9.5vh 4vw 0; background: #0D1522; color: #F5EBDD; text-align: center; }
-    .fr-h { font-size: 6.4vh; font-weight: 700; line-height: 1.2; }
-    .fr-s { margin-top: .4vh; font-size: 4.4vh; line-height: 1.3; color: #D6CCBC; }
-    .fr-row { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; margin-top: 2.4vh; }
-    .fr-c { width: 19%; }
-    .fr-svg { display: block; width: 26vh; height: 26.8vh; margin: 0 auto; }
-    .fr-n { display: inline-block; position: relative; margin-top: -3.6vh; padding: .5vh 1.8vh; border: .35vh solid #fff; border-radius: 3.4vh; color: #fff; font-size: 3.5vh; font-weight: 700; line-height: 1.25; white-space: nowrap; }
-    .fr-b { margin-top: 1vh; font-size: 4.6vh; font-weight: 700; }
-    .fr-b b { color: #E9B949; font-size: 7vh; }
-    .fr-g { margin-top: 3vh; padding-top: 3.2vh; border-top: 2px solid #24344D; }
-    .fr-g1 { font-size: 6.2vh; font-weight: 700; line-height: 1.3; }
-    .fr-g2 { margin-top: .8vh; font-size: 5vh; line-height: 1.3; }
-    .fr-g b { color: #E9B949; }
+    .wall-frames { box-sizing: border-box; width: 100%; height: 100%; background: #0D1522; }
+    .wall-frames svg { display: block; width: 100%; height: 100%; }
 </style>
 </head>
 
@@ -697,26 +686,52 @@
 
     // ---------- 閱讀外框等級表（12-28）：外框＝借得多，寶石＝讀得深 ----------
     // 門檻跟櫃台外掛一樣（frameLevels），改的時候兩邊一起改。老電視沒有 conic-gradient，外框用 SVG 漸層畫
+    // 閱讀外框等級（12-28 改版）：一級一疊書，愈往右愈高；最高兩級共踩一本金色大書，寫自訂頭像
+    // x 中心、top 書疊頂、r 頭像半徑、c 外框漸層、b 書的顏色、plate 稱號牌
     var FRAMES = [
-      { name: '見習讀者', n: 10, plate: '#7C4A1E', c: ['#F0C48E', '#C98A4B', '#7C4A1E'] },
-      { name: '書頁旅人', n: 60, plate: '#4F5B69', c: ['#FFFFFF', '#C9D2DC', '#6B7785'] },
-      { name: '文字騎士', n: 120, plate: '#7A5200', c: ['#FFF1B8', '#E2B23A', '#8A6100'] },
-      { name: '閱讀聖騎士', n: 300, plate: '#4C1D95', c: ['#E5484D', '#F59E0B', '#22C55E', '#3B82F6', '#EC4899'] },
-      { name: '萬卷之主', n: 500, plate: '#101B36', c: ['#2B4180', '#1A2B57', '#22356A'], edge: '#D8A93A' }
+      { name: '見習讀者', n: 10, x: 214, top: 838, r: 82, plate: '#7C4A1E', c: ['#F0C48E', '#C98A4B', '#7C4A1E'], b: ['#8C5526', '#5E3A1C', '#A96D37'] },
+      { name: '書頁旅人', n: 60, x: 568, top: 752, r: 94, plate: '#4F5B69', c: ['#FFFFFF', '#C9D2DC', '#6B7785'], b: ['#5B6877', '#3E4A57', '#7C8998'] },
+      { name: '文字騎士', n: 120, x: 922, top: 666, r: 106, plate: '#7A5200', c: ['#FFF1B8', '#E2B23A', '#8A6100'], b: ['#8F6308', '#5E420A', '#B98718'] },
+      { name: '閱讀聖騎士', n: 300, x: 1290, top: 548, r: 124, plate: '#4C1D95', c: ['#E5484D', '#F59E0B', '#22C55E', '#3B82F6', '#EC4899'], b: ['#5B2BB0'] },
+      { name: '萬卷之主', n: 500, x: 1666, top: 462, r: 142, plate: '#101B36', c: ['#2B4180', '#1A2B57', '#22356A'], b: ['#22387A'], edge: '#D8A93A' }
     ];
+    // 頭像：半徑 100 的圓。前三級是一般人像；後兩級示範「自訂頭像」（自己畫的狐狸、太空人）
+    function facePic(i) {
+      var skin = ['#F2C9A4', '#E3AE82', '#F6D3B3'][i], hair = ['#3A2A20', '#2A2230', '#6B4226'][i], cloth = ['#4F8F8B', '#C9664B', '#4A6FA8'][i];
+      if (i === 3) return '<rect x="-100" y="-100" width="200" height="200" fill="#CDE7DF"/><path d="M-70,110 C-66,58 66,58 70,110 Z" fill="#D9702B"/><path d="M-62,-8 L-66,-78 L-20,-50 Z M62,-8 L66,-78 L20,-50 Z" fill="#D9702B"/><path d="M-55,-28 L-57,-61 L-34,-47 Z M55,-28 L57,-61 L34,-47 Z" fill="#4A2A1A"/>' +
+        '<path d="M-66,-10 C-62,-62 62,-62 66,-10 C58,34 22,58 0,62 C-22,58 -58,34 -66,-10 Z" fill="#E98237"/><path d="M-64,2 C-40,2 -14,18 0,40 C14,18 40,2 64,2 C54,38 22,58 0,62 C-22,58 -54,38 -64,2 Z" fill="#FFF6E9"/><circle cx="-27" cy="-4" r="8" fill="#2A1B12"/><circle cx="27" cy="-4" r="8" fill="#2A1B12"/><circle cx="-24" cy="-7" r="2.6" fill="#fff"/><circle cx="30" cy="-7" r="2.6" fill="#fff"/><ellipse cx="0" cy="40" rx="10" ry="7" fill="#2A1B12"/>';
+      if (i === 4) return '<rect x="-100" y="-100" width="200" height="200" fill="#1B2550"/><circle cx="-62" cy="-52" r="3" fill="#fff"/><circle cx="66" cy="-34" r="4" fill="#F3D27A"/><circle cx="-76" cy="6" r="2.5" fill="#F3D27A"/><circle cx="50" cy="-74" r="2.5" fill="#fff"/><path d="M-78,112 C-74,54 74,54 78,112 Z" fill="#E9EEF4"/><path d="M-24,72 h48 v40 h-48 Z" fill="#C5CFDB"/>' +
+        '<rect x="-72" y="-24" width="20" height="40" rx="9" fill="#D8A93A"/><rect x="52" y="-24" width="20" height="40" rx="9" fill="#D8A93A"/><circle cx="0" cy="-4" r="62" fill="#F4F7FA"/><ellipse cx="0" cy="0" rx="48" ry="43" fill="#23376F"/><ellipse cx="0" cy="6" rx="33" ry="34" fill="#F2C9A4"/><path d="M-33,2 C-32,-34 32,-34 33,2 C22,-14 -10,-16 -33,2 Z" fill="#3A2A20"/><circle cx="-12" cy="8" r="4.6" fill="#2A1B12"/><circle cx="12" cy="8" r="4.6" fill="#2A1B12"/><path d="M-10,22 Q0,31 10,22" fill="none" stroke="#A8573A" stroke-width="3.6" stroke-linecap="round"/><path d="M-38,-14 C-34,-30 -22,-37 -10,-39" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>';
+      return '<rect x="-100" y="-100" width="200" height="200" fill="#E8F1F0"/>' + (i === 1 ? '<path d="M-56,0 C-62,-78 62,-78 56,0 L60,62 L-60,62 Z" fill="' + hair + '"/>' : '') + '<path d="M-74,112 C-70,52 70,52 74,112 Z" fill="' + cloth + '"/><rect x="-14" y="36" width="28" height="34" rx="12" fill="' + skin + '"/><ellipse cx="0" cy="0" rx="46" ry="49" fill="' + skin + '"/>' +
+        '<path d="' + ['M-49,-4 C-56,-68 56,-72 49,-4 C40,-30 14,-34 -6,-30 C-26,-28 -42,-22 -49,-4 Z', 'M-49,2 C-54,-66 54,-66 49,2 C44,-22 28,-32 4,-34 C-10,-22 -34,-14 -49,2 Z', 'M-50,-2 C-60,-50 -34,-70 -16,-58 C-4,-74 24,-70 30,-56 C54,-56 56,-22 49,-2 C42,-22 30,-26 20,-24 C4,-20 -10,-30 -22,-24 C-36,-24 -44,-16 -50,-2 Z'][i] + '" fill="' + hair + '"/>' +
+        '<circle cx="-17" cy="4" r="5.4" fill="#2A1B12"/><circle cx="17" cy="4" r="5.4" fill="#2A1B12"/><path d="M-13,22 Q0,34 13,22" fill="none" stroke="#A8573A" stroke-width="4" stroke-linecap="round"/>';
+    }
+    // 一本平放的書（看書背）：左端圓角、兩道燙金線
+    function bookSvg(x, y, w, h, c, line) {
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (h - 4) + '" rx="9" fill="' + c + '"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="7" rx="3.5" fill="#fff" opacity=".16"/>' +
+        '<rect x="' + (x + 20) + '" y="' + y + '" width="5" height="' + (h - 4) + '" fill="' + line + '" opacity=".75"/><rect x="' + (x + w - 25) + '" y="' + y + '" width="5" height="' + (h - 4) + '" fill="' + line + '" opacity=".75"/>';
+    }
     function renderLadder() {
-      var h = '<div class="wall wall-frames"><div class="fr-h">閱讀外框，你到哪一級了？</div><div class="fr-s">累計借書本數一到，自動升級</div><div class="fr-row">', i, j, f, st;
+      var T = 'font-weight="700" text-anchor="middle"', FLOOR = 1006, i, j, f, st, k, y, w, pw, fs, bh, h;
+      h = '<div class="wall wall-frames"><svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="frGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E9B949" stop-opacity=".34"/><stop offset="1" stop-color="#E9B949" stop-opacity="0"/></radialGradient>' +
+        '<linearGradient id="frGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D77E"/><stop offset="1" stop-color="#D9A12A"/></linearGradient></defs><circle cx="1666" cy="310" r="400" fill="url(#frGlow)"/>' +
+        '<text x="62" y="226" font-size="112" font-weight="700" fill="#F5EBDD">借書，一路升級</text><text x="66" y="312" font-size="54" fill="#D6CCBC">累計本數一到，自動換外框</text>';
       for (i = 0; i < FRAMES.length; i++) {
-        f = FRAMES[i]; st = '';
+        f = FRAMES[i]; w = i > 2 ? 360 : 330; bh = i > 2 ? 756 - f.top : 124;
+        h += bookSvg(f.x - w / 2, f.top, w, bh, f.b[0], '#F3D27A');
+        // 下面墊的書：每本寬度、位置稍微錯開，像真的疊起來
+        for (y = f.top + bh, j = 1; i < 3 && y < FLOOR; j++) { k = Math.min(j % 2 ? 44 : 42, FLOOR - y); h += bookSvg(f.x - w / 2 + [8, -6, 4, -3][j % 4], y, w - [10, 2, 6, 0][j % 4], k, f.b[j % f.b.length], '#F5EBDD'); y += k; }
+        h += '<text x="' + f.x + '" y="' + (f.top + (i > 2 ? bh / 2 + 36 : 94)) + '" ' + T + ' fill="#fff"><tspan font-size="' + (i > 2 ? 116 : 96) + '">' + f.n + '</tspan><tspan font-size="50" dx="12">本</tspan></text>';
+        // 頭像與外框：站在書上
+        k = f.r / 100; y = f.top - f.r - 34; fs = Math.round(32 + i * 3); pw = f.name.length * fs + 52; st = '';
         for (j = 0; j < f.c.length; j++) st += '<stop offset="' + Math.round(j * 100 / (f.c.length - 1)) + '%" stop-color="' + f.c[j] + '"/>';
-        h += '<div class="fr-c"><svg viewBox="0 0 200 206" class="fr-svg" aria-hidden="true"><defs><linearGradient id="fr' + i + '" x1="0" y1="0" x2="1" y2="1">' + st + '</linearGradient></defs>' +
-          '<circle cx="100" cy="100" r="84" fill="#E8F1F0"/><clipPath id="fc' + i + '"><circle cx="100" cy="100" r="84"/></clipPath><g clip-path="url(#fc' + i + ')"><circle cx="100" cy="84" r="32" fill="#9FB4BF"/><path d="M36,190 C38,132 162,132 164,190 Z" fill="#9FB4BF"/></g>' +
-          '<circle cx="100" cy="100" r="88" fill="none" stroke="url(#fr' + i + ')" stroke-width="15"/>' + (f.edge ? '<circle cx="100" cy="100" r="96" fill="none" stroke="' + f.edge + '" stroke-width="3"/><circle cx="100" cy="100" r="80" fill="none" stroke="' + f.edge + '" stroke-width="3"/>' : '') +
-          '</svg><div class="fr-n" style="background:' + f.plate + (f.edge ? ';color:#F3D27A;border-color:#D8A93A' : '') + '">' + f.name + '</div><div class="fr-b"><b>' + f.n + '</b> 本</div></div>';
+        h += '<g transform="translate(' + f.x + ' ' + y + ')"><defs><linearGradient id="fr' + i + '" x1="0" y1="0" x2="1" y2="1">' + st + '</linearGradient><clipPath id="fc' + i + '"><circle r="90"/></clipPath></defs><g transform="scale(' + k + ')"><g clip-path="url(#fc' + i + ')">' + facePic(i) + '</g>' +
+          '<circle r="93" fill="none" stroke="url(#fr' + i + ')" stroke-width="15"/>' + (f.edge ? '<circle r="101" fill="none" stroke="' + f.edge + '" stroke-width="3"/><circle r="85" fill="none" stroke="' + f.edge + '" stroke-width="3"/>' : '') + '</g>' +
+          '<rect x="' + (-pw / 2) + '" y="' + (f.r - fs * .95) + '" width="' + pw + '" height="' + (fs * 1.55) + '" rx="' + (fs * .775) + '" fill="' + f.plate + '" stroke="' + (f.edge || '#fff') + '" stroke-width="4"/><text y="' + (f.r + fs * .18) + '" ' + T + ' font-size="' + fs + '" fill="' + (f.edge ? '#F3D27A' : '#fff') + '">' + f.name + '</text></g>';
       }
-      h += '</div><div class="fr-g"><div class="fr-g1"><b>閱讀聖騎士</b>和<b>萬卷之主</b>，可以自訂頭像！</div>' +
-        '<div class="fr-g2">到櫃台找老師，一次一位</div></div></div>';
-      return h;
+      h += '<rect x="1104" y="756" width="748" height="' + (FLOOR - 756) + '" rx="12" fill="url(#frGold)"/><rect x="1130" y="756" width="7" height="250" fill="#7A5200" opacity=".55"/><rect x="1819" y="756" width="7" height="250" fill="#7A5200" opacity=".55"/>' +
+        '<text x="1478" y="872" ' + T + ' font-size="90" fill="#2B1D00">可以自訂頭像</text><text x="1478" y="956" ' + T + ' font-size="52" fill="#3A2800">到櫃台找館員，一次一位</text>';
+      return h + '</svg></div>';
     }
     function addLadder() {
       var i;
