@@ -2,8 +2,10 @@
   "use strict";
   var A = window.QA, app = document.getElementById("app"), me = null, st = null, idleT = null, stepT = null, cur = "", busy = false, words = "";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
-  // 注音：「字|音」用空白隔開，畫成字上面的小注音
-  function Z(s) { return s.split(" ").map(function (w) { var a = w.split("|"); if (w === "/") return "<br>"; return a[1] ? "<ruby>" + a[0] + "<rt>" + a[1] + "</rt></ruby>" : a[0]; }).join(""); }
+  // 注音：「字|音」用空白隔開，直排在字的右邊；二三四聲標在最後一個符號的右上，輕聲放最上面
+  function zh(s) { var t = (s.match(/[ˊˇˋ]/) || [""])[0], l = /˙/.test(s) ? ["˙"] : []; s.replace(/[ˊˇˋ˙]/g, "").split("").forEach(function (c) { l.push(c === "ㄧ" ? "一" : c); });   // 直排的ㄧ是橫的一畫
+    return '<i aria-hidden="true">' + l.map(function (c, i) { return "<s" + (c === "˙" ? ' class="d"' : "") + ">" + c + (t && i === l.length - 1 ? "<u>" + t + "</u>" : "") + "</s>"; }).join("") + "</i>"; }
+  function Z(s) { return s.split(" ").map(function (w) { var a = w.split("|"); if (w === "/") return "<br>"; return a[1] ? a[0].slice(0, -1) + '<span class="zy">' + a[0].slice(-1) + zh(a[1]) + "</span>" : a[0]; }).join(""); }
   function plain(s) { return s.split(" ").map(function (w) { return w === "/" ? "" : w.split("|")[0]; }).join(""); }
   var T = {
     home: "把|ㄅㄚˇ 借|ㄐㄧㄝˋ 書|ㄕㄨ 證|ㄓㄥˋ / 放|ㄈㄤˋ 進|ㄐㄧㄣˋ 框|ㄎㄨㄤ 框|ㄎㄨㄤ",
