@@ -1,7 +1,7 @@
 // 挑一隻書寵（測試版）：挑動物 → 選可愛或帥氣 → 看牠動、看櫃台大小。只用 ES5（iOS 12）。不需要掃證，也不記錄任何資料。
 (function () {
   "use strict";
-  var app = document.getElementById("app"), V = "?v=3";
+  var app = document.getElementById("app"), V = "?v=6";
   // 名字（注音）、可愛版會不會浮著、帥氣版會不會浮著、帥氣版往哪邊衝、一句介紹（介紹裡的事實 12-29 查過）、長大後的稱號（可愛／帥氣）
   var P = [
     ["shihu", "石|ㄕˊ 虎|ㄏㄨˇ", 0, 0, -1, "額頭有兩條白線。曾文溪邊拍到過牠。",
@@ -32,8 +32,8 @@
   var CUTE = "可|ㄎㄜˇ 愛|ㄞˋ", COOL = "帥|ㄕㄨㄞˋ 氣|ㄑㄧˋ", BACK = "重|ㄔㄨㄥˊ 挑|ㄊㄧㄠ 一|ㄧˋ 隻|ㄓ";
   function pets(p) { Array.prototype.forEach.call(app.querySelectorAll(".pet"), function (x) { var id = x.getAttribute("data-p"), cool = id.slice(-1) === "b"; RIG.add(x, id, cool ? p[3] : p[2], cool ? p[4] : 0); }); }
   function list() {
-    show('<div class="top"><h1 tabindex="-1">' + Z("挑|ㄊㄧㄠ 一|ㄧˋ 隻|ㄓ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + '</h1></div><div class="all">' + P.map(function (p, i) { return '<button data-i="' + i + '" aria-label="' + plain(p[1]) + '">' + img(p, "a") + "<b>" + Z(p[1]) + "</b></button>"; }).join("") + '</div><p class="foot">測試版，不會記下你挑了哪一隻。</p>');
-    on(".all button", function (b) { style(+b.getAttribute("data-i")); });
+    show('<div class="top"><h1 tabindex="-1">' + Z("挑|ㄊㄧㄠ 一|ㄧˋ 隻|ㄓ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + '</h1></div><div class="all">' + P.map(function (p, i) { return '<button data-i="' + i + '" aria-label="' + plain(p[1]) + '">' + img(p, "a") + "<b>" + Z(p[1]) + "</b></button>"; }).join("") + '</div><p class="foot">測試版，不會記錄。<button class="txt">從一顆蛋開始</button></p>');
+    on(".txt", function () { window.EGG.start(); }); on(".all button", function (b) { style(+b.getAttribute("data-i")); });
   }
   function style(i) {
     var p = P[i];
@@ -48,7 +48,8 @@
     pets(p); on(".stage", function () { RIG.poke(); });
     on(".go", function () { done(i, k === "a" ? "b" : "a"); }); on(".sub", list);
   }
-  list();
+  window.PET = { P: P, V: V, app: app, Z: Z, plain: plain, rigged: rigged, pets: pets, show: show, on: on, list: list };
+  if (location.hash === "#all") list(); else window.EGG.start();      // 預設從一顆蛋開始；網址加 #all 直接看八隻
   // 帥氣版等第一頁畫好再先抓，點進去就不用等
   window.addEventListener("load", function () { setTimeout(function () { P.forEach(function (p) { new Image().src = "p/" + p[0] + "-b.png" + V; }); }, 300); });
 })();
