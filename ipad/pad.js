@@ -4,7 +4,9 @@
   //   /look 正式：只能選外框，連櫃台的正式雲端，不碰測試資料
   //   /pad  測試站：所有玩法，只用測試資料，不碰正式雲端
   var REAL = /^\/look\/?$/.test(location.pathname) && window.parent === window;
-  if (REAL) document.title = "選外框";
+  // 12-29 使用者：外框先撤下當備案，之後由書寵取代。改成 true 就全部回來
+  var LOOK_ON = window.LOOK_ON === true;
+  if (REAL) document.title = "圖書室";
   var A = window.QA, app = document.getElementById("app"), me = null, st = null, idleT = null, stepT = null, cur = "", busy = false, words = "";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // 注音：「字|音」用空白隔開，直排在字的右邊；二三四聲標在最後一個符號的右上，輕聲放最上面
@@ -40,10 +42,16 @@
   }
   function idle() { clearTimeout(idleT); if (cur !== "home") idleT = setTimeout(home, cur === "story" ? 60000 : 30000); }
   function later(f, ms) { clearTimeout(stepT); stepT = setTimeout(f, ms); }
-  var NEXT = '<span></span><button class="go" data-a="next">' + Z("繼|ㄐㄧˋ 續|ㄒㄩˋ") + "</button>", LOOK = '<button class="plain" data-a="look">' + Z("換|ㄏㄨㄢˋ 外|ㄨㄞˋ 框|ㄎㄨㄤ") + "</button>", BYE = '<button class="plain" data-a="bye">' + Z("下|ㄒㄧㄚˋ 次|ㄘˋ 再|ㄗㄞˋ 玩|ㄨㄢˊ") + "</button>" + LOOK, BACK = '<button class="plain" data-a="menu">' + Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 一|ㄧˊ 頁|ㄧㄝˋ") + "</button><span></span>";
+  var NEXT = '<span></span><button class="go" data-a="next">' + Z("繼|ㄐㄧˋ 續|ㄒㄩˋ") + "</button>", LOOK = LOOK_ON ? '<button class="plain" data-a="look">' + Z("換|ㄏㄨㄢˋ 外|ㄨㄞˋ 框|ㄎㄨㄤ") + "</button>" : "<span></span>", BYE = '<button class="plain" data-a="bye">' + Z("下|ㄒㄧㄚˋ 次|ㄘˋ 再|ㄗㄞˋ 玩|ㄨㄢˊ") + "</button>" + LOOK, BACK = '<button class="plain" data-a="menu">' + Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 一|ㄧˊ 頁|ㄧㄝˋ") + "</button><span></span>";
 
+  // 正式頁沒有東西可玩的時候：不開相機，只放一句話
+  function resting() {
+    cur = "rest"; clearTimeout(idleT); clearTimeout(stepT); app.className = "";
+    app.innerHTML = '<div class="mid"><div style="text-align:center"><div class="bob" style="width:320px;max-width:44vh;margin:0 auto 18px">' + A.creature(A.HERO, ["left2"]) + "</div><h1>" + Z("現|ㄒㄧㄢˋ 在|ㄗㄞˋ 休|ㄒㄧㄡ 息|ㄒㄧˊ 中|ㄓㄨㄥ") + '</h1><p class="name">選外框先收起來了。借書、還書請到櫃台。</p></div></div>';
+  }
   // ---------- 掃借書證 ----------
   function home() {
+    if (REAL && !LOOK_ON) return resting();
     me = null; st = null; hc = ""; cur = "home"; busy = false; clearTimeout(idleT); clearTimeout(stepT); words = plain(T.home); app.className = "";
     var d = Math.floor(Math.random() * 999), cr = [0, 1].map(function (i) { return A.creature({ b: (d + i * 2) % 6, p: (d + i * 5) % 15, e: (d >> i) % 6, r: (d + i * 3) % 8, t: d % 5, f: d % 3, m: (d + i) % 5, o: (d + i) % 5 }, i ? ["hat3"] : ["right1"]); });
     app.innerHTML = '<div class="mid home"><div id="cam"' + (Scan.back ? ' class="back"' : "") + '><video id="v" playsinline muted autoplay></video><i></i><div class="ph" id="ph"></div></div><div class="side"><div class="z"><span class="bob">' + (REAL ? face(4) : cr[0]) + '</span><span class="bob" style="animation-delay:-1.2s">' + (REAL ? face(5) : cr[1]) + "</span></div><h1>" + Z(T.home) + '</h1><p id="tip" role="status">' + (window.DEMO ? "試玩版：按下面的假借書證，代替掃描。" : (REAL ? "掃完就能選你的外框。條碼要橫著，放進黃色的框框裡。" : "條碼要橫著，放進黃色的框框裡。")) + "</p>" + (window.DEMO ? "" : !REAL ? '<p class="unp">測試站：這裡選的不會傳到櫃台。</p>' : wantPair ? '<p class="unp">老師：這台還沒跟櫃台配對，請掃櫃台電腦上的配對碼。</p>' : "") + "</div></div>";
@@ -169,7 +177,7 @@
       if (me !== u) return; busy = false;
       if (!r.ok) { sorry(); return; }
       st = r;
-      st.lv = 5; if (!r.look) look(); else enter2();                                                        // 測試站：五款都開
+      st.lv = 5; if (LOOK_ON && !r.look) look(); else enter2();                                                        // 測試站：五款都開
     });
   }
   function enter2() {
