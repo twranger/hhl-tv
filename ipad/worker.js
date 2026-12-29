@@ -1,8 +1,8 @@
 // 圖書室 iPad 測試版（獨立的一套，跟櫃台正在用的雲端分開）。
 // 頁面檔案放在 GitHub，這裡依固定版本取用；資料放 D1。資料庫裡只有匿名代號，沒有姓名、班級、證號。
 import { make } from "./core.js";
-const TYPE = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8" };
-const PAGES = { "/": "start.html", "/pad": "pad.html", "/look": "pad.html", "/tv": "tv.html", "/art.js": "art.js", "/net.js": "net.js", "/pad.js": "pad.js", "/tv.js": "tv.js" };
+const TYPE = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", png: "image/png" };
+const PAGES = { "/": "start.html", "/pad": "pad.html", "/look": "pad.html", "/tv": "tv.html", "/art.js": "art.js", "/net.js": "net.js", "/pad.js": "pad.js", "/tv.js": "tv.js", "/pet": "pet.html", "/pet.js": "pet.js" };
 // 測試版：沒接櫃台，掃到沒看過的代號就給幾本示範書
 const BOOKS = [["小熊的雨天", 8], ["海底為什麼是黑的", 3], ["會走路的房子", 8], ["火車怎麼轉彎", 4], ["恐龍的早餐", 3], ["奶奶的漢字盒", 8], ["臺南的老街", 7], ["畫一隻不一樣的貓", 9], ["螞蟻搬家記", 3], ["鬼屋裡的圖書館", 8], ["為什麼要排隊", 5], ["一百萬個為什麼", 0], ["月亮不見了", 8], ["想一想再說", 1], ["昆蟲旅館", 3], ["第十三號教室", 8]];
 export function demoBooks(u) { const n = parseInt(u.slice(0, 6), 16); return [0, 5, 11].map((k) => { const i = (n + k) % BOOKS.length; return { code: "D" + (1000 + i), title: BOOKS[i][0], cat: BOOKS[i][1] }; }); }
@@ -38,10 +38,10 @@ export default {
         return json(await G.run({ op: q.op, u: q.u, code: String(q.code || "").slice(0, 24), g: String(q.g || "").slice(0, 8), game: String(q.game || ""), pick: q.pick, n: q.n, after: q.after, day: q.day, demo: q.op === "hello" ? demoBooks(q.u) : null }));
       } catch (e) { return json({ ok: false, why: "error" }, 500); }
     }
-    const f = PAGES[url.pathname]; if (!f) return new Response("找不到這一頁", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+    const im = /^\/p\/([a-z]{2,10}-[ab])\.png$/.exec(url.pathname), f = im ? "pet/img/" + im[1] + ".png" : PAGES[url.pathname]; if (!f) return new Response("找不到這一頁", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
     const key = new Request("https://static.invalid/" + env.SRC + "/" + f), hit = await caches.default.match(key); if (hit) return hit;
     const r = await fetch(env.SRC + "/" + f); if (!r.ok) return new Response("頁面暫時拿不到，請重新整理", { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } });
-    const out = new Response(await r.text(), { headers: { "content-type": TYPE[f.split(".").pop()], "cache-control": "public, max-age=60", "permissions-policy": "camera=(self)", "x-robots-tag": "noindex" } });
+    const out = new Response(await r.arrayBuffer(), { headers: { "content-type": TYPE[f.split(".").pop()], "cache-control": im ? "public, max-age=604800" : "public, max-age=60", "permissions-policy": "camera=(self)", "x-robots-tag": "noindex" } });
     ctx.waitUntil(caches.default.put(key, out.clone())); return out;
   },
   async scheduled(e, env) { await env.DB.prepare("DELETE FROM kv WHERE k LIKE 'u:%' AND ts < ?").bind(Math.floor(Date.now() / 1000) - 60 * 86400).run(); }

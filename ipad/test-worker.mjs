@@ -6,7 +6,8 @@ const mf = new Miniflare({ modules: true, scriptPath: "dist/worker.js", compatib
 const db = await mf.getD1Database("DB"); await db.exec("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, rev INTEGER NOT NULL, ts INTEGER NOT NULL)");
 const api = async (q) => (await mf.dispatchFetch("https://x/api", { method: "POST", body: JSON.stringify(q) })).json();
 let n = 0; const ok = (m, c) => { assert.ok(c, m); n++; console.log("通過", m); };
-for (const p of ["/", "/pad", "/tv", "/pad.js"]) ok("頁面 " + p, (await mf.dispatchFetch("https://x" + p)).status === 200);
+for (const p of ["/", "/pad", "/tv", "/pad.js", "/pet", "/pet.js", "/p/shihu-a.png", "/p/caoxiao-b.png"]) ok("頁面 " + p, (await mf.dispatchFetch("https://x" + p)).status === 200);
+ok("圖片型別正確", (await mf.dispatchFetch("https://x/p/jing-b.png")).headers.get("content-type") === "image/png"); ok("亂寫的圖片路徑 404", (await mf.dispatchFetch("https://x/p/../worker-a.png")).status === 404);
 ok("不存在的路徑 404", (await mf.dispatchFetch("https://x/worker.js")).status === 404);
 const u = "0123456789abcdef", h = await api({ op: "hello", u }); ok("新代號拿到三本示範書", h.books.length === 3 && h.chances >= 4);
 ok("借書紀錄不能從外面送", (await api({ op: "borrow", u, code: "X", title: "x", cat: 1 })).why === "op"); ok("代號格式不對就拒絕", (await api({ op: "hello", u: "110038" })).why === "u");
