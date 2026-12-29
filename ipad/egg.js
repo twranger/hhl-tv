@@ -15,9 +15,11 @@
   var CRACK = [[0, 47], [14.6, 48.3], [24.6, 52], [29.2, 46.3], [36.7, 53.3], [42.9, 47], [49.6, 54.6], [55.8, 47.5], [62.5, 53.8], [69.2, 47], [75.4, 52], [85.4, 47.5], [100, 47]];
   function K() { return window.PET; }
   function reset() { C = { s: 0, n: 0, h: 0, a: 0 }; tot = 0; pet = look = job = elem = last = null; lock = false; }
-  // 借最多的一類；一樣多就看最近借的那一本
-  function top() { return KEY.slice().sort(function (x, y) { return C[y] - C[x] || (y === last) - (x === last); })[0]; }
-  function egg() { return tot === 0 ? "egg-0" : "egg" + top() + "-" + (C[top()] >= 3 ? 2 : 1); }
+  // 全校借的書六成是故事書，只比本數的話七成多的蛋都會是星光（114 上學期試算）。所以少見的書力量比較大：
+  // 故事 1、自然 3、藝術生活 4、史地 6，試算後星光約一半，其他三種各一到兩成。一樣大就看最近借的那一本
+  var W = { s: 1, n: 3, a: 4, h: 6 };
+  function top() { return KEY.slice().sort(function (x, y) { return C[y] * W[y] - C[x] * W[x] || (y === last) - (x === last); })[0]; }
+  function egg() { return tot === 0 ? "egg-0" : "egg" + top() + "-" + (tot >= 3 ? 2 : 1); }
   function pic(n, c) { return '<img src="p/' + n + ".png" + K().V + '" alt=""' + (c ? ' class="' + c + '"' : "") + ">"; }
   function poly(up) { return "polygon(" + (up ? "0 0,100% 0," : "0 100%,100% 100%,") + CRACK.slice().reverse().map(function (p) { return p[0] + "% " + p[1] + "%"; }).join(",") + ")"; }
   function find(id) { return K().P.filter(function (p) { return p[0] === id; })[0]; }
@@ -45,7 +47,7 @@
   // 誰在敲門：八隻都來，學生自己選，不抽籤
   function knock() {
     elem = top();
-    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("誰|ㄕㄟˊ 在|ㄗㄞˋ 敲|ㄑㄧㄠ 門|ㄇㄣˊ ？") + '</h1></div><p class="fact">你最常借' + K().plain(T[elem].n) + '書，牠會帶著<b class="el-' + elem + '">' + K().plain(T[elem].e) + '屬性</b>出生。選一隻，牠會跟著你。</p><div class="all knock">' + K().P.map(function (p) { return '<button data-i="' + p[0] + '" aria-label="' + K().plain(p[1]) + '">' + pic(p[0] + "-a", "dark") + "<b>" + K().Z(p[1]) + "</b></button>"; }).join("") + "</div>");
+    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("誰|ㄕㄟˊ 在|ㄗㄞˋ 敲|ㄑㄧㄠ 門|ㄇㄣˊ ？") + '</h1></div><p class="fact">蛋吸收了' + K().plain(T[elem].n) + '書的力量，牠會帶著<b class="el-' + elem + '">' + K().plain(T[elem].e) + '屬性</b>出生。選一隻，牠會跟著你。</p><div class="all knock">' + K().P.map(function (p) { return '<button data-i="' + p[0] + '" aria-label="' + K().plain(p[1]) + '">' + pic(p[0] + "-a", "dark") + "<b>" + K().Z(p[1]) + "</b></button>"; }).join("") + "</div>");
     K().on(".knock button", function (b) { pet = find(b.getAttribute("data-i")); hatch(); });
   }
   // 屬性的光點：幾個小圖案慢慢飄，只動 transform 和 opacity，飄三輪就停；摸一下再飄一次

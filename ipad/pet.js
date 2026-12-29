@@ -1,7 +1,7 @@
 // 挑一隻書寵（測試版）：挑動物 → 選可愛或帥氣 → 看牠動、看櫃台大小。只用 ES5（iOS 12）。不需要掃證，也不記錄任何資料。
 (function () {
   "use strict";
-  var app = document.getElementById("app"), V = "?v=7";
+  var app = document.getElementById("app"), V = "?v=8";
   // 名字（注音）、可愛版會不會浮著、帥氣版會不會浮著、帥氣版往哪邊衝、一句介紹（介紹裡的事實 12-29 查過）、長大後的稱號（可愛／帥氣）
   var P = [
     ["shihu", "石|ㄕˊ 虎|ㄏㄨˇ", 0, 0, -1, "額頭有兩條白線。曾文溪邊拍到過牠。",
