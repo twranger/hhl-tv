@@ -45,18 +45,54 @@
   }
   var Scan = {
     back: false, stream: null, reader: null, cv: document.createElement("canvas"), t: null, last: "", at: 0, wait: "",
+    // 相機由程式自己顧：斷掉、畫面凍住、切走再回來，都自己重開；真的開不了才請老師按
+    tries: 0, opening: false, retryT: null, seen: 0, seenAt: 0, waitLib: 0,
+    alive: function () { var t = this.stream && this.stream.getVideoTracks()[0]; return !!t && t.readyState === "live" && !t.muted; },
+    drop: function () { clearTimeout(this.t); if (this.stream) this.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); this.stream = null; },
     show: function () {
-      var v = document.getElementById("v"), ph = document.getElementById("ph"), self = this;
-      if (this.stream) { v.srcObject = this.stream; var p = v.play(); if (p && p.catch) p.catch(function () {}); this.last = ""; this.loop(); return; }
-      ph.innerHTML = '<button class="go" data-a="cam">按這裡打開相機</button>'; self.last = "";
+      var v = document.getElementById("v"), ph = document.getElementById("ph"), auto = false;
+      if (this.alive()) { ph.innerHTML = ""; v.srcObject = this.stream; var p = v.play(); if (p && p.catch) p.catch(function () {}); this.last = ""; this.seenAt = Date.now(); this.loop(); return; }
+      if (this.opening) { ph.textContent = "正在開相機"; return; }
+      try { auto = localStorage.getItem("lab.cam") === "1"; } catch (e) {}
+      if (auto && this.tries < 4) this.open(); else this.ask("first");
+    },
+    // 只有老師要處理的時候才出現：一顆大按鈕，加一句為什麼
+    ask: function (why) {
+      var ph = document.getElementById("ph"); if (cur !== "home" || !ph) return;
+      var T1 = { first: ["按一下，再按「允許」，相機就會打開。", "cam"], deny: ["剛才沒有按「允許」。按下面重新開始，再按「允許」。", "reload"], none: ["這個瀏覽器不能用相機。請用 Safari 打開，不要從主畫面的圖示進來。", "reload"], net: ["網路沒有接上，掃描程式沒有載入。確認 WiFi 後再按。", "reload"], busy: ["相機沒有反應。按一下再試，還是不行就把 iPad 重開機。", "cam"] }[why];
+      ph.innerHTML = '<div><button class="go teach" data-a="' + T1[1] + '">請老師按這裡</button><p class="why">' + T1[0] + "</p></div>";
+    },
+    again: function () {                                                      // 1、3、9、27 秒後各再試一次，還不行就請老師
+      var self = this; this.drop(); clearTimeout(this.retryT); this.tries++;
+      if (this.tries > 4) { this.ask("busy"); this.retryT = setTimeout(function () { if (cur === "home" && !self.alive()) self.open(); }, 60000); return; }
+      if (cur === "home") { var ph = document.getElementById("ph"); if (ph) ph.textContent = "相機斷了，正在重開"; }
+      this.retryT = setTimeout(function () { if (cur === "home" && !self.alive()) self.open(); }, 1000 * Math.pow(3, this.tries - 1));
     },
     open: function () {
       var self = this, ph = document.getElementById("ph"), Zx = window.ZXing;
-      if (!Zx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (ph) ph.innerHTML = "相機打不開。請用 Safari 開這個網址，確認網路後重新整理。"; return; }
+      if (this.opening) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { this.ask("none"); return; }
+      if (!Zx) { if (++this.waitLib > 20) { this.ask("net"); return; } if (ph) ph.textContent = "正在載入"; clearTimeout(this.retryT); this.retryT = setTimeout(function () { self.open(); }, 500); return; }
       if (!this.reader) { var F = Zx.BarcodeFormat, h = new Map(); h.set(Zx.DecodeHintType.POSSIBLE_FORMATS, [F.CODE_39, F.CODE_128, F.CODABAR]); h.set(Zx.DecodeHintType.TRY_HARDER, true); this.reader = new Zx.MultiFormatReader(); this.reader.setHints(h); }
-      if (this.stream) this.stream.getTracks().forEach(function (t) { t.stop(); }); this.stream = null;
-      if (ph) ph.textContent = "正在開相機";
-      navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: this.back ? "environment" : "user", width: { ideal: 1280 }, height: { ideal: 720 } } }).then(function (s) { self.stream = s; if (cur === "home") { document.getElementById("ph").innerHTML = ""; self.show(); } }).catch(function (e) { if (cur === "home") document.getElementById("ph").innerHTML = '<div><p>相機沒有開。請按「允許」。</p><button class="go" data-a="cam">再試一次</button></div>'; });
+      this.drop(); this.opening = true; if (ph) ph.textContent = "正在開相機";
+      navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: this.back ? "environment" : "user", width: { ideal: 1280 }, height: { ideal: 720 } } }).then(function (s) {
+        self.opening = false; self.stream = s; s.getVideoTracks()[0].onended = function () { if (self.stream === s) self.again(); };
+        try { localStorage.setItem("lab.cam", "1"); } catch (e) {}
+        if (cur === "home") self.show();
+      }).catch(function (e) {
+        self.opening = false; var n = e && e.name;
+        if (n === "NotAllowedError" || n === "SecurityError") { try { localStorage.removeItem("lab.cam"); } catch (x) {} self.ask("deny"); }
+        else self.again();
+      });
+    },
+    // 每 3 秒看一次：畫面有沒有在動。8 秒都是同一格就當作凍住，重開
+    watch: function () {
+      if (cur !== "home" || document.hidden || this.opening || !this.stream) return;
+      var v = document.getElementById("v"); if (!v) return;
+      if (!this.alive()) { this.again(); return; }
+      if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      if (v.currentTime !== this.seen) { this.seen = v.currentTime; this.seenAt = Date.now(); this.tries = 0; }
+      else if (Date.now() - this.seenAt > 8000) this.again();
     },
     loop: function () {
       var self = this; clearTimeout(this.t); if (cur !== "home") return;
@@ -171,13 +207,14 @@
   document.addEventListener("click", function (e) {
     var b = e.target; while (b && b !== document && !(b.getAttribute && b.getAttribute("data-a"))) b = b.parentNode;
     if (!b || b === document) return; var a = b.getAttribute("data-a"); idle();
-    if (a === "say") return say(words); if (a === "cam") return Scan.open(); if (a === "rope") return pull();
+    if (a === "say") return say(words); if (a === "cam") { Scan.tries = 0; Scan.waitLib = 0; return Scan.open(); } if (a === "reload") { try { localStorage.setItem("lab.cam", "1"); } catch (e2) {} return location.reload(); } if (a === "rope") return pull();
     if (busy) return;
     if (a === "bye") { show("done", T.done, '<div style="width:320px" class="bob">' + A.creature(st ? st.games.beast.now : A.HERO, ["left1"]) + "</div>", ""); later(home, 1800); return; }
     if (a === "next") return next(); if (a === "menu") return menu(); if (a === "books") return books();
     if (a === "book") return gift(Number(b.getAttribute("data-i"))); if (a === "give") return give(b.getAttribute("data-g"));
     if (a === "game") return game(b.getAttribute("data-g")); if (a === "play") return play(cur, Number(b.getAttribute("data-i")));
   });
-  document.addEventListener("visibilitychange", function () { if (document.hidden && Scan.stream) { Scan.stream.getTracks().forEach(function (t) { t.stop(); }); Scan.stream = null; if (cur === "home") home(); } });
+  document.addEventListener("visibilitychange", function () { if (window.DEMO) return; if (document.hidden) Scan.drop(); else { Scan.tries = 0; if (cur === "home") home(); } });
+  if (!window.DEMO) setInterval(function () { Scan.watch(); }, 3000);
   Scan.back = /back/.test(location.hash); home();
 })();
