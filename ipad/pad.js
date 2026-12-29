@@ -46,21 +46,21 @@
   var Scan = {
     back: false, stream: null, reader: null, cv: document.createElement("canvas"), t: null, last: "", at: 0, wait: "",
     // 相機由程式自己顧：斷掉、畫面凍住、切走再回來，都自己重開；真的開不了才請老師按
-    tries: 0, opening: false, retryT: null, seen: 0, seenAt: 0, waitLib: 0,
-    alive: function () { var t = this.stream && this.stream.getVideoTracks()[0]; return !!t && t.readyState === "live" && !t.muted; },
+    tries: 0, opening: false, retryT: null, err: "", seen: 0, seenAt: 0, waitLib: 0,
+    alive: function () { var t = this.stream && this.stream.getVideoTracks()[0]; return !!t && t.readyState !== "ended"; },   // 不看 muted：iOS 12 剛開的時候會先回報 muted，誤判會一直重開（12-29 實機）
     drop: function () { clearTimeout(this.t); if (this.stream) this.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); this.stream = null; },
     show: function () {
       var v = document.getElementById("v"), ph = document.getElementById("ph"), auto = false;
       if (this.alive()) { ph.innerHTML = ""; v.srcObject = this.stream; var p = v.play(); if (p && p.catch) p.catch(function () {}); this.last = ""; this.seenAt = Date.now(); this.loop(); return; }
       if (this.opening) { ph.textContent = "正在開相機"; return; }
       try { auto = localStorage.getItem("lab.cam") === "1"; } catch (e) {}
-      if (auto && this.tries < 4) this.open(); else this.ask("first");
+      if (auto && this.tries < 4) this.open(true); else this.ask("first");
     },
     // 只有老師要處理的時候才出現：一顆大按鈕，加一句為什麼
     ask: function (why) {
       var ph = document.getElementById("ph"); if (cur !== "home" || !ph) return;
-      var T1 = { first: ["按一下，再按「允許」，相機就會打開。", "cam"], deny: ["剛才沒有按「允許」。按下面重新開始，再按「允許」。", "reload"], none: ["這個瀏覽器不能用相機。請用 Safari 打開，不要從主畫面的圖示進來。", "reload"], net: ["網路沒有接上，掃描程式沒有載入。確認 WiFi 後再按。", "reload"], busy: ["相機沒有反應。按一下再試，還是不行就把 iPad 重開機。", "cam"] }[why];
-      ph.innerHTML = '<div><button class="go teach" data-a="' + T1[1] + '">請老師按這裡</button><p class="why">' + T1[0] + "</p></div>";
+      var T1 = { first: ["按一下，再按「允許」，相機就會打開。", "cam"], deny: ["剛才沒有按到「允許」。按下面重新開始，再按「允許」。", "reload"], off: ["iPad 沒有讓 Safari 用相機。到「設定」裡找到「Safari」，把「相機」打開（或選「允許」），再回來按這裡。", "reload"], none: ["這個瀏覽器不能用相機。請用 Safari 打開，不要從主畫面的圖示進來。", "reload"], net: ["網路沒有接上，掃描程式沒有載入。確認 WiFi 後再按。", "reload"], busy: ["相機沒有反應。按一下再試，還是不行就把 iPad 重開機。", "cam"] }[why];
+      ph.innerHTML = '<div><button class="go teach" data-a="' + T1[1] + '">請老師按這裡</button><p class="why">' + T1[0] + "</p>" + (this.err ? '<p class="why" style="font-size:16px">代碼 ' + this.err + "</p>" : "") + "</div>";
     },
     again: function () {                                                      // 1、3、9、27 秒後各再試一次，還不行就請老師
       var self = this; this.drop(); clearTimeout(this.retryT); this.tries++;
@@ -68,20 +68,20 @@
       if (cur === "home") { var ph = document.getElementById("ph"); if (ph) ph.textContent = "相機斷了，正在重開"; }
       this.retryT = setTimeout(function () { if (cur === "home" && !self.alive()) self.open(); }, 1000 * Math.pow(3, this.tries - 1));
     },
-    open: function () {
+    open: function (auto) {
       var self = this, ph = document.getElementById("ph"), Zx = window.ZXing;
       if (this.opening) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { this.ask("none"); return; }
-      if (!Zx) { if (++this.waitLib > 20) { this.ask("net"); return; } if (ph) ph.textContent = "正在載入"; clearTimeout(this.retryT); this.retryT = setTimeout(function () { self.open(); }, 500); return; }
+      if (!Zx) { if (++this.waitLib > 20) { this.ask("net"); return; } if (ph) ph.textContent = "正在載入"; clearTimeout(this.retryT); this.retryT = setTimeout(function () { self.open(true); }, 500); return; }
       if (!this.reader) { var F = Zx.BarcodeFormat, h = new Map(); h.set(Zx.DecodeHintType.POSSIBLE_FORMATS, [F.CODE_39, F.CODE_128, F.CODABAR]); h.set(Zx.DecodeHintType.TRY_HARDER, true); this.reader = new Zx.MultiFormatReader(); this.reader.setHints(h); }
-      this.drop(); this.opening = true; if (ph) ph.textContent = "正在開相機";
+      this.drop(); this.opening = true; var t0 = Date.now(); if (ph) ph.textContent = "正在開相機";
       navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: this.back ? "environment" : "user", width: { ideal: 1280 }, height: { ideal: 720 } } }).then(function (s) {
-        self.opening = false; self.stream = s; s.getVideoTracks()[0].onended = function () { if (self.stream === s) self.again(); };
+        self.opening = false; self.err = ""; self.stream = s; s.getVideoTracks()[0].onended = function () { if (self.stream === s) self.again(); };
         try { localStorage.setItem("lab.cam", "1"); } catch (e) {}
         if (cur === "home") self.show();
       }).catch(function (e) {
-        self.opening = false; var n = e && e.name;
-        if (n === "NotAllowedError" || n === "SecurityError") { try { localStorage.removeItem("lab.cam"); } catch (x) {} self.ask("deny"); }
+        self.opening = false; var n = e && e.name, ms = Date.now() - t0; self.err = (n || "未知") + " " + (ms / 1000).toFixed(1) + (auto ? " 自動" : "");
+        if (n === "NotAllowedError" || n === "SecurityError") { try { localStorage.removeItem("lab.cam"); } catch (x) {} if (auto) self.err = ""; self.ask(auto ? "first" : ms < 500 ? "off" : "deny"); }
         else self.again();
       });
     },
@@ -207,7 +207,7 @@
   document.addEventListener("click", function (e) {
     var b = e.target; while (b && b !== document && !(b.getAttribute && b.getAttribute("data-a"))) b = b.parentNode;
     if (!b || b === document) return; var a = b.getAttribute("data-a"); idle();
-    if (a === "say") return say(words); if (a === "cam") { Scan.tries = 0; Scan.waitLib = 0; return Scan.open(); } if (a === "reload") { try { localStorage.setItem("lab.cam", "1"); } catch (e2) {} return location.reload(); } if (a === "rope") return pull();
+    if (a === "say") return say(words); if (a === "cam") { Scan.tries = 0; Scan.waitLib = 0; return Scan.open(); } if (a === "reload") return location.reload(); if (a === "rope") return pull();
     if (busy) return;
     if (a === "bye") { show("done", T.done, '<div style="width:320px" class="bob">' + A.creature(st ? st.games.beast.now : A.HERO, ["left1"]) + "</div>", ""); later(home, 1800); return; }
     if (a === "next") return next(); if (a === "menu") return menu(); if (a === "books") return books();
