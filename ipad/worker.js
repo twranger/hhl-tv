@@ -2,7 +2,7 @@
 // 頁面檔案放在 GitHub，這裡依固定版本取用；資料放 D1。資料庫裡只有匿名代號，沒有姓名、班級、證號。
 import { make } from "./core.js";
 const TYPE = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8" };
-const PAGES = { "/": "start.html", "/pad": "pad.html", "/tv": "tv.html", "/art.js": "art.js", "/net.js": "net.js", "/pad.js": "pad.js", "/tv.js": "tv.js" };
+const PAGES = { "/": "start.html", "/pad": "pad.html", "/look": "pad.html", "/tv": "tv.html", "/art.js": "art.js", "/net.js": "net.js", "/pad.js": "pad.js", "/tv.js": "tv.js" };
 // 測試版：沒接櫃台，掃到沒看過的代號就給幾本示範書
 const BOOKS = [["小熊的雨天", 8], ["海底為什麼是黑的", 3], ["會走路的房子", 8], ["火車怎麼轉彎", 4], ["恐龍的早餐", 3], ["奶奶的漢字盒", 8], ["臺南的老街", 7], ["畫一隻不一樣的貓", 9], ["螞蟻搬家記", 3], ["鬼屋裡的圖書館", 8], ["為什麼要排隊", 5], ["一百萬個為什麼", 0], ["月亮不見了", 8], ["想一想再說", 1], ["昆蟲旅館", 3], ["第十三號教室", 8]];
 export function demoBooks(u) { const n = parseInt(u.slice(0, 6), 16); return [0, 5, 11].map((k) => { const i = (n + k) % BOOKS.length; return { code: "D" + (1000 + i), title: BOOKS[i][0], cat: BOOKS[i][1] }; }); }

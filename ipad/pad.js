@@ -1,5 +1,10 @@
 (function () {
   "use strict";
+  // 同一份程式、兩個網址（12-29 使用者：上線的只有換外框，其他先在測試站）
+  //   /look 正式：只能選外框，連櫃台的正式雲端，不碰測試資料
+  //   /pad  測試站：所有玩法，只用測試資料，不碰正式雲端
+  var REAL = /^\/look\/?$/.test(location.pathname) && window.parent === window;
+  if (REAL) document.title = "選外框";
   var A = window.QA, app = document.getElementById("app"), me = null, st = null, idleT = null, stepT = null, cur = "", busy = false, words = "";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // 注音：「字|音」用空白隔開，直排在字的右邊；二三四聲標在最後一個符號的右上，輕聲放最上面
@@ -39,13 +44,13 @@
 
   // ---------- 掃借書證 ----------
   function home() {
-    me = null; st = null; cur = "home"; busy = false; clearTimeout(idleT); clearTimeout(stepT); words = plain(T.home); app.className = "";
+    me = null; st = null; hc = ""; cur = "home"; busy = false; clearTimeout(idleT); clearTimeout(stepT); words = plain(T.home); app.className = "";
     var d = Math.floor(Math.random() * 999), cr = [0, 1].map(function (i) { return A.creature({ b: (d + i * 2) % 6, p: (d + i * 5) % 15, e: (d >> i) % 6, r: (d + i * 3) % 8, t: d % 5, f: d % 3, m: (d + i) % 5, o: (d + i) % 5 }, i ? ["hat3"] : ["right1"]); });
-    app.innerHTML = '<div class="mid home"><div id="cam"' + (Scan.back ? ' class="back"' : "") + '><video id="v" playsinline muted autoplay></video><i></i><div class="ph" id="ph"></div></div><div class="side"><div class="z"><span class="bob">' + cr[0] + '</span><span class="bob" style="animation-delay:-1.2s">' + cr[1] + "</span></div><h1>" + Z(T.home) + '</h1><p id="tip" role="status">' + (window.DEMO ? "試玩版：按下面的假借書證，代替掃描。" : "條碼要橫著，放進黃色的框框裡。") + "</p></div></div>";
+    app.innerHTML = '<div class="mid home"><div id="cam"' + (Scan.back ? ' class="back"' : "") + '><video id="v" playsinline muted autoplay></video><i></i><div class="ph" id="ph"></div></div><div class="side"><div class="z"><span class="bob">' + (REAL ? face(4) : cr[0]) + '</span><span class="bob" style="animation-delay:-1.2s">' + (REAL ? face(5) : cr[1]) + "</span></div><h1>" + Z(T.home) + '</h1><p id="tip" role="status">' + (window.DEMO ? "試玩版：按下面的假借書證，代替掃描。" : (REAL ? "掃完就能選你的外框。條碼要橫著，放進黃色的框框裡。" : "條碼要橫著，放進黃色的框框裡。")) + "</p>" + (window.DEMO ? "" : !REAL ? '<p class="unp">測試站：這裡選的不會傳到櫃台。</p>' : wantPair ? '<p class="unp">老師：這台還沒跟櫃台配對，請掃櫃台電腦上的配對碼。</p>' : "") + "</div></div>";
     if (window.DEMO) document.getElementById("ph").innerHTML = "這裡是 iPad 的相機畫面"; else Scan.show();
   }
   var Scan = {
-    back: false, n: 0, stream: null, reader: null, cv: document.createElement("canvas"), t: null, last: "", at: 0, wait: "",
+    back: false, n: 0, stream: null, reader: null, cv: document.createElement("canvas"), cq: document.createElement("canvas"), t: null, last: "", at: 0, wait: "",
     // 相機由程式自己顧：斷掉、畫面凍住、切走再回來，都自己重開；真的開不了才請老師按
     tries: 0, opening: false, retryT: null, err: "", seen: 0, seenAt: 0, waitLib: 0,
     alive: function () { var t = this.stream && this.stream.getVideoTracks()[0]; return !!t && t.readyState !== "ended"; },   // 不看 muted：iOS 12 剛開的時候會先回報 muted，誤判會一直重開（12-29 實機）
@@ -103,46 +108,88 @@
         this.cv.width = cw; this.cv.height = ch; cx.drawImage(v, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, cw, ch);
         var d = cx.getImageData(0, 0, cw, ch).data, g = new Uint8ClampedArray(cw * ch); for (i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 151 + d[i + 2] * 28) >> 8;
         r = window.BCODE(g, cw, ch, this.n++);                                                     // 借書證用自己寫的讀法；讀不到才試現成的（別種條碼）
+        if (!r && wantPair && this.n % 2 === 0) {                                                             // 還沒配對：順便找櫃台的方塊碼
+          var qs = Math.min(W, H), qc = this.cq; qc.width = qc.height = 640; var qx = qc.getContext("2d"); qx.drawImage(v, (W - qs) / 2, (H - qs) / 2, qs, qs, 0, 0, 640, 640);
+          var qd = qx.getImageData(0, 0, 640, 640).data, qg = new Uint8ClampedArray(409600); for (i = 0, j = 0; j < 409600; i += 4, j++) qg[j] = (qd[i] * 77 + qd[i + 1] * 151 + qd[i + 2] * 28) >> 8;
+          try { var qr = new Zx.QRCodeReader().decode(new Zx.BinaryBitmap(new (this.n % 4 ? Zx.HybridBinarizer : Zx.GlobalHistogramBinarizer)(new Zx.RGBLuminanceSource(qg, 640, 640)))).getText(); if (qr.indexOf("QYPPAD1|") === 0) { pairing(qr); return; } } catch (e) {}
+        }
         if (!r && this.n % 3 === 0) r = this.reader.decodeWithState(new Zx.BinaryBitmap(new Zx.GlobalHistogramBinarizer(new Zx.RGBLuminanceSource(g, cw, ch)))).getText();
       } catch (e) {}
       if (r && r === this.last) { this.last = ""; if (r === this.wait && Date.now() - this.at < 4000) r = null; else { this.wait = r; this.at = Date.now(); hashed(r); return; } } else if (r) this.last = r;
       this.t = setTimeout(function () { self.loop(); }, 60);
     }
   };
+  // ---------- 跟櫃台配對：掃櫃台設定頁的方塊碼，拿到「換匿名代號用的亂數」和「iPad 專用代碼」 ----------
+  var CLOUD = "https://qy-counter-sync.yhzkiki-2c6.workers.dev/api/look", PAIR = null;
+  try { PAIR = JSON.parse(localStorage.getItem("pad.pair") || "null"); } catch (e) {}
+  if (!REAL) PAIR = null;
+  var wantPair = REAL && (!PAIR || /pair/.test(location.hash));
+  function cloud(pair, body, cb) {
+    var x = new XMLHttpRequest(), done = false; function end(o) { if (!done) { done = true; cb(o); } }
+    x.open("POST", CLOUD); x.setRequestHeader("Content-Type", "application/json"); x.setRequestHeader("x-qyp-pad", pair.pad); x.timeout = 7000;
+    x.onload = function () { var o = null; try { o = JSON.parse(x.responseText); } catch (e) {} o = o || { ok: false }; o.st = x.status; end(o); };
+    x.onerror = x.ontimeout = function () { end({ ok: false, st: 0 }); }; x.send(JSON.stringify(body));
+  }
+  function pairing(txt) {
+    var a = txt.split("|"), pair = { pad: a[1], salt: a.slice(2).join("|") }; if (a[0] !== "QYPPAD1" || !/^[0-9a-f]{24}$/.test(pair.pad) || !pair.salt) { Scan.loop(); return; }
+    busy = true; cur = "pair"; clearTimeout(Scan.t);
+    cloud(pair, { h: "0000000000000000" }, function (r) {
+      var m = r.ok ? "" : r.st === 401 ? "這個配對碼不能用。請在櫃台重新按一次「顯示 iPad 配對碼」。" : "網路沒有接上。過一下再掃一次配對碼。";
+      if (r.ok) { try { localStorage.setItem("pad.pair", JSON.stringify(pair)); PAIR = pair; wantPair = false; S.big(); } catch (e) { m = "這台 iPad 不能存設定。請關掉 Safari 的「私密瀏覽」再試一次。"; } }
+      app.className = ""; app.innerHTML = '<div class="mid"><div style="text-align:center"><h1>' + (m ? "還沒配對好" : "跟櫃台配對好了") + '</h1><p class="name">' + (m || "學生掃證選好外框，下次到櫃台刷證就會看到。這台不用再配對。") + "</p></div></div>";
+      later(home, m ? 7000 : 5000);
+    });
+  }
   // 證號只在這台 iPad 上換成匿名代號，不送出去
+  function code16(salt, card, cb) {
+    var b = unescape(encodeURIComponent(salt + "|" + String(card).trim().toUpperCase())), a = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    crypto.subtle.digest("SHA-256", a).then(function (h) { cb(Array.prototype.map.call(new Uint8Array(h).slice(0, 8), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("")); });
+  }
+  // 正式用全校共用的代號（跟櫃台一樣）；測試站用這台自己的代號，兩邊對不起來
   function hashed(card) {
     // 測試版：每台 iPad 自己產生一組亂數，代號離開這台就對不回去。接上櫃台後改用全校共用的那一組
     var salt = ""; try { salt = localStorage.getItem("lab.salt") || ""; if (!salt) { salt = Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem("lab.salt", salt); } } catch (e) { salt = this_salt = this_salt || String(Math.random()); }
-    var b = unescape(encodeURIComponent((salt || "lab") + "|" + String(card).trim().toUpperCase())), a = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
-    crypto.subtle.digest("SHA-256", a).then(function (h) { enter(Array.prototype.map.call(new Uint8Array(h).slice(0, 8), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("")); });
+    if (!REAL) { code16(salt || "lab", card, function (u) { enter(u); }); return; }
+    if (!PAIR) { show("nopair", "", '<div style="text-align:center"><h1>這台還沒跟櫃台配對</h1><p class="name">請老師在櫃台電腦的設定頁，按「顯示 iPad 配對碼」，再用這台掃一下。</p></div>', ""); later(home, 6000); return; }
+    code16(PAIR.salt, card, function (h) { real(h); });
   }
   var this_salt = "";
+  // 正式：掃證 → 選外框 → 完成
+  function real(h) {
+    if (busy && cur === "home") return; busy = true; S.pick(); me = hc = h;
+    cloud(PAIR, { h: h }, function (c) {
+      if (me !== h) return; busy = false; st = { look: c.ok ? c.n : 0, lv: c.ok ? c.t : -1 }; look();
+    });
+  }
   window.onCard = function (u) { enter(u); };
+  var hc = "";                                            // 目前這位的全校代號（只在記憶體）
   function enter(u) {
-    if (busy && cur === "home") return; busy = true; S.pick(); me = u;
+    if (busy && cur === "home") return; busy = true; S.pick(); me = u; hc = "";
     window.api({ op: "hello", u: u }, function (r) {
       if (me !== u) return; busy = false;
       if (!r.ok) { sorry(); return; }
       st = r;
-      if (!r.look) look(); else enter2();
+      st.lv = 5; if (!r.look) look(); else enter2();                                                        // 測試站：五款都開
     });
   }
   function enter2() {
+    if (REAL) return home();
     if (st.none) { show("none", T.none, '<div style="width:300px">' + A.creature(A.HERO, ["left2"]) + "</div>", "<span></span>" + LOOK); later(home, 6000); return; }
     if (st.notes.length && !st.told) { st.told = 1; news(); } else books();
   }
   // ---------- 自己選外框（不扣機會，隨時可換） ----------
-  function face(n) { return '<span class="lk"><span class="in">' + A.creature(A.HERO, []) + "</span>" + window.LOOKS.svg(n, 2, 2) + "</span>"; }
+  function face(n) { return '<span class="lk"><span class="in">' + A.creature(A.HERO, []) + "</span>" + window.LOOKS.svg(n, hc && st ? Math.max(0, st.lv - 1) : 2, 2) + "</span>"; }
   function look() {
-    var L = window.LOOKS.LIST;
-    show("look", T.look, '<div class="looks">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-a="wear" data-i="' + n + '"' + (st.look === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + face(n) + '<b>' + L[n].name + "</b><em>" + (st.look === n ? "現在這一款" : "") + "</em></button>"; }).join("") + "</div>",
-      '<button class="plain" data-a="enter2">' + (st.look ? Z("不|ㄅㄨˊ 換|ㄏㄨㄢˋ 了|ㄌㄜ˙") : Z("先|ㄒㄧㄢ 不|ㄅㄨˋ 選|ㄒㄩㄢˇ")) + "</button><span></span>", "。" + [1, 2, 3, 4, 5].map(function (n) { return L[n].name; }).join("、"));
+    var L = window.LOOKS.LIST, R = ["", "見習讀者", "書頁旅人", "文字騎士", "閱讀聖騎士", "萬卷之主"];
+    if (st.lv < 1) { show("nolook", T.look, '<div style="text-align:center"><div style="width:280px;margin:0 auto 14px">' + A.creature(A.HERO, ["left2"]) + '</div><p class="name">' + (st.lv < 0 ? "網路沒有接上，過一下再試。" : "先到櫃台刷一次借書證，累計借滿 10 本，就可以選外框。") + "</p></div>", '<button class="plain" data-a="enter2">' + Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 一|ㄧˊ 頁|ㄧㄝˋ") + "</button><span></span>"); return; }
+    show("look", T.look, '<div class="looks">' + [1, 2, 3, 4, 5].map(function (n) { var no = n > st.lv; return '<button data-a="wear" data-i="' + n + '"' + (no ? " disabled" : "") + (st.look === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + face(n) + '<b>' + L[n].name + "</b><em>" + (no ? R[n] + "才能選" : st.look === n ? "現在這一款" : "") + "</em></button>"; }).join("") + "</div>",
+      '<button class="plain" data-a="enter2">' + (st.look ? Z("不|ㄅㄨˊ 換|ㄏㄨㄢˋ 了|ㄌㄜ˙") : Z("先|ㄒㄧㄢ 不|ㄅㄨˋ 選|ㄒㄩㄢˇ")) + "</button><span></span>", "。" + [1, 2, 3, 4, 5].slice(0, st.lv).map(function (n) { return L[n].name; }).join("、"));
   }
   function wear(n) {
     var u = me; busy = true; S.pick();
-    window.api({ op: "look", u: u, n: n }, function (r) {
+    (hc ? function (cb) { cloud(PAIR, { h: hc, n: n }, function (c) { cb({ ok: c.ok, look: c.n }); }); } : function (cb) { window.api({ op: "look", u: u, n: n }, cb); })(function (r) {
       if (me !== u) return; if (!r.ok) return sorry(); st.look = r.look; S.big();
-      show("looked", T.looked, '<div style="text-align:center"><div class="pop big">' + face(n) + '</div><p class="name">你的外框是「' + window.LOOKS.LIST[n].name + "」</p></div>", NEXT, "。你的外框是" + window.LOOKS.LIST[n].name); later(enter2, 3500);
+      show("looked", T.looked, '<div style="text-align:center"><div class="pop big">' + face(n) + '</div><p class="name">你的外框是「' + window.LOOKS.LIST[n].name + "」</p>" + (hc ? "<p>下次到櫃台刷證，就會看到。</p>" : "") + "</div>", (REAL ? '<span></span><button class="go" data-a="next">' + Z("好|ㄏㄠˇ") + "</button>" : NEXT), "。你的外框是" + window.LOOKS.LIST[n].name + (hc ? "。下次到櫃台刷證，就會看到。" : "")); later(enter2, REAL ? 5000 : 3500);
     });
   }
   function sorry() { show("err", "等|ㄉㄥˇ 一|ㄧˊ 下|ㄒㄧㄚˋ 再|ㄗㄞˋ 試|ㄕˋ", '<p class="name">網路沒有接上。過一下再掃一次借書證。</p>', ""); later(home, 5000); }
