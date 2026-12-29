@@ -71,6 +71,13 @@
     buf("q", uv, gl.STATIC_DRAW); var pb = buf("p", pos, gl.DYNAMIC_DRAW), eb = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, pb);
     function tex(c) { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
     var open = tex(shut(img)), closed = tex(shut(img, R.e, R.c)), S = R.b.map(function (d) { return bone(d, R.h); }), hw = []; for (i = 0; i < K; i++) hw.push(R.h[0] ? headW(R.h, base[i * 2], base[i * 2 + 1]) : 0);
+    // 配件：每一片是四個點的小貼圖，跟著頭轉（圍巾只跟一半）。後面那一片先畫，動物蓋上去，再畫前面那一片
+    var W = Array.prototype.map.call(box.querySelectorAll(".wr"), function (m) { var c = document.createElement("canvas"); c.width = c.height = 256; c.getContext("2d").drawImage(m, 0, 0, 256, 256); return { t: tex(c), q: m.getAttribute("data-q").split(",").map(Number), k: +m.getAttribute("data-k"), back: m.className.indexOf("bk") >= 0 }; });
+    var wv = gl.createBuffer(), pl = gl.getAttribLocation(P, "p"), ql = gl.getAttribLocation(P, "q"), qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+    function worn(back, ha, ox, oy) { W.forEach(function (w) { if (w.back !== back) return;
+      var a = ha * w.k, c = Math.cos(a), s = Math.sin(a), z = 2 / (480 * (1 + 2 * M)), m = 480 * M, d = [], i; for (i = 0; i < 4; i++) { var x = w.q[i * 2] - R.h[1], y = w.q[i * 2 + 1] - R.h[2]; d.push((R.h[1] + x * c - y * s + ox + m) * z - 1, 1 - (R.h[2] + x * s + y * c + oy + m) * z, i % 2, i > 1 ? 1 : 0); }
+      gl.bindTexture(gl.TEXTURE_2D, w.t); gl.bindBuffer(gl.ARRAY_BUFFER, wv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 16, 0); gl.vertexAttribPointer(ql, 2, gl.FLOAT, false, 16, 8); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
+      gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.vertexAttribPointer(ql, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0); }
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     var o2 = { t: 0, ph: 0, hit: -9, blink: 1.1, box: box, cv: cv, on: true };
     o2.draw = function (dt) {
@@ -89,7 +96,7 @@
       if (ha) for (j = 0; j < K; j++) if (hw[j]) { var hx = base[j * 2] - R.h[1], hy = base[j * 2 + 1] - R.h[2]; pos[j * 2] += (hx * hc - hy * hs) * hw[j]; pos[j * 2 + 1] += (hx * hs + hy * hc) * hw[j]; }
       var z = 2 / (480 * (1 + 2 * M)), m = 480 * M; for (j = 0; j < K; j++) { pos[j * 2] = (pos[j * 2] + ox + m) * z - 1; pos[j * 2 + 1] = 1 - (pos[j * 2 + 1] + oy + m) * z; }
       if (o2.t > o2.blink + 0.15) o2.blink = o2.t + 1.6 + Math.random() * 2.6;
-      gl.bindTexture(gl.TEXTURE_2D, rest > 0 && o2.t >= o2.blink ? closed : open); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT); if (W.length) worn(true, ha, ox, oy); gl.bindTexture(gl.TEXTURE_2D, rest > 0 && o2.t >= o2.blink ? closed : open); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0); if (W.length) worn(false, ha, ox, oy);
       return rest > 0 || E > 0;
     };
     o2.end = function () { var x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); };
@@ -100,7 +107,7 @@
   window.RIG = {
     clear: function () { live.forEach(function (o) { o.end(); }); live = []; if (raf) cancelAnimationFrame(raf); raf = 0; },
     // box 裡先放好一般圖片；骨架準備好才蓋上去，不行就維持一般圖片
-    add: function (box, id, air, dir) { var img = box.querySelector("img"); if (still || !img || !B[id]) return; function go() { if (!document.body.contains(box)) return; var o = null; try { o = start(box, id, air, dir, img); } catch (e) { o = null; } if (!o) return; o.draw(0); img.style.visibility = "hidden"; live.push(o); wake(); } if (img.complete && img.naturalWidth) go(); else img.addEventListener("load", go); },
+    add: function (box, id, air, dir) { var img = box.querySelector("img:not(.wr)"), all = box.querySelectorAll("img"), wait = 0; if (still || !img || !B[id]) return; function go() { if (!document.body.contains(box)) return; var o = null; try { o = start(box, id, air, dir, img); } catch (e) { o = null; } if (!o) return; o.draw(0); Array.prototype.forEach.call(all, function (m) { m.style.visibility = "hidden"; }); live.push(o); wake(); } Array.prototype.forEach.call(all, function (m) { if (!(m.complete && m.naturalWidth)) { wait++; m.addEventListener("load", function () { if (!--wait) go(); }); } }); if (!wait) go(); },
     poke: function (box) { live.forEach(function (o) { if (!box || o.box === box) { if (o.t - o.hit < 0.9) return; o.hit = o.t; o.on = true; } }); wake(); },
 live: function () { return live; }
   };

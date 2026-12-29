@@ -1,7 +1,7 @@
 // 書寵（測試版）：八隻動物、三個型態、看牠動、看櫃台大小。只用 ES5（iOS 12）。不需要掃證，也不記錄任何資料。
 (function () {
   "use strict";
-  var app = document.getElementById("app"), V = "?v=12";
+  var app = document.getElementById("app"), V = "?v=14";
   // 名字（注音）、三個型態會不會浮著（幼年 成長 完全體）、完全體往哪邊衝、一句介紹（介紹裡的事實 12-29 查過）、成長與完全體的名字
   var P = [
     ["shihu", "石|ㄕˊ 虎|ㄏㄨˇ", "000", 1, "額頭有兩條白線。曾文溪邊拍到過牠。",
@@ -27,7 +27,7 @@
   function plain(s) { return s.split(" ").map(function (w) { return w.split("|")[0]; }).join(""); }
   function img(p, k) { return '<img src="p/' + p[0] + "-" + k + ".png" + V + '" alt="">'; }
   // 三個型態用同一把尺：幼年小、完全體大
-  function rigged(p, k) { return '<span class="pet z' + k + '" data-p="' + p[0] + "-" + k + '">' + img(p, k) + "</span>"; }
+  function rigged(p, k, dress) { return '<span class="pet z' + k + '" data-p="' + p[0] + "-" + k + '">' + img(p, k) + (dress ? window.SHOP.worn(p[0] + "-" + k) : "") + "</span>"; }
   function name(p, k) { return k ? p[4 + k] : p[1]; }
   function air(p, k) { return p[2].charAt(k) === "1"; }
   function show(h) { RIG.clear(); app.innerHTML = h; window.scrollTo(0, 0); var t = app.querySelector("h1"); if (t) t.focus(); }
