@@ -1,10 +1,10 @@
-// 書寵的成長（測試版）：蛋 → 孵化 → 長大選可愛或帥氣 → 轉職。每借一本就前進一點。
-// 規則一句話：借的書決定屬性，學生自己選動物。屬性在孵化那一刻定下來，跟著牠一輩子；職業看後來借的書，隨時可以換。
-// 屬性只是樣子不同，沒有強弱，也不比大小。
+// 書寵的成長（測試版）：蛋 → 幼年 → 成長 → 完全體。每借一本就前進一點，要不要進化由學生決定。
+// 規則一句話：借的書決定屬性，學生自己選動物。屬性在孵化那一刻定下來，跟著牠一輩子；沒有強弱，也不比大小。
+// 職業是學生自己的，不是書寵的：九類書各讀幾本，就有哪些職業可以選。
 // 只用 ES5。這一頁用按鈕假裝借書，不連雲端、不記錄。
 (function () {
   "use strict";
-  var HATCH = 5, GROW = 10, JOB = 15;       // 測試用的本數，正式的要看全校實際借書量再定
+  var HATCH = 5, NEED = [0, 10, 15];       // 測試用的本數：孵化、長成第二型態、第三型態。正式的要看全校實際借書量再定
   // 四種屬性：名稱、孵化時說的話
   var T = {
     s: { n: "故事", e: "星|ㄒㄧㄥ 光|ㄍㄨㄤ" }, n: { n: "自然", e: "草|ㄘㄠˇ 木|ㄇㄨˋ" }, h: { n: "歷史地理", e: "大|ㄉㄚˋ 地|ㄉㄧˋ" }, a: { n: "藝術生活", e: "彩|ㄘㄞˇ 虹|ㄏㄨㄥˊ" }
@@ -23,10 +23,10 @@
     { d: "9", n: "藝|ㄧˋ 術|ㄕㄨˋ", j: "幻|ㄏㄨㄢˋ 彩|ㄘㄞˇ 工|ㄍㄨㄥ 匠|ㄐㄧㄤˋ", e: "a", g: "joba", l: [2, 6, 15] },
     { d: "★", n: "", j: "館|ㄍㄨㄢˇ 長|ㄓㄤˇ", e: "", g: "jobk", l: null }          // 隱藏職業：九種都有見習以上；九種都到大師，館長也是大師
   ], LV = ["", "見|ㄐㄧㄢˋ 習|ㄒㄧˊ", "高|ㄍㄠ 手|ㄕㄡˇ", "大|ㄉㄚˋ 師|ㄕ"], HAVE = "jobn jobh jobs joba";      // 已經畫好的寶物；還沒畫的先用書背號碼代替
-  var KEY = ["s", "n", "h", "a"], C, tot, pet, look, job, elem, last, lock = false;
+  var KEY = ["s", "n", "h", "a"], C, tot, pet, st, skip, job, elem, last, lock = false;
   var CRACK = [[0, 47], [14.6, 48.3], [24.6, 52], [29.2, 46.3], [36.7, 53.3], [42.9, 47], [49.6, 54.6], [55.8, 47.5], [62.5, 53.8], [69.2, 47], [75.4, 52], [85.4, 47.5], [100, 47]];
   function K() { return window.PET; }
-  function reset() { C = [0, 0, 0, 0, 0, 0, 0, 0, 0]; tot = 0; pet = look = elem = last = null; job = -1; lock = false; }
+  function reset() { C = [0, 0, 0, 0, 0, 0, 0, 0, 0]; tot = 0; pet = elem = last = null; st = 0; skip = false; job = -1; lock = false; }
   // 全校借的書六成是故事書，只比本數的話七成多的蛋都會是星光（114 上學期試算）。所以少見的書力量比較大：
   // 故事 1、自然 3、藝術生活 4、史地 6，試算後星光約一半，其他三種各一到兩成。一樣大就看最近借的那一本
   var W = { s: 1, n: 3, a: 4, h: 6 };
@@ -39,13 +39,13 @@
   function poly(up) { return "polygon(" + (up ? "0 0,100% 0," : "0 100%,100% 100%,") + CRACK.slice().reverse().map(function (p) { return p[0] + "% " + p[1] + "%"; }).join(",") + ")"; }
   function find(id) { return K().P.filter(function (p) { return p[0] === id; })[0]; }
   function books() {
-    return '<p class="ask">測試：假裝借書，每按一次算 ' + (look ? 3 : 1) + ' 本</p><div class="books">' + B.slice(0, 9).map(function (b, i) { return '<button data-b="' + i + '"><u>' + b.d + "</u><span>" + K().Z(b.n) + "</span></button>"; }).join("") + "</div>";
+    return '<p class="ask">測試：假裝借書，每按一次算 ' + (st === 2 ? 3 : 1) + ' 本</p><div class="books">' + B.slice(0, 9).map(function (b, i) { return '<button data-b="' + i + '"><u>' + b.d + "</u><span>" + K().Z(b.n) + "</span></button>"; }).join("") + "</div>";
   }
   function left(n, what) { return '<p class="left">' + K().Z("再|ㄗㄞˋ 借|ㄐㄧㄝˋ " + n + " 本|ㄅㄣˇ " + what) + "</p>"; }
   function page(stage, h, body) {
-    K().show('<div class="end">' + stage + '<div class="side"><h1 tabindex="-1">' + K().Z(h) + "</h1>" + body + '</div></div><p class="foot">測試版，不會記錄。<br><button class="txt" data-go="again">從頭再來一次</button><button class="txt" data-go="all">直接看八隻</button></p>');
+    K().show('<div class="end">' + stage + '<div class="side"><h1 tabindex="-1">' + K().Z(h) + "</h1>" + body + '</div></div><p class="foot">測試版，不會記錄。<br><button class="txt" data-go="again">從頭再來一次</button><button class="txt" data-go="all">直接看八隻</button><button class="txt" data-go="job">看我的職業</button></p>');
     K().on("[data-b]", function (b) { borrow(+b.getAttribute("data-b")); });
-    K().on("[data-go]", function (b) { if (b.getAttribute("data-go") === "all") K().list(); else start(); });
+    K().on("[data-go]", function (b) { var g = b.getAttribute("data-go"); if (g === "all") K().list(); else if (g === "job") jobs(); else start(); });
   }
   function start() { reset(); eggPage(""); }
   function eggPage(cls) {
@@ -56,42 +56,47 @@
     if (ready) { var s = K().app.querySelector(".shell"); [["i.up", true], ["i.lo", false]].forEach(function (x) { var e = s.querySelector(x[0]); e.style.webkitClipPath = e.style.clipPath = poly(x[1]); }); K().on("#who", knock); }
   }
   function borrow(k) {
-    if (lock) return; var n = look ? 3 : 1; C[k] += n; tot += n; last = B[k].e;
-    if (!pet) eggPage("bump"); else if (!look) { if (tot >= GROW) choose(); else baby(true); } else adult(true);
+    if (lock) return; var n = st === 2 ? 3 : 1; C[k] += n; tot += n; last = B[k].e;
+    if (!pet) eggPage("bump"); else if (ready() && !skip) evolve(); else home(true);
   }
   // 誰在敲門：八隻都來，學生自己選，不抽籤
   function knock() {
     elem = top();
-    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("誰|ㄕㄟˊ 在|ㄗㄞˋ 敲|ㄑㄧㄠ 門|ㄇㄣˊ ？") + '</h1></div><p class="fact">蛋吸收了' + T[elem].n + '書的力量，牠會帶著<b class="el-' + elem + '">' + K().plain(T[elem].e) + '屬性</b>出生。選一隻，牠會跟著你。</p><div class="all knock">' + K().P.map(function (p) { return '<button data-i="' + p[0] + '" aria-label="' + K().plain(p[1]) + '">' + pic(p[0] + "-a", "dark") + "<b>" + K().Z(p[1]) + "</b></button>"; }).join("") + "</div>");
+    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("誰|ㄕㄟˊ 在|ㄗㄞˋ 敲|ㄑㄧㄠ 門|ㄇㄣˊ ？") + '</h1></div><p class="fact">蛋吸收了' + T[elem].n + '書的力量，牠會帶著<b class="el-' + elem + '">' + K().plain(T[elem].e) + '屬性</b>出生。選一隻，牠會跟著你。</p><div class="all knock">' + K().P.map(function (p) { return '<button data-i="' + p[0] + '" aria-label="' + K().plain(p[1]) + '">' + pic(p[0] + "-0", "dark") + "<b>" + K().Z(p[1]) + "</b></button>"; }).join("") + "</div>");
     K().on(".knock button", function (b) { pet = find(b.getAttribute("data-i")); hatch(); });
   }
   // 屬性的光點：幾個小圖案慢慢飄，只動 transform 和 opacity，飄三輪就停；摸一下再飄一次
   function fx() { var h = "", X = [6, 20, 33, 47, 58, 72, 84, 93, 13, 66], i; for (i = 0; i < 10; i++) h += '<i style="left:' + X[i] + "%;-webkit-animation-delay:" + (-i * 0.83) + "s;animation-delay:" + (-i * 0.83) + "s;width:" + (22 + i * 7 % 17) + "px;height:" + (22 + i * 7 % 17) + 'px"></i>'; return '<span class="fx fx-' + elem + '" aria-hidden="true">' + h + "</span>"; }
   function tag() { return '<p class="tag el-' + elem + '">' + K().Z(T[elem].e + " 屬|ㄕㄨˇ 性|ㄒㄧㄥˋ") + "</p>"; }
   function hatch() {
-    lock = true; baby(false, true); var s = K().app.querySelector(".shell"); [["i.up", true], ["i.lo", false]].forEach(function (x) { var e = s.querySelector(x[0]); e.style.webkitClipPath = e.style.clipPath = poly(x[1]); });
+    lock = true; home(false, true); var s = K().app.querySelector(".shell"); [["i.up", true], ["i.lo", false]].forEach(function (x) { var e = s.querySelector(x[0]); e.style.webkitClipPath = e.style.clipPath = poly(x[1]); });
     setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); lock = false; }, 1900);
   }
-  function box(k, small) { return '<button class="stage" aria-label="摸摸' + K().plain(pet[1]) + '"><span class="floor"' + ((k === "a" ? pet[2] : pet[3]) ? " hidden" : "") + '></span><span class="ring ring-' + elem + '"></span>' + fx() + '<span class="in' + (small ? " small" : "") + '">' + K().rigged(pet, k) + "</span>" + (job >= 0 ? gem(job, level(job), "gem") : ""); }
+  function ready() { return st < 2 && tot >= NEED[st + 1]; }
+  function floor() { return '<span class="floor"' + (K().air(pet, st) ? " hidden" : "") + '></span><span class="ring ring-' + elem + '"></span>'; }
+  function box() { return '<button class="stage" aria-label="摸摸' + K().plain(pet[1]) + '">' + floor() + fx() + '<span class="in">' + K().rigged(pet, st) + "</span>"; }
   function touch() { K().pets(pet); K().on(".stage", function () { RIG.poke(); var f = K().app.querySelector(".fx"), g = f.cloneNode(true); f.parentNode.replaceChild(g, f); }); }
-  function baby(joy, born) {
-    page(box("a", true) + (born ? '<span class="in"><span class="shell open"><i class="lo">' + pic(egg()) + '</i><i class="up">' + pic(egg()) + "</i></span></span>" : "") + "</button>", pet[1], '<p class="kind">' + K().Z("小|ㄒㄧㄠˇ 時|ㄕˊ 候|ㄏㄡˋ") + "</p>" + tag() + left(GROW - tot, "就|ㄐㄧㄡˋ 會|ㄏㄨㄟˋ 長|ㄓㄤˇ 大|ㄉㄚˋ") + books());
-    touch(); if (joy) setTimeout(function () { RIG.poke(); }, 250);
+  function home(joy, born) {
+    var next = st === 2 ? '<p class="left">' + K().Z("牠|ㄊㄚ 長|ㄓㄤˇ 大|ㄉㄚˋ 了|ㄌㄜ˙") + "</p>" : ready() ? '<button class="go" id="evo">' + K().Z("進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ") + "</button>" : left(NEED[st + 1] - tot, "可|ㄎㄜˇ 以|ㄧˇ 進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ");
+    page(box() + (born ? '<span class="in"><span class="shell open"><i class="lo">' + pic(egg()) + '</i><i class="up">' + pic(egg()) + "</i></span></span>" : "") + "</button>", K().name(pet, st), '<p class="kind">' + (st ? K().Z(pet[1]) + "　" : "") + K().Z(K().AGE[st]) + "</p>" + tag() + next + books());
+    touch(); K().on("#evo", evolve); if (joy) setTimeout(function () { RIG.poke(); }, 250);
   }
-  function choose() {
-    var p = pet; K().show('<div class="top"><h1 tabindex="-1">' + K().Z(p[1] + " 要|ㄧㄠˋ 長|ㄓㄤˇ 大|ㄉㄚˋ 了|ㄌㄜ˙") + '</h1></div><p class="fact">你來決定牠變成什麼樣子，以後也可以換。</p><div class="two">' + ["a", "b"].map(function (k) { return '<div class="pick">' + K().rigged(p, k) + "<h2>" + K().Z(p[k === "a" ? 6 : 7]) + '</h2><button class="go" data-k="' + k + '">' + K().Z("我|ㄨㄛˇ 要|ㄧㄠˋ " + (k === "a" ? "可|ㄎㄜˇ 愛|ㄞˋ" : "帥|ㄕㄨㄞˋ 氣|ㄑㄧˋ") + " 的|ㄉㄜ˙") + "</button></div>"; }).join("") + "</div>");
-    K().pets(p); K().on(".go", function (b) { look = b.getAttribute("data-k"); adult(true); });
+  // 可以進化時問一次；說不要就留著現在的樣子，按鈕還在，想進化隨時可以
+  function evolve() {
+    K().show('<div class="end"><div class="stage">' + floor() + '<span class="in">' + K().rigged(pet, st) + '</span></div><div class="side"><h1 tabindex="-1">' + K().Z("要|ㄧㄠˋ 進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ 嗎|ㄇㄚ˙ ？") + '</h1><p class="fact">進化以後不會變回來。<br>想再等等也可以。</p><button class="go">' + K().Z("進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ") + '</button><button class="sub">' + K().Z("先|ㄒㄧㄢ 不|ㄅㄨˊ 要|ㄧㄠˋ") + "</button></div></div>");
+    K().pets(pet); K().on(".sub", function () { skip = true; home(false); }); K().on(".go", change);
   }
-  function adult(joy) {
-    var can = tot >= JOB;
-    page(box(look) + "</button>", pet[look === "a" ? 6 : 7], (job >= 0 ? '<p class="job">' + K().Z(LV[level(job)] + " " + B[job].j) + "</p>" : "") + '<p class="kind">' + K().Z(pet[1]) + "</p>" + tag() + (can ? '<button class="go" id="job">' + K().Z(job >= 0 ? "換|ㄏㄨㄢˋ 職|ㄓˊ 業|ㄧㄝˋ" : "可|ㄎㄜˇ 以|ㄧˇ 轉|ㄓㄨㄢˇ 職|ㄓˊ 了|ㄌㄜ˙") + "</button>" : left(JOB - tot, "可|ㄎㄜˇ 以|ㄧˇ 轉|ㄓㄨㄢˇ 職|ㄓˊ")) + books());
-    touch(); if (joy) setTimeout(function () { RIG.poke(); }, 250); K().on("#job", jobs);
+  // 進化：舊的變成黑影，兩個影子輪流出現，越來越快，最後亮出新的樣子。只動 transform 和 opacity
+  function change() {
+    if (lock) return; lock = true; var old = pet[0] + "-" + st, a = st; st++; skip = false;
+    K().show('<div class="end"><div class="stage evo">' + floor() + fx() + '<span class="in"><span class="pet z' + a + ' was">' + pic(old, "dark") + '</span></span><span class="in"><span class="pet z' + st + ' will">' + pic(pet[0] + "-" + st, "dark") + '</span></span></div><div class="side"><h1 tabindex="-1">' + K().Z(K().name(pet, a) + " 進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ 中|ㄓㄨㄥ") + "</h1></div></div>");
+    setTimeout(function () { lock = false; home(true); }, 2900);
   }
   function jobs() {
-    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("牠|ㄊㄚ 想|ㄒㄧㄤˇ 當|ㄉㄤ 什|ㄕㄣˊ 麼|ㄇㄜ˙ ？") + '</h1><button class="sub">' + K().Z("先|ㄒㄧㄢ 不|ㄅㄨˊ 要|ㄧㄠˋ") + '</button></div><p class="fact">書背開頭的號碼，就是職業的號碼。' + (level(9) ? "九種都收集到了，館長解鎖！" : "九種都收集到，會出現隱藏職業。") + '</p><div class="jobs">' + B.map(function (b, i) {
+    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 職|ㄓˊ 業|ㄧㄝˋ") + '</h1><button class="sub">' + K().Z("回|ㄏㄨㄟˊ 去|ㄑㄩˋ") + '</button></div><p class="fact">書背開頭的號碼，就是職業的號碼。' + (level(9) ? "九種都收集到了，館長解鎖！" : "九種都收集到，會出現隱藏職業。") + '</p><div class="jobs">' + B.map(function (b, i) {
       var lv = level(i), c, t = i === 9; if (t) c = lv ? "九類都讀過的人" : "已收集 " + C.filter(function (x, k) { return level(k) > 0; }).length + "／9"; else c = lv === 3 ? "最高等級" : "再借 " + (b.l[lv] - C[i]) + " 本" + (lv ? "升" + K().plain(LV[lv + 1]) : "");
-      return '<button data-j="' + i + '"' + (lv ? "" : " disabled") + (job === i ? ' class="now"' : "") + ">" + (t ? "" : '<u class="no">' + b.d + "</u>") + gem(i, lv) + "<b>" + (t && !lv ? "？？？" : K().Z(b.j)) + "</b>" + (lv ? '<strong class="l' + lv + '">' + K().plain(LV[lv]) + "</strong>" : "") + "<em>" + c + "</em></button>"; }).join("") + "</div>");
-    K().on("[data-j]", function (b) { job = +b.getAttribute("data-j"); adult(true); }); K().on(".sub", function () { adult(false); });
+      return '<button data-j="' + i + '"' + (lv ? "" : " disabled") + (job === i ? ' class="now" aria-pressed="true"' : "") + ">" + (t ? "" : '<u class="no">' + b.d + "</u>") + gem(i, lv) + "<b>" + (t && !lv ? "？？？" : K().Z(b.j)) + "</b>" + (lv ? '<strong class="l' + lv + '">' + K().plain(LV[lv]) + "</strong>" : "") + "<em>" + (job === i ? "使用中" : c) + "</em></button>"; }).join("") + "</div>");
+    K().on("[data-j]", function (b) { job = +b.getAttribute("data-j"); jobs(); }); K().on(".sub", function () { if (pet) home(false); else eggPage(""); });
   }
   window.EGG = { start: start };
 })();
