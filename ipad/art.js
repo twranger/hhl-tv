@@ -259,3 +259,62 @@
   }
   R.QA = { creature: creature, gift: giftIcon, GIFT: GIFT, PAL: PAL, egg: egg, panel: panel, butterfly: butterfly, garden: garden, world: world, res: res, HERO: HERO };
 })(typeof window !== "undefined" ? window : globalThis);
+
+"use strict";
+// 外框款式：跟櫃台擴充功能 src/features/looks.js 同一份畫法，改一邊要改兩邊
+window.LOOKS = (function () {
+    "use strict";
+    var L = [null,
+        { name: "霧銀", m: ["#8f98a6", "#d5dce5", "#c3ccd8", "#a3adbc", "#dde3ea", "#8f98a6"], f: "#9aa5b6", ff: "#e4e9f0", tx: "#ffffff", sh: "#2b3342" },
+        { name: "玫瑰金", m: ["#b9877b", "#ecc6b9", "#e2b3a5", "#cf9d90", "#f0cfc4", "#b9877b"], f: "#c4948a", ff: "#f6e2da", tx: "#fff6f1", sh: "#4a2c2b" },
+        { name: "星夜", m: ["#161a2b", "#3a4266", "#c9b27a", "#20263f", "#4a527a", "#161a2b"], f: "#3d466b", ff: "#c7cde2", tx: "#f0e2b8", sh: "#0b0e1c", star: "#d9bb72" },
+        { name: "流光", m: ["#f3a9d0", "#b9a5f5", "#8fd0f5", "#a5f0dc", "#f7e3a5", "#f3a9d0"], f: "#a08fe0", ff: "#e6e2fb", tx: "#ffffff", sh: "#3b3266" },
+        { name: "香檳金", m: ["#a8854a", "#ecd6a2", "#d9b870", "#c09a58", "#f0dfb4", "#a8854a"], f: "#b8965a", ff: "#f7edd3", tx: "#fff3d2", sh: "#3a2c18", star: "#c9a257" }];
+    var id = 0;
+    var hex = function (c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); };
+    var mix = function (a, b, t) { a = hex(a); b = hex(b); return "#" + a.map(function (v, i) { return ("0" + Math.round(v + (b[i] - v) * t).toString(16)).slice(-2); }).join(""); };
+    var at = function (r, a) { return (Math.cos(a) * r).toFixed(2) + " " + (Math.sin(a) * r).toFixed(2); };
+    function ring(m, r, w) {
+        var s = "";
+        var N = 72;
+        for (var i = 0; i < N; i++) {
+            var a = i / N * 2 * Math.PI - 2.2, b = a + 2 * Math.PI / N + 0.02, t = i / N * (m.length - 1), k = Math.floor(t);
+            s += '<path d="M' + at(r, a) + "A" + r + " " + r + " 0 0 1 " + at(r, b) + '" stroke="' + mix(m[k], m[k + 1], t - k) + '" stroke-width="' + w + '" fill="none"/>';
+        }
+        return s;
+    }
+    function wing(F, lv) {
+        var s = "";
+        var N = 8, rad = Math.PI / 180;
+        var _loop_1 = function (i) {
+            var q = i / (N - 1), a = (66 - q * 62) * rad, x = Math.cos(a) * 105, y = Math.sin(a) * 105, len = 20 + q * 50, d = a - (52 + q * 30) * rad, c = Math.cos(d), z = Math.sin(d);
+            var p = function (u, v) { return (x + c * len * u - z * len * v).toFixed(1) + " " + (y + z * len * u + c * len * v).toFixed(1); };
+            s += '<path d="M' + p(0, 0) + "Q" + p(0.35, 0.2) + " " + p(1, 0) + "Q" + p(0.5, -0.05) + " " + p(0, 0) + 'Z" fill="' + F.ff + '" fill-opacity=".75" stroke="' + F.f + '" stroke-width="1.1" stroke-linejoin="round"/>';
+        };
+        for (var i = 0; i < [0, 3, 5, 8][Math.min(3, lv)]; i++) {
+            _loop_1(i);
+        }
+        return s ? s + '<g transform="scale(-1 1)">' + s + "</g>" : "";
+    }
+    var star = function (r, deg, z, col) { var a = deg * Math.PI / 180, x = Math.sin(a) * r, y = -Math.cos(a) * r, P = function (u, v) { return (x + u).toFixed(1) + " " + (y + v).toFixed(1); }; return '<path d="M' + P(0, -z) + "Q" + P(0, 0) + " " + P(z, 0) + "Q" + P(0, 0) + " " + P(0, z) + "Q" + P(0, 0) + " " + P(-z, 0) + "Q" + P(0, 0) + " " + P(0, -z) + 'Z" fill="' + col + '"/>'; };
+    // 畫布跟原本的翅膀同一個（±140，外框外緣半徑 100），對位和縮放沿用同一套
+    function svg(n, tier, wings) {
+        var F = L[n];
+        if (!F)
+            return "";
+        var u = "qypl" + (++id), sc = F.star || F.f;
+        var s = '<defs><clipPath id="' + u + '"><circle r="94"/></clipPath><linearGradient id="' + u + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + F.sh + '" stop-opacity="0"/><stop offset=".5" stop-color="' + F.sh + '" stop-opacity=".66"/><stop offset="1" stop-color="' + F.sh + '" stop-opacity=".9"/></linearGradient></defs>';
+        s += wing(F, wings || 0) + '<rect class="qyp-look-shade" x="-100" y="16" width="200" height="84" clip-path="url(#' + u + ')" fill="url(#' + u + 's)"/>';
+        s += '<circle r="94.6" fill="none" stroke="#fff" stroke-width="4"/>' + ring(F.m, 99, 5);
+        if (tier >= 1)
+            s += '<circle r="104.5" fill="none" stroke="' + F.f + '" stroke-width="1"/>'; // 書頁旅人：多一圈細線
+        if (tier >= 2)
+            s += star(104.5, 0, 9, sc); // 文字騎士：頂上一顆星
+        if (tier >= 3)
+            s += star(104.5, 20, 5, sc) + star(104.5, -20, 5, sc); // 閱讀聖騎士：三顆
+        if (tier >= 4)
+            s += star(104.5, 36, 3.6, sc) + star(104.5, -36, 3.6, sc) + '<circle r="109" fill="none" stroke="' + F.f + '" stroke-width=".8" stroke-dasharray="1.5 5"/>'; // 萬卷之主：五顆＋點線
+        return '<svg class="qyp-wings qyp-look-svg" viewBox="-140 -140 280 280" aria-hidden="true">' + s + "</svg>";
+    }
+    return { LIST: L, svg: svg };
+})();

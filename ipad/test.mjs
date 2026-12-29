@@ -60,4 +60,10 @@ await t("兩個世界：起點一樣，選擇不同就愈長愈不一樣，格�
 await t("滿格也不會壞", async () => { const r = place("t".repeat(60), "seed", "z"); assert.equal(r.at, -1); assert.equal(r.t.length, 60); });
 await t("60 天後匿名代號底下的借書紀錄清掉", async () => { await bor("old", "O1"); next(61); await bor("old", "O2"); const o = await S.get("u:old"); assert.deepEqual(o.books.map((b) => b.code), ["O2"]); assert.equal((await G.run({ op: "hello", u: "old" })).chances, 1); });
 await t("拉繩：不扣機會、帶出書的顏色", async () => { await bor("r", "R1", 9); const r = await G.run({ op: "rope", u: "r" }); assert.equal(r.cat, 9); assert.equal((await G.run({ op: "hello", u: "r" })).chances, 1); });
+await t("選外框：不扣機會、記得選了哪一款、亂填不收、沒借過書也能選", async () => {
+  await bor("lk", "L1"); let h = await G.run({ op: "hello", u: "lk" }); assert.equal(h.look, 0); const c = h.chances;
+  assert.equal((await G.run({ op: "look", u: "lk", n: 3 })).look, 3); h = await G.run({ op: "hello", u: "lk" }); assert.equal(h.look, 3); assert.equal(h.chances, c);
+  for (const n of [0, 6, 1.5, "x", null]) assert.equal((await G.run({ op: "look", u: "lk", n })).ok, false);
+  await G.run({ op: "look", u: "nobook", n: 5 }); h = await G.run({ op: "hello", u: "nobook" }); assert.ok(h.none && h.look === 5); await bor("nobook", "L2"); h = await G.run({ op: "hello", u: "nobook" }); assert.ok(!h.none && h.look === 5 && h.books.length === 1);
+});
 console.log(ok + " 項通過");

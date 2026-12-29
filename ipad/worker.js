@@ -32,10 +32,10 @@ export default {
         const q = JSON.parse(t), S = store(env.DB);
         const off = await S.get("lab:skip"); skip = off || 0;
         if (q.op === "skip") { skip = await S.update("lab:skip", (n) => Math.min((n || 0) + 1, 3000)); return json({ ok: true, day: day() }); }
-        if (!["hello", "gift", "play", "rope", "tv"].includes(q.op)) return json({ ok: false, why: "op" }, 400);   // 借書紀錄只能由櫃台送，測試版不開放
+        if (!["hello", "gift", "play", "rope", "tv", "look"].includes(q.op)) return json({ ok: false, why: "op" }, 400);   // 借書紀錄只能由櫃台送，測試版不開放
         if (q.op !== "tv" && !/^[0-9a-f]{16}$/.test(q.u || "")) return json({ ok: false, why: "u" }, 400);
         const G = make(S, day);
-        return json(await G.run({ op: q.op, u: q.u, code: String(q.code || "").slice(0, 24), g: String(q.g || "").slice(0, 8), game: String(q.game || ""), pick: q.pick, after: q.after, day: q.day, demo: q.op === "hello" ? demoBooks(q.u) : null }));
+        return json(await G.run({ op: q.op, u: q.u, code: String(q.code || "").slice(0, 24), g: String(q.g || "").slice(0, 8), game: String(q.game || ""), pick: q.pick, n: q.n, after: q.after, day: q.day, demo: q.op === "hello" ? demoBooks(q.u) : null }));
       } catch (e) { return json({ ok: false, why: "error" }, 500); }
     }
     const f = PAGES[url.pathname]; if (!f) return new Response("找不到這一頁", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });

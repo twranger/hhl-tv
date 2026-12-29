@@ -150,12 +150,13 @@ export function make(S, clock) {
   async function hello({ u, demo }) {
     let o = await S.get("u:" + u);
     if (!o && demo) { for (const b of demo) await borrow({ u, ...b }); await user(u, (x) => { x.days["demo"] = 4; x.days["demo2"] = 4; return x; }); o = await S.get("u:" + u); }
-    if (!o) return { ok: true, none: true };
+    if (!o) return { ok: true, none: true, look: 0 };
+    if (!o.books.length && !Object.keys(o.days).length) return { ok: true, none: true, look: o.look || 0 };
     const books = [];
     for (const b of o.books) if (!b.done && books.length < 4) { const x = await book(b.code); if (x) books.push(view(b.code, x)); }
     books.sort((a, b) => b.sleep - a.sleep || b.days - a.days);
     const notes = await notices(u, o);
-    return { ok: true, chances: chances(o), books, notes, played: o.did.filter((x) => x[0] === today()).map((x) => x[1]), games: await games() };
+    return { ok: true, look: o.look || 0, chances: chances(o), books, notes, played: o.did.filter((x) => x[0] === today()).map((x) => x[1]), games: await games() };
   }
   async function notices(u, o) {                        // 你上次做的事，後來怎麼了
     const d = today(), out = o.notes.slice(0, 2).map((n) => ({ ...n }));
@@ -225,7 +226,9 @@ export function make(S, clock) {
     return { ok: true, day: today(), seq: t.seq, feed: t.list, games: g, beast: pick(beast, ["now", "two", "v", "n", "line", "hall"]), egg: { eggs: g.egg.eggs, born: egg.born.slice(0, 8), full: EGG_FULL },
       comic: { now: comic.now, last: comic.last.slice(0, 1) }, story: { ...g.story, n: story.v[0] + story.v[1] }, fly: { on: fly.on, n: fly.n, need: g.fly.need, log: fly.log.slice(0, 3), list: fly.list }, world: { t: world.t, n: world.n, day: gap(world.birth, today()) + 1 } };
   }
-  const OPS = { hello, gift, play, rope, tv, borrow };
+  // 選外框：只記第幾款。測試版五款都能選；接上櫃台後，能選幾款依等級
+  async function look({ u, n }) { n = Number(n); if (!Number.isInteger(n) || n < 1 || n > 5) return { ok: false, why: "n" }; const o = await user(u, (x) => { x.look = n; x.seen = today(); return x; }); return { ok: true, look: o.look }; }
+  const OPS = { look, hello, gift, play, rope, tv, borrow };
   return { run: (q) => (OPS[q.op] ? OPS[q.op](q) : Promise.resolve({ ok: false, why: "op" })), OPS };
 }
 export function memory(init) {

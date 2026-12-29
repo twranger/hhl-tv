@@ -12,6 +12,7 @@
     book: "選|ㄒㄩㄢˇ 一|ㄧˋ 本|ㄅㄣˇ 書|ㄕㄨ ，看|ㄎㄢˋ 看|ㄎㄢˋ 誰|ㄕㄟˊ 住|ㄓㄨˋ 在|ㄗㄞˋ 裡|ㄌㄧˇ 面|ㄇㄧㄢˋ",
     gift: "選|ㄒㄩㄢˇ 一|ㄧˊ 樣|ㄧㄤˋ 送|ㄙㄨㄥˋ 給|ㄍㄟˇ 牠|ㄊㄚ",
     menu: "還|ㄏㄞˊ 可|ㄎㄜˇ 以|ㄧˇ 玩|ㄨㄢˊ",
+    look: "選|ㄒㄩㄢˇ 一|ㄧˊ 個|ㄍㄜˋ 喜|ㄒㄧˇ 歡|ㄏㄨㄢ 的|ㄉㄜ˙ 外|ㄨㄞˋ 框|ㄎㄨㄤ", looked: "換|ㄏㄨㄢˋ 好|ㄏㄠˇ 了|ㄌㄜ˙ ！",
     none: "先|ㄒㄧㄢ 去|ㄑㄩˋ 借|ㄐㄧㄝˋ 一|ㄧˋ 本|ㄅㄣˇ 書|ㄕㄨ 吧|ㄅㄚ",
     beast: "你|ㄋㄧˇ 要|ㄧㄠˋ 選|ㄒㄩㄢˇ 哪|ㄋㄚˇ 一|ㄧˋ 隻|ㄓ ？", egg: "選|ㄒㄩㄢˇ 一|ㄧˋ 顆|ㄎㄜ 蛋|ㄉㄢˋ ，幫|ㄅㄤ 牠|ㄊㄚ 加|ㄐㄧㄚ 溫|ㄨㄣ",
     comic: "接|ㄐㄧㄝ 下|ㄒㄧㄚˋ 來|ㄌㄞˊ 發|ㄈㄚ 生|ㄕㄥ 什|ㄕㄣˊ 麼|ㄇㄜ˙ 事|ㄕˋ ？", fly: "點|ㄉㄧㄢˇ 一|ㄧˊ 下|ㄒㄧㄚˋ ，放|ㄈㄤˋ 走|ㄗㄡˇ 蝴|ㄏㄨˊ 蝶|ㄉㄧㄝˊ",
@@ -34,7 +35,7 @@
   }
   function idle() { clearTimeout(idleT); if (cur !== "home") idleT = setTimeout(home, cur === "story" ? 60000 : 30000); }
   function later(f, ms) { clearTimeout(stepT); stepT = setTimeout(f, ms); }
-  var NEXT = '<span></span><button class="go" data-a="next">' + Z("繼|ㄐㄧˋ 續|ㄒㄩˋ") + "</button>", BYE = '<button class="plain" data-a="bye">' + Z("下|ㄒㄧㄚˋ 次|ㄘˋ 再|ㄗㄞˋ 玩|ㄨㄢˊ") + "</button><span></span>", BACK = '<button class="plain" data-a="menu">' + Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 一|ㄧˊ 頁|ㄧㄝˋ") + "</button><span></span>";
+  var NEXT = '<span></span><button class="go" data-a="next">' + Z("繼|ㄐㄧˋ 續|ㄒㄩˋ") + "</button>", LOOK = '<button class="plain" data-a="look">' + Z("換|ㄏㄨㄢˋ 外|ㄨㄞˋ 框|ㄎㄨㄤ") + "</button>", BYE = '<button class="plain" data-a="bye">' + Z("下|ㄒㄧㄚˋ 次|ㄘˋ 再|ㄗㄞˋ 玩|ㄨㄢˊ") + "</button>" + LOOK, BACK = '<button class="plain" data-a="menu">' + Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 一|ㄧˊ 頁|ㄧㄝˋ") + "</button><span></span>";
 
   // ---------- 掃借書證 ----------
   function home() {
@@ -121,9 +122,26 @@
     window.api({ op: "hello", u: u }, function (r) {
       if (me !== u) return; busy = false;
       if (!r.ok) { sorry(); return; }
-      if (r.none) { show("none", T.none, '<div style="width:300px">' + A.creature(A.HERO, ["left2"]) + "</div>", ""); later(home, 5000); return; }
       st = r;
-      if (r.notes.length) news(); else books();
+      if (!r.look) look(); else enter2();
+    });
+  }
+  function enter2() {
+    if (st.none) { show("none", T.none, '<div style="width:300px">' + A.creature(A.HERO, ["left2"]) + "</div>", "<span></span>" + LOOK); later(home, 6000); return; }
+    if (st.notes.length && !st.told) { st.told = 1; news(); } else books();
+  }
+  // ---------- 自己選外框（不扣機會，隨時可換） ----------
+  function face(n) { return '<span class="lk"><span class="in">' + A.creature(A.HERO, []) + "</span>" + window.LOOKS.svg(n, 2, 2) + "</span>"; }
+  function look() {
+    var L = window.LOOKS.LIST;
+    show("look", T.look, '<div class="looks">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-a="wear" data-i="' + n + '"' + (st.look === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + face(n) + '<b>' + L[n].name + "</b><em>" + (st.look === n ? "現在這一款" : "") + "</em></button>"; }).join("") + "</div>",
+      '<button class="plain" data-a="enter2">' + (st.look ? Z("不|ㄅㄨˊ 換|ㄏㄨㄢˋ 了|ㄌㄜ˙") : Z("先|ㄒㄧㄢ 不|ㄅㄨˋ 選|ㄒㄩㄢˇ")) + "</button><span></span>", "。" + [1, 2, 3, 4, 5].map(function (n) { return L[n].name; }).join("、"));
+  }
+  function wear(n) {
+    var u = me; busy = true; S.pick();
+    window.api({ op: "look", u: u, n: n }, function (r) {
+      if (me !== u) return; if (!r.ok) return sorry(); st.look = r.look; S.big();
+      show("looked", T.looked, '<div style="text-align:center"><div class="pop big">' + face(n) + '</div><p class="name">你的外框是「' + window.LOOKS.LIST[n].name + "」</p></div>", NEXT, "。你的外框是" + window.LOOKS.LIST[n].name); later(enter2, 3500);
     });
   }
   function sorry() { show("err", "等|ㄉㄥˇ 一|ㄧˊ 下|ㄒㄧㄚˋ 再|ㄗㄞˋ 試|ㄕˋ", '<p class="name">網路沒有接上。過一下再掃一次借書證。</p>', ""); later(home, 5000); }
@@ -202,7 +220,7 @@
     show("after", ti, '<div style="text-align:center"><div class="pop" style="margin:0 auto 12px;width:' + (k === "world" || k === "comic" ? "min(560px,64vw)" : "min(300px,40vh)") + ";max-width:" + (k === "world" || k === "comic" ? 560 : 300) + 'px">' + m + '</div><p class="name">' + esc(t) + "</p></div>", NEXT, "。" + t);
     later(menu, 6000);
   }
-  function next() { if (cur === "news") books(); else if (cur === "after") menu(); }
+  function next() { if (cur === "news") books(); else if (cur === "looked") enter2(); else if (cur === "after") menu(); }
 
   document.addEventListener("click", function (e) {
     var b = e.target; while (b && b !== document && !(b.getAttribute && b.getAttribute("data-a"))) b = b.parentNode;
@@ -210,7 +228,7 @@
     if (a === "say") return say(words); if (a === "cam") { Scan.tries = 0; Scan.waitLib = 0; return Scan.open(); } if (a === "reload") return location.reload(); if (a === "rope") return pull();
     if (busy) return;
     if (a === "bye") { show("done", T.done, '<div style="width:320px" class="bob">' + A.creature(st ? st.games.beast.now : A.HERO, ["left1"]) + "</div>", ""); later(home, 1800); return; }
-    if (a === "next") return next(); if (a === "menu") return menu(); if (a === "books") return books();
+    if (a === "next") return next(); if (a === "look") return look(); if (a === "enter2") return enter2(); if (a === "wear") return wear(Number(b.getAttribute("data-i"))); if (a === "menu") return menu(); if (a === "books") return books();
     if (a === "book") return gift(Number(b.getAttribute("data-i"))); if (a === "give") return give(b.getAttribute("data-g"));
     if (a === "game") return game(b.getAttribute("data-g")); if (a === "play") return play(cur, Number(b.getAttribute("data-i")));
   });
