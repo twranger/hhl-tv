@@ -41,11 +41,11 @@
   function home() {
     me = null; st = null; cur = "home"; busy = false; clearTimeout(idleT); clearTimeout(stepT); words = plain(T.home); app.className = "";
     var d = Math.floor(Math.random() * 999), cr = [0, 1].map(function (i) { return A.creature({ b: (d + i * 2) % 6, p: (d + i * 5) % 15, e: (d >> i) % 6, r: (d + i * 3) % 8, t: d % 5, f: d % 3, m: (d + i) % 5, o: (d + i) % 5 }, i ? ["hat3"] : ["right1"]); });
-    app.innerHTML = '<div class="mid home"><div id="cam"' + (Scan.back ? ' class="back"' : "") + '><video id="v" playsinline muted autoplay></video><i></i><div class="ph" id="ph"></div></div><div class="side"><div class="z"><span class="bob">' + cr[0] + '</span><span class="bob" style="animation-delay:-1.2s">' + cr[1] + "</span></div><h1>" + Z(T.home) + '</h1><p id="tip" role="status">' + (window.DEMO ? "試玩版：按下面的假借書證，代替掃描。" : "條碼要橫著放，離螢幕遠一點點。") + "</p></div></div>";
+    app.innerHTML = '<div class="mid home"><div id="cam"' + (Scan.back ? ' class="back"' : "") + '><video id="v" playsinline muted autoplay></video><i></i><div class="ph" id="ph"></div></div><div class="side"><div class="z"><span class="bob">' + cr[0] + '</span><span class="bob" style="animation-delay:-1.2s">' + cr[1] + "</span></div><h1>" + Z(T.home) + '</h1><p id="tip" role="status">' + (window.DEMO ? "試玩版：按下面的假借書證，代替掃描。" : "條碼要橫著，放進黃色的框框裡。") + "</p></div></div>";
     if (window.DEMO) document.getElementById("ph").innerHTML = "這裡是 iPad 的相機畫面"; else Scan.show();
   }
   var Scan = {
-    back: false, stream: null, reader: null, cv: document.createElement("canvas"), t: null, last: "", at: 0, wait: "",
+    back: false, n: 0, stream: null, reader: null, cv: document.createElement("canvas"), t: null, last: "", at: 0, wait: "",
     // 相機由程式自己顧：斷掉、畫面凍住、切走再回來，都自己重開；真的開不了才請老師按
     tries: 0, opening: false, retryT: null, err: "", seen: 0, seenAt: 0, waitLib: 0,
     alive: function () { var t = this.stream && this.stream.getVideoTracks()[0]; return !!t && t.readyState !== "ended"; },   // 不看 muted：iOS 12 剛開的時候會先回報 muted，誤判會一直重開（12-29 實機）
@@ -99,10 +99,11 @@
       var self = this; clearTimeout(this.t); if (cur !== "home") return;
       var v = document.getElementById("v"), r = null, W = v && v.videoWidth, H = v && v.videoHeight, Zx = window.ZXing;
       if (W) try {
-        var k = Math.max(v.clientWidth / W, v.clientHeight / H), cw = Math.round(Math.min(W, v.clientWidth / k) * .92), ch = Math.round(Math.min(H, v.clientHeight / k) * .3), cx = this.cv.getContext("2d"), i, j;
+        var k = Math.max(v.clientWidth / W, v.clientHeight / H), cw = Math.round(Math.min(W, v.clientWidth / k) * .92), ch = Math.round(Math.min(H, v.clientHeight / k) * .42), cx = this.cv.getContext("2d"), i, j;
         this.cv.width = cw; this.cv.height = ch; cx.drawImage(v, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, cw, ch);
         var d = cx.getImageData(0, 0, cw, ch).data, g = new Uint8ClampedArray(cw * ch); for (i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 151 + d[i + 2] * 28) >> 8;
-        r = this.reader.decodeWithState(new Zx.BinaryBitmap(new Zx.GlobalHistogramBinarizer(new Zx.RGBLuminanceSource(g, cw, ch)))).getText();
+        r = window.BCODE(g, cw, ch, this.n++);                                                     // 借書證用自己寫的讀法；讀不到才試現成的（別種條碼）
+        if (!r && this.n % 3 === 0) r = this.reader.decodeWithState(new Zx.BinaryBitmap(new Zx.GlobalHistogramBinarizer(new Zx.RGBLuminanceSource(g, cw, ch)))).getText();
       } catch (e) {}
       if (r && r === this.last) { this.last = ""; if (r === this.wait && Date.now() - this.at < 4000) r = null; else { this.wait = r; this.at = Date.now(); hashed(r); return; } } else if (r) this.last = r;
       this.t = setTimeout(function () { self.loop(); }, 60);
