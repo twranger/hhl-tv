@@ -24,6 +24,8 @@ const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, heade
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    // 沒加密的網址一律轉成 https：iOS 12 在 http 網頁會直接擋掉相機（12-29 實機）
+    if (url.protocol === "http:" && url.hostname.endsWith(".workers.dev")) { url.protocol = "https:"; return Response.redirect(url.href, 301); }
     if (url.pathname === "/api" && req.method === "POST") {
       try {
         const t = await req.text(); if (t.length > 2000) return json({ ok: false, why: "big" }, 413);

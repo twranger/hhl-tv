@@ -59,7 +59,7 @@
     // 只有老師要處理的時候才出現：一顆大按鈕，加一句為什麼
     ask: function (why) {
       var ph = document.getElementById("ph"); if (cur !== "home" || !ph) return;
-      var T1 = { first: ["按一下，再按「允許」，相機就會打開。", "cam"], deny: ["剛才沒有按到「允許」。按下面重新開始，再按「允許」。", "reload"], off: ["iPad 沒有讓 Safari 用相機。到「設定」裡找到「Safari」，把「相機」打開（或選「允許」），再回來按這裡。", "reload"], none: ["這個瀏覽器不能用相機。請用 Safari 打開，不要從主畫面的圖示進來。", "reload"], net: ["網路沒有接上，掃描程式沒有載入。確認 WiFi 後再按。", "reload"], busy: ["相機沒有反應。按一下再試，還是不行就把 iPad 重開機。", "cam"] }[why];
+      var T1 = { first: ["按一下，再按「允許」，相機就會打開。", "cam"], deny: ["剛才沒有按到「允許」。按下面重新開始，再按「允許」。", "reload"], off: ["iPad 沒有詢問就擋掉相機。先看上面的網址有沒有寫「不安全」，有的話請改用 https 開頭的網址；沒有的話，把 iPad 重開機再試。", "reload"], none: ["這個瀏覽器不能用相機。請用 Safari 打開，不要從主畫面的圖示進來。", "reload"], net: ["網路沒有接上，掃描程式沒有載入。確認 WiFi 後再按。", "reload"], busy: ["相機沒有反應。按一下再試，還是不行就把 iPad 重開機。", "cam"] }[why];
       ph.innerHTML = '<div><button class="go teach" data-a="' + T1[1] + '">請老師按這裡</button><p class="why">' + T1[0] + "</p>" + (this.err ? '<p class="why" style="font-size:16px">代碼 ' + this.err + "</p>" : "") + "</div>";
     },
     again: function () {                                                      // 1、3、9、27 秒後各再試一次，還不行就請老師
