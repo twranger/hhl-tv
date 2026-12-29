@@ -760,8 +760,11 @@
       }
       return h + '<text x="960" y="970" text-anchor="middle" font-size="52" font-weight="700" fill="#F5EBDD">每本 1 到 3 點，新學期從 Lv.0 重新開始</text></svg></div>';
     }
+    // 12-29 使用者：外框等級表和翅膀這兩頁先撤下當備案，之後由書寵取代。改成 true 就會再出現
+    var SHOW_LADDER = false;
     function addLadder() {
       var i;
+      if (!SHOW_LADDER) return;
       for (i = 0; i < slides.length; i++) if (slides[i].type === 'qyp-tower') { slides.splice(i + 1, 0, { type: 'qyp-frames', title: '閱讀外框', subtitle: '', duration: 18 }, { type: 'qyp-wings', title: '翅膀', subtitle: '', duration: 16 }); return; }
       if (slides.length) slides.push({ type: 'qyp-frames', title: '閱讀外框', subtitle: '', duration: 18 }, { type: 'qyp-wings', title: '翅膀', subtitle: '', duration: 16 });
     }
