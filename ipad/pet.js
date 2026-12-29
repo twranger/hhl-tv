@@ -1,7 +1,7 @@
 // 挑一隻書寵（測試版）：挑動物 → 選可愛或帥氣 → 看牠動、看櫃台大小。只用 ES5（iOS 12）。不需要掃證，也不記錄任何資料。
 (function () {
   "use strict";
-  var app = document.getElementById("app"), V = "?v=2";
+  var app = document.getElementById("app"), V = "?v=3";
   // 名字（注音）、可愛版會不會浮著、帥氣版會不會浮著、帥氣版往哪邊衝、一句介紹（介紹裡的事實 12-29 查過）、長大後的稱號（可愛／帥氣）
   var P = [
     ["shihu", "石|ㄕˊ 虎|ㄏㄨˇ", 0, 0, -1, "額頭有兩條白線。曾文溪邊拍到過牠。",
@@ -25,10 +25,12 @@
     return '<i aria-hidden="true">' + l.map(function (c, i) { return "<s" + (c === "˙" ? ' class="d"' : "") + ">" + c + (t && i === l.length - 1 ? "<u>" + t + "</u>" : "") + "</s>"; }).join("") + "</i>"; }
   function Z(s) { return s.split(" ").map(function (w) { var a = w.split("|"); return a[1] ? '<span class="zy">' + a[0] + zh(a[1]) + "</span>" : a[0]; }).join(""); }
   function plain(s) { return s.split(" ").map(function (w) { return w.split("|")[0]; }).join(""); }
-  function img(p, k, c) { return '<img src="p/' + p[0] + "-" + k + ".png" + V + '" alt=""' + (c ? ' class="' + c + '"' : "") + ">"; }
-  function show(h) { app.innerHTML = h; window.scrollTo(0, 0); var t = app.querySelector("h1"); if (t) t.focus(); }
+  function img(p, k) { return '<img src="p/' + p[0] + "-" + k + ".png" + V + '" alt="">'; }
+  function rigged(p, k) { return '<span class="pet" data-p="' + p[0] + "-" + k + '">' + img(p, k) + "</span>"; }
+  function show(h) { RIG.clear(); app.innerHTML = h; window.scrollTo(0, 0); var t = app.querySelector("h1"); if (t) t.focus(); }
   function on(q, f) { Array.prototype.forEach.call(app.querySelectorAll(q), function (b) { b.onclick = function () { f(b); }; }); }
   var CUTE = "可|ㄎㄜˇ 愛|ㄞˋ", COOL = "帥|ㄕㄨㄞˋ 氣|ㄑㄧˋ", BACK = "重|ㄔㄨㄥˊ 挑|ㄊㄧㄠ 一|ㄧˋ 隻|ㄓ";
+  function pets(p) { Array.prototype.forEach.call(app.querySelectorAll(".pet"), function (x) { var id = x.getAttribute("data-p"), cool = id.slice(-1) === "b"; RIG.add(x, id, cool ? p[3] : p[2], cool ? p[4] : 0); }); }
   function list() {
     show('<div class="top"><h1 tabindex="-1">' + Z("挑|ㄊㄧㄠ 一|ㄧˋ 隻|ㄓ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + '</h1></div><div class="all">' + P.map(function (p, i) { return '<button data-i="' + i + '" aria-label="' + plain(p[1]) + '">' + img(p, "a") + "<b>" + Z(p[1]) + "</b></button>"; }).join("") + '</div><p class="foot">測試版，不會記下你挑了哪一隻。</p>');
     on(".all button", function (b) { style(+b.getAttribute("data-i")); });
@@ -36,16 +38,14 @@
   function style(i) {
     var p = P[i];
     show('<div class="top"><h1 tabindex="-1">' + Z(p[1] + " 長|ㄓㄤˇ 大|ㄉㄚˋ 要|ㄧㄠˋ 變|ㄅㄧㄢˋ 怎|ㄗㄣˇ 樣|ㄧㄤˋ") + '</h1><button class="sub">' + Z(BACK) + '</button></div><p class="fact">' + p[5] + '</p><div class="two">' +
-      '<div class="pick">' + img(p, "a") + '<h2>' + Z(p[6]) + '</h2><button class="go" data-k="a">' + Z("我|ㄨㄛˇ 要|ㄧㄠˋ " + CUTE + " 的|ㄉㄜ˙") + "</button></div>" +
-      '<div class="pick">' + img(p, "b") + '<h2>' + Z(p[7]) + '</h2><button class="go" data-k="b">' + Z("我|ㄨㄛˇ 要|ㄧㄠˋ " + COOL + " 的|ㄉㄜ˙") + "</button></div></div>");
-    on(".sub", list); on(".go", function (b) { done(i, b.getAttribute("data-k")); });
+      '<div class="pick">' + rigged(p, "a") + '<h2>' + Z(p[6]) + '</h2><button class="go" data-k="a">' + Z("我|ㄨㄛˇ 要|ㄧㄠˋ " + CUTE + " 的|ㄉㄜ˙") + "</button></div>" +
+      '<div class="pick">' + rigged(p, "b") + '<h2>' + Z(p[7]) + '</h2><button class="go" data-k="b">' + Z("我|ㄨㄛˇ 要|ㄧㄠˋ " + COOL + " 的|ㄉㄜ˙") + "</button></div></div>");
+    pets(p); on(".sub", list); on(".go", function (b) { done(i, b.getAttribute("data-k")); });
   }
   function done(i, k) {
-    var p = P[i], air = k === "a" ? p[2] : p[3], c = air ? "air" : "stay", n = plain(p[1]);
-    show('<div class="end"><button class="stage" aria-label="摸摸' + n + '"><span class="floor"' + (air ? " hidden" : "") + '></span><span class="in">' + img(p, k, c) + '</span></button><div class="side"><h1 tabindex="-1">' + Z(k === "a" ? p[6] : p[7]) + '</h1><p class="kind">' + Z(p[1]) + "</p><p>" + Z("摸|ㄇㄛ 摸|ㄇㄛ 牠|ㄊㄚ 看|ㄎㄢˋ 看|ㄎㄢˋ") + '</p><button class="go">' + Z("換|ㄏㄨㄢˋ 成|ㄔㄥˊ " + (k === "a" ? COOL : CUTE) + " 的|ㄉㄜ˙") + '</button><button class="sub">' + Z(BACK) + '</button><div class="desk"><p>借書時，牠會這麼大，出現在櫃台的螢幕上。</p>' + img(p, k, c) + "</div></div></div>");
-    var m = app.querySelector(".stage img"), busy = false;
-    m.style.setProperty("--d", (p[4] * 34) + "px");
-    on(".stage", function () { if (busy) return; busy = true; var a = k === "a" ? "hop" : "dash"; m.className = a; setTimeout(function () { m.className = c; busy = false; }, 760); });
+    var p = P[i], air = k === "a" ? p[2] : p[3], n = plain(p[1]);
+    show('<div class="end"><button class="stage" aria-label="摸摸' + n + '"><span class="floor"' + (air ? " hidden" : "") + '></span><span class="in">' + rigged(p, k) + '</span></button><div class="side"><h1 tabindex="-1">' + Z(k === "a" ? p[6] : p[7]) + '</h1><p class="kind">' + Z(p[1]) + "</p><p>" + Z("摸|ㄇㄛ 摸|ㄇㄛ 牠|ㄊㄚ 看|ㄎㄢˋ 看|ㄎㄢˋ") + '</p><button class="go">' + Z("換|ㄏㄨㄢˋ 成|ㄔㄥˊ " + (k === "a" ? COOL : CUTE) + " 的|ㄉㄜ˙") + '</button><button class="sub">' + Z(BACK) + '</button><div class="desk"><p>借書時，牠會這麼大，出現在櫃台的螢幕上。</p>' + rigged(p, k) + "</div></div></div>");
+    pets(p); on(".stage", function () { RIG.poke(); });
     on(".go", function () { done(i, k === "a" ? "b" : "a"); }); on(".sub", list);
   }
   list();
