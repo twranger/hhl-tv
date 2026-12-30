@@ -3,7 +3,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=19", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=20", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; return; }
   function size() { var a = window.innerHeight / window.innerWidth; W = cv.width = wide; H = cv.height = Math.round(wide * a); gl.viewport(0, 0, W, H); }
@@ -35,9 +35,10 @@
   var pets = [], bloom = [], rings = [], motes = [], waves = [], T = 0, shapes = {}, LIMIT = 8;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function depth(y) { return 0.5 + (y - 0.5) * 1.55; }                          // 越靠近螢幕下緣越大
-  function shape(id, ok) { var s = shapes[id]; if (s) { s.use++; if (s.ready) ok(s); else s.wait.push(ok); return; } s = shapes[id] = { use: 1, wait: [ok], ready: false }; var m = new Image(); m.onload = function () { if (shapes[id] !== s) return; s.k = RIG.skin(id, 20); s.c = crown(RIG.shut(m, "-"), id); s.a = tex(RIG.shut(m, "-"), true); s.b = tex(RIG.shut(m, id), true); s.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, s.k.ix, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); s.ready = true; s.wait.forEach(function (f) { f(s); }); s.wait = []; }; m.src = "p/" + id + ".png" + V; }
+  function shape(id, ok) { var s = shapes[id]; if (s) { s.use++; if (s.ready) ok(s); else s.wait.push(ok); return; } s = shapes[id] = { use: 1, wait: [ok], ready: false }; var m = new Image(); m.onload = function () { if (shapes[id] !== s) return; s.k = RIG.skin(id, 20); s.c = crown(RIG.shut(m, "-"), id); s.r = bounds(RIG.shut(m, "-")); s.a = tex(RIG.shut(m, "-"), true); s.b = tex(RIG.shut(m, id), true); s.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, s.k.ix, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); s.ready = true; s.wait.forEach(function (f) { f(s); }); s.wait = []; }; m.src = "p/" + id + ".png" + V; }
   // 從圖裡找出頭的正上方最高點，紙牌才會剛好在頭上（鹿角、月牙尾巴都不會被蓋住）
   function crown(c, id) { var hx = RIG.head(id), g = c.getContext("2d"), z = c.width / 480, x0 = Math.max(0, Math.round((hx - 55) * z)), w = Math.min(Math.round(110 * z), c.width - x0), d = g.getImageData(x0, 0, w, c.height).data, y, x; for (y = 0; y < c.height; y++) for (x = 3; x < w * 4; x += 4) if (d[y * w * 4 + x] > 120) return { x: hx, y: y / z }; return { x: hx, y: 0 }; }
+  function bounds(c) { var z = c.width / 480, d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, a = c.width, b = 0, t = c.height, x, y; for (y = 0; y < c.height; y += 3) for (x = 0; x < c.width; x += 3) if (d[(y * c.width + x) * 4 + 3] > 120) { if (x < a) a = x; if (x > b) b = x; if (y < t) t = y; } return { a: a / z, b: b / z, t: t / z }; }
   // 紙牌：米色紙、手繪感的細框、角落一朵屬性的花，班級和座號兩種顏色
   var INK = { n: "#3f6b2b", h: "#a8431c", s: "#2f5b9c", a: "#a8611a" }, TW = 512, TH = 256;
   function card(o) {
@@ -105,6 +106,22 @@
   function place(o) {
     var s = depth(o.y), S = o.tall * s * H, h = o.hop < 0.62 ? Math.sin(Math.PI * o.hop / 0.62) * 0.13 : 0, w = o.st === "walk" && !o.air ? 1 : 0, g = o.step / (0.021 * s) * Math.PI; o.X = o.x * W; o.G = o.y * H; o.S = S; o.Y = o.G - (o.air ? (o.z * s + 0.012 * Math.sin(o.ph * 1.4)) * H : 0) - h * S - w * Math.abs(Math.sin(g)) * 0.028 * S; o.R = w * o.leg * Math.sin(g) * 0.035 + (o.air && o.st === "walk" ? 0.05 * o.dir * Math.sin(o.ph) : 0);
     o.s.k.pose(o.ph, 1 + (o.hop < 1.4 ? 0.6 : 0)); }
+  // 紙牌不可以擋到別隻：先試頭上，會擋到就改插在自己腳邊；腳邊剛好有別隻，就畫在牠後面
+  function body(p) { var f = p.dir * p.face, l = (f > 0 ? p.s.r.a - 240 : 240 - p.s.r.b) / 480 * p.S, r = (f > 0 ? p.s.r.b - 240 : 240 - p.s.r.a) / 480 * p.S; return [p.X + l, Math.min(p.Y, p.G) - (468 - p.s.r.t) / 480 * p.S, p.X + r, p.air ? p.Y : p.G]; }
+  function hit(a, b) { return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; }
+  function paper(o) { var w = o.tq * 1.08, h = o.tq * 0.44; return [o.tgx - w, o.tgy - h * 1.25, o.tgx + w, o.tgy + h]; }      // 上緣多留一點給那朵花
+  function tags(dt) {
+    var L = pets.filter(function (p) { return p.s && p.tag; }).sort(function (a, b) { return b.y - a.y; }), done = [];
+    L.forEach(function (o) {
+      var q = o.tq = H * 0.061 * (0.84 + 0.24 * depth(o.y)), side = function (x) { return Math.max(q * 1.2, Math.min(W - q * 1.2, x)); }, X = side(o.X + (o.s.c.x - 240) / 480 * o.S * o.dir * o.face), Y = Math.max(q * 0.7, o.G - (o.air ? o.z * depth(o.y) * H : 0) - (468 - o.s.c.y) / 480 * o.S - q * 0.66);
+      if (o.up === undefined) { o.up = true; o.vis = 0; o.hx = X; o.hy = Y; o.free = 0; } o.hx += (X - o.hx) * Math.min(1, dt * 7); o.hy += (Y - o.hy) * Math.min(1, dt * 5);
+      function busy(x, y) { o.tgx = x; o.tgy = y; var p = paper(o); return pets.some(function (b) { return b !== o && b.s && b.gone < 0.9 && hit(p, body(b)); }) || done.some(function (t) { return hit(p, t); }); }
+      var bad = busy(o.hx, o.hy); o.free = bad ? 0 : o.free + dt; var want = o.up ? !bad : o.free > 1.2; o.vis = Math.max(0, Math.min(1, o.vis + (want === o.up ? dt * 4 : -dt * 9))); if (o.up && bad) o.vis = 0; if (o.vis === 0 && want !== o.up) o.up = want;
+      if (o.up) { o.tgx = o.hx; o.tgy = o.hy; o.late = true; } else { o.late = !busy(side(o.X), Math.min(H - q * 0.5, o.G + q * 0.62)); }
+      if (o.up && o.vis > 0 || !o.up) done.push(paper(o));
+    });
+  }
+  function stick(o) { var hw = o.tq * 1.36, hh = o.tq * 0.68, v = o.vis * (1 - o.gone); if (!o.tag || v <= 0) return; flush(); for (var j = 0; j < 4; j++) { F[j * 8] = o.tgx + (j % 2 ? hw : -hw); F[j * 8 + 1] = o.tgy + (j > 1 ? hh : -hh) - o.tq * 0.09; F[j * 8 + 2] = j % 2; F[j * 8 + 3] = j > 1 ? 1 : 0; F[j * 8 + 4] = F[j * 8 + 5] = F[j * 8 + 6] = F[j * 8 + 7] = v; } n = 1; now = o.tag; flush(); now = AT; }
   function glowAt(x, y) { var q = 0; for (var k = 0; k < waves.length; k++) { var w = waves[k], dx = x - w.x, dy = (y - w.y) * 1.25, d = (Math.sqrt(dx * dx + dy * dy) - w.r) / 0.06; if (d > -3 && d < 2) q = Math.max(q, Math.exp(-d * d) * (1 - w.r / w.max)); } return q; }
   function frame(dt) {
     T += dt; var k, o, L = []; for (k = 0; k < pets.length; k++) step(pets[k], dt); for (k = pets.length - 1; k >= 0; k--) if (pets[k].st === "out" && (pets[k].t > 1.8 || !pets[k].s)) { drop(pets[k].id); if (pets[k].tag) gl.deleteTexture(pets[k].tag); pets.splice(k, 1); }
@@ -117,18 +134,15 @@
     for (k = rings.length - 1; k >= 0; k--) { o = rings[k]; o.t += dt; if (o.t > 1.9) { rings.splice(k, 1); continue; } e = 1 - Math.pow(1 - o.t / 1.9, 2); spr(C.ring, o.x * W, o.y * H, (0.3 + e) * o.r * 2 * W, (0.3 + e) * o.r * 0.95 * W, 0, o.c, o.a * (1 - o.t / 1.9), false); }
     for (k = 0; k < pets.length; k++) { o = pets[k]; if (!o.s) continue; place(o); L.push(o); spr(C.glow, o.X, o.G - o.S * 0.01, o.S * (o.air ? 0.9 : 1.25), o.S * 0.24, 0, [0.16, 0.24, 0.1], (o.air ? 0.4 : 0.75) * (1 - o.gone), false); }      // 腳下的影子，站得穩
     for (k = bloom.length - 1; k >= 0; k--) { o = bloom[k]; if (T > o.end + 1.5) { for (j = 0; j < 2; j++) mote(o.x, o.y - o.z * 0.4, COL[o.e], C.petal, rnd(-0.05, -0.025), rnd(0.008, 0.013)); bloom.splice(k, 1); } else if (T > o.t) L.push(o); }
-    L.sort(function (a, b) { return a.y - b.y; });
+    tags(dt); L.sort(function (a, b) { return a.y - b.y; });
     for (k = 0; k < L.length; k++) { o = L[k];
-      if (o.m) { var al = 1 - o.gone; mates(o, false, o.X, o.Y, o.S); flush();
+      if (o.m) { if (o.tag && !o.late) stick(o); var al = 1 - o.gone; mates(o, false, o.X, o.Y, o.S); flush();
         mesh(o, o.X, o.Y, o.S, o.R, false, WHITE, al, false, false); mates(o, true, o.X, o.Y, o.S);
       } else {                    // 芽 → 花 → 一叢：等一下就開花；風吹過來再長一級
         var dn = Math.max(0, Math.min(1, (T - o.end) / 1.5)), g = glowAt(o.x, o.y); if (g > 0.45 && o.k === 1 && o.ph > 2.4 && T - o.k0 > 1) { o.k = 2; o.k0 = T; o.end += 6; } if (o.k === 0 && T - o.t > 3 + o.ph * 0.5) { o.k = 1; o.k0 = T; } o.g += (g - o.g) * Math.min(1, dt * (g > o.g ? 9 : 1.8));
         var up = Math.min(1, (T - (o.k ? o.k0 : o.t)) / 0.7); up = 1 - Math.pow(1 - up, 3); var zz = o.z * depth(o.y) * H * [1, 1.35, 1.55][o.k] * (o.k ? 0.62 + 0.38 * up : up) * (1 - dn), ro = o.r + 0.05 * Math.sin(T * 1.3 + o.x * 9 + o.ph * 0.3) + o.g * 0.34 * Math.sin(T * 7 - o.x * 14);
         spr(o.c + o.k, o.x * W + Math.sin(ro) * zz * 0.48, o.y * H - Math.cos(ro) * zz * 0.48, zz, zz, ro, WHITE, 1, false); } }
-    // 紙牌最後畫，不會被花或別隻擋住；疊到了就往上讓
-    var tags = [], A, D; for (k = 0; k < pets.length; k++) { o = pets[k]; if (!o.s || !o.tag) continue; var q = H * 0.061 * (0.84 + 0.24 * depth(o.y)); tags.push({ o: o, q: q, x: Math.max(q * 1.4, Math.min(W - q * 1.4, o.X + (o.s.c.x - 240) / 480 * o.S * (o.dir * o.face))), y: Math.max(q * 0.7, o.G - (o.air ? o.z * depth(o.y) * H : 0) - (468 - o.s.c.y) / 480 * o.S - q * 0.6) }); }
-    tags.sort(function (a, b) { return b.y - a.y; }); for (k = 0; k < tags.length; k++) for (j = 0; j < k; j++) { A = tags[k]; D = tags[j]; if (Math.abs(A.x - D.x) < (A.q + D.q) * 0.98 && Math.abs(A.y - D.y) < (A.q + D.q) * 0.4) A.y = Math.max(A.q * 0.7, D.y - (A.q + D.q) * 0.41); }
-    flush(); for (k = tags.length - 1; k >= 0; k--) { A = tags[k]; o = A.o; if (o.tgx === undefined) { o.tgx = A.x; o.tgy = A.y; } o.tgx += (A.x - o.tgx) * Math.min(1, dt * 7); o.tgy += (A.y - o.tgy) * Math.min(1, dt * 5); var hw = A.q * 1.36, hh = A.q * 0.68, vis = 1 - o.gone; for (j = 0; j < 4; j++) { F[j * 8] = o.tgx + (j % 2 ? hw : -hw); F[j * 8 + 1] = o.tgy + (j > 1 ? hh : -hh); F[j * 8 + 2] = j % 2; F[j * 8 + 3] = j > 1 ? 1 : 0; F[j * 8 + 4] = F[j * 8 + 5] = F[j * 8 + 6] = F[j * 8 + 7] = vis; } n = 1; now = o.tag; flush(); } now = AT;
+    for (k = 0; k < pets.length; k++) if (pets[k].s && pets[k].tag && pets[k].late) stick(pets[k]);
     if (motes.length < 14 && Math.random() < dt * 2) { mote(rnd(-0.05, 0.6), rnd(0.35, 0.85), k = Math.random() < 0.6 ? LEAF : COL.h, C.petal, rnd(-0.01, 0.03), rnd(0.005, 0.009)); motes[motes.length - 1].vx = rnd(0.05, 0.1); motes[motes.length - 1].life = 5; }      // 風帶著幾片葉子
     for (k = motes.length - 1; k >= 0; k--) { o = motes[k]; o.t += dt; if (o.t > o.life) { motes.splice(k, 1); continue; } o.x += (o.vx + 0.006 * Math.sin(T + o.r)) * dt; o.y += o.vy * dt; f = o.t / o.life; spr(o.k, o.x * W, o.y * H, o.z * W * 0.85, o.z * W * 0.85, o.r + (o.k === C.glow ? 0 : o.t * 0.9), o.c, Math.min(1, 3 * (1 - f), 6 * f + 0.2), false); }
     flush();
@@ -143,7 +157,7 @@ var CAST = [["lu", 2, "n", "", "garden"], ["shihu", 0, "n", "butterfly", ""], ["
   function tick(t) { var raw = (t - prev) / 1000, dt = Math.min(0.05, raw || 0.016); prev = t; wait -= dt; ask += dt; if (wait <= 0 && q.length) { join(q.shift()); wait = 1.1; } if (ask > 5) { ask = 0; poll(); }
     frame(dt); warm += dt; if (warm > 12 && raw < 0.5) { sum += raw; if (++cnt >= 90) { if (sum / cnt > 1 / 23 && wide > 800) { wide = Math.round(wide * 0.78); size(); } window.WORLD.fps = Math.round(cnt / sum); sum = cnt = 0; } }
     if (!still) requestAnimationFrame(tick); }
-  window.WORLD = { fps: 0, pets: pets, join: join, count: function () { return { pets: pets.length, flowers: bloom.length, motes: motes.length, rings: rings.length, shapes: Object.keys(shapes).length, wide: wide }; }, run: function (s) { for (var i = 0; i < s * 30; i++) { wait -= 1 / 30; if (wait <= 0 && q.length) { join(q.shift()); wait = 1.1; } frame(1 / 30); } } };
+  window.WORLD = { fps: 0, cover: function () { var c = 0, t = 0; pets.forEach(function (o) { if (!o.s || !o.tag || o.vis <= 0) return; t++; if (o.late && pets.some(function (b) { return b !== o && b.s && b.gone < 0.9 && hit(paper(o), body(b)); })) c++; }); return [c, t, pets.filter(function (o) { return o.tag && !o.up; }).length]; }, pets: pets, join: join, count: function () { return { pets: pets.length, flowers: bloom.length, motes: motes.length, rings: rings.length, shapes: Object.keys(shapes).length, wide: wide }; }, run: function (s) { for (var i = 0; i < s * 30; i++) { wait -= 1 / 30; if (wait <= 0 && q.length) { join(q.shift()); wait = 1.1; } frame(1 / 30); } } };
   if (still) { window.setTimeout(function () { window.WORLD.run(3); window.setTimeout(function () { window.WORLD.run(25); }, 1500); }, 1200); } else requestAnimationFrame(tick);
   cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); location.reload(); });
 })();
