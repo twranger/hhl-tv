@@ -4,6 +4,7 @@
 // 只用 ES5。這一頁用按鈕假裝借書，不連雲端、不記錄。
 (function () {
   "use strict";
+  var TVOK = false;      // 電視牆的場景重畫中（12-30 老師：像告別式），畫好再打開
   var HATCH = 5, NEED = [0, 10, 15];       // 測試用的本數：孵化、第二型態、第三型態。老師 12-29 提議正式用 5／30／50，跨學年累計；同意雲端多記動物、屬性、型態、職業、九類各幾本（不含姓名座號證號）
   // 四種屬性：名稱、孵化時說的話
   var T = {
@@ -43,7 +44,7 @@
   }
   function left(n, what) { return '<p class="left">' + K().Z("再|ㄗㄞˋ 借|ㄐㄧㄝˋ " + n + " 本|ㄅㄣˇ " + what) + "</p>"; }
   function page(stage, h, body) {
-    K().show('<div class="end">' + stage + '<div class="side"><h1 tabindex="-1">' + K().Z(h) + "</h1>" + body + '</div></div><p class="foot">測試版，不會記錄。<br><button class="txt" data-go="again">從頭再來一次</button><button class="txt" data-go="all">直接看八隻</button><button class="txt" data-go="job">看我的職業</button></p>');
+    K().show('<div class="end">' + stage + '<div class="side"><h1 tabindex="-1">' + K().Z(h) + "</h1>" + body + '</div></div><p class="foot">測試版，不會記錄。<br><button class="txt" data-go="again">從頭再來一次</button><button class="txt" data-go="all">直接看全部</button><button class="txt" data-go="job">看我的職業</button></p>');
     K().on("[data-b]", function (b) { borrow(+b.getAttribute("data-b")); });
     K().on("[data-go]", function (b) { var g = b.getAttribute("data-go"); if (g === "all") K().list(); else if (g === "job") jobs(); else start(); });
   }
@@ -59,10 +60,10 @@
     if (lock) return; var n = 1; C[k] += n; D[k] += n; tot += n; last = B[k].e;
     if (!pet) eggPage("bump"); else if (ready() && !skip) evolve(); else home(true);
   }
-  // 誰在敲門：八隻都來，學生自己選，不抽籤
+  // 誰在敲門：全部都來，學生自己選，不抽籤
   function knock() {
     elem = top();
-    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("誰|ㄕㄟˊ 在|ㄗㄞˋ 敲|ㄑㄧㄠ 門|ㄇㄣˊ ？") + '</h1></div><p class="fact">蛋吸收了' + T[elem].n + '書的力量，牠會帶著<b class="el-' + elem + '">' + K().plain(T[elem].e) + '屬性</b>出生。選一隻，牠會跟著你。</p><div class="all knock">' + K().P.map(function (p) { var had = M.length < 8 && M.some(function (x) { return x.p === p; }); return '<button data-i="' + p[0] + '"' + (had ? " disabled" : "") + ' aria-label="' + K().plain(p[1]) + (had ? "，已經養過" : "") + '">' + pic(p[0] + "-0", had ? "had" : "dark") + "<b>" + K().Z(p[1]) + "</b>" + (had ? "<em>已經養過</em>" : "") + "</button>"; }).join("") + "</div>");
+    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("誰|ㄕㄟˊ 在|ㄗㄞˋ 敲|ㄑㄧㄠ 門|ㄇㄣˊ ？") + '</h1></div><p class="fact">蛋吸收了' + T[elem].n + '書的力量，牠會帶著<b class="el-' + elem + '">' + K().plain(T[elem].e) + '屬性</b>出生。選一隻，牠會跟著你。</p><div class="all knock">' + K().P.map(function (p) { var had = M.length < K().P.length && M.some(function (x) { return x.p === p; }); return '<button data-i="' + p[0] + '"' + (had ? " disabled" : "") + ' aria-label="' + K().plain(p[1]) + (had ? "，已經養過" : "") + '">' + pic(p[0] + "-0", had ? "had" : "dark") + "<b>" + K().Z(p[1]) + "</b>" + (had ? "<em>已經養過</em>" : "") + "</button>"; }).join("") + "</div>");
     K().on(".knock button", function (b) { pet = find(b.getAttribute("data-i")); hatch(); });
   }
   // 屬性的光點：幾個小圖案慢慢飄，只動 transform 和 opacity，飄三輪就停；摸一下再飄一次
@@ -72,18 +73,21 @@
     lock = true; home(false, true); var s = K().app.querySelector(".shell"); [["i.up", true], ["i.lo", false]].forEach(function (x) { var e = s.querySelector(x[0]); e.style.webkitClipPath = e.style.clipPath = poly(x[1]); });
     setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); lock = false; }, 1900);
   }
-  function ready() { return st < 2 && tot - base >= NEED[st + 1]; }
-  function floor() { var d = window.SHOP.deco(); return '<span class="floor"' + (K().air(pet, st) && !d ? " hidden" : "") + "></span>" + d + '<span class="ring ring-' + elem + '"></span>'; }
-  function box() { return '<button class="stage" aria-label="摸摸' + K().plain(pet[1]) + '">' + floor() + fx() + '<span class="in">' + K().rigged(pet, st, true) + "</span>" + window.SHOP.toy(); }
+  function held() { return !!K().HOLD[pet[0]]; }
+  function ready() { return st < 2 && !held() && tot - base >= NEED[st + 1]; }
+  function floor() { var d = window.SHOP.deco(); return '<span class="floor"' + (K().air(pet, st) && !d ? " hidden" : "") + "></span>" + d + window.SHOP.steps(elem) + '<span class="ring ring-' + elem + '"></span>'; }
+  function box() { return '<button class="stage" aria-label="摸摸' + K().plain(pet[1]) + '">' + floor() + fx() + '<span class="in">' + K().rigged(pet, st) + "</span>" + window.SHOP.mates() + window.SHOP.toy(); }
   function touch() { K().pets(pet); K().on(".stage", function () { RIG.poke(); var f = K().app.querySelector(".fx"), g = f.cloneNode(true); f.parentNode.replaceChild(g, f); window.SHOP.play(K().app); }); }
   function home(joy, born) {
-    var next = st === 2 ? '<button class="go" id="egg2">' + K().Z("領|ㄌㄧㄥˇ 一|ㄧˋ 顆|ㄎㄜ 新|ㄒㄧㄣ 蛋|ㄉㄢˋ") + "</button>" : ready() ? '<button class="go" id="evo">' + K().Z("進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ") + "</button>" : left(NEED[st + 1] + base - tot, "可|ㄎㄜˇ 以|ㄧˇ 進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ");
+    var next = held() ? '<p class="left">長大的樣子正在重畫，先陪你玩</p>' : st === 2 ? '<button class="go" id="egg2">' + K().Z("領|ㄌㄧㄥˇ 一|ㄧˋ 顆|ㄎㄜ 新|ㄒㄧㄣ 蛋|ㄉㄢˋ") + "</button>" : ready() ? '<button class="go" id="evo">' + K().Z("進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ") + "</button>" : left(NEED[st + 1] + base - tot, "可|ㄎㄜˇ 以|ㄧˇ 進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ");
     page(box() + (born ? '<span class="in"><span class="shell open"><i class="lo">' + pic(egg()) + '</i><i class="up">' + pic(egg()) + "</i></span></span>" : "") + "</button>", K().name(pet, st), '<p class="kind">' + (st ? K().Z(pet[1]) + "　" : "") + K().Z(K().AGE[st]) + "</p>" + tag() + next + bar() + books());
     touch(); bars(); K().on("#egg2", fresh); K().on("#evo", evolve); if (joy) setTimeout(function () { RIG.poke(); }, 250);
   }
   // 商店、換一隻：書寵出生以後才有
-  function bar() { return '<div class="bar"><button class="sub" id="shop">' + K().Z("商|ㄕㄤ 店|ㄉㄧㄢˋ") + '<span class="have">' + window.SHOP.price(coins()) + "</span></button>" + (M.length ? '<button class="sub" id="mine">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + "</button>" : "") + "</div>"; }
-  function bars() { K().on("#shop", shop); K().on("#mine", mine); }
+  function bar() { return '<div class="bar"><button class="sub" id="shop">' + K().Z("商|ㄕㄤ 店|ㄉㄧㄢˋ") + '<span class="have">' + window.SHOP.price(coins()) + "</span></button>" + (TVOK ? '<button class="sub" id="tv">' + K().Z("去|ㄑㄩˋ 電|ㄉㄧㄢˋ 視|ㄕˋ 牆|ㄑㄧㄤˊ") + "</button>" : "") + (M.length ? '<button class="sub" id="mine">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + "</button>" : "") + "</div>"; }
+  // 送牠去電視牆：只送動物、型態、屬性、夥伴、足跡
+  function go(b) { if (b.disabled) return; b.disabled = true; b.innerHTML = "出發中"; var l = window.SHOP.look(); window.api({ op: "walk", p: pet[0], s: st, e: elem, c: l.c, f: l.f }, function (r) { if (r.ok) { b.outerHTML = '<a class="sub" href="world" target="_blank" rel="noopener">' + K().Z("牠|ㄊㄚ 到|ㄉㄠˋ 了|ㄌㄜ˙") + "，去看</a>"; } else { b.disabled = false; b.innerHTML = "沒連上，再按一次"; } }); }
+  function bars() { K().on("#tv", go); K().on("#shop", shop); K().on("#mine", mine); }
   function coins() { return tot - window.SHOP.spent(); }
   function shop() { window.SHOP.open(box() + "</button>", function () { home(false); }); }
   // 養大一隻就領新蛋。本數接著算：上一隻用掉 NEED[2] 本，多借的算給新蛋

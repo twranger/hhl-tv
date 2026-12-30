@@ -35,7 +35,8 @@
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   // 骨頭平均切成 16 段，記下每個格點離骨頭最近的位置
   function headW(h, x, y) { var m = 0, i, d, w; for (i = 4; i < h.length; i += 3) { d = Math.sqrt(Math.pow(x - h[i], 2) + Math.pow(y - h[i + 1], 2)); w = Math.max(0, Math.min(1, 1 - (d - h[i + 2]) / h[3])); m = Math.max(m, w * w * (3 - 2 * w)); } return m; }
-  function bone(d, h) {
+  function bone(d, h, G) {
+    var N = G || 60;      // 網格要切多細：iPad 一隻用 60，電視牆同時很多隻用 20
     var q = d[3], pts = [], L = [0], i, k, n = 16; for (i = 0; i < q.length; i += 2) pts.push([q[i], q[i + 1]]);
     for (i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.sqrt(Math.pow(pts[i][0] - pts[i - 1][0], 2) + Math.pow(pts[i][1] - pts[i - 1][1], 2)));
     var J = []; for (k = 0; k <= n; k++) { var s = L[L.length - 1] * k / n; for (i = 1; i < pts.length - 1 && L[i] < s; i++); var u = (s - L[i - 1]) / (L[i] - L[i - 1]); J.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]); }
@@ -50,6 +51,19 @@
     if (b.k === "t") return b.a * amp * s * Math.sin(ph * 2.1 - s * 2.4 + b.o);
     if (b.k === "w") return b.a * amp * Math.min(1, 0.25 + s * 1.3) * Math.min(1, s * 6) * Math.sin(ph * 3 - s * 0.9);
     return b.a * amp * Math.min(1, s * 2) * Math.sin(ph * 2.4 + b.o);
+  }
+  // 給電視牆用：只算形狀，不管畫布。pose 把動作算進 pos（480 座標）
+  function skin(id, G) {
+    var R = B[id], K = (G + 1) * (G + 1), base = new Float32Array(K * 2), pos = new Float32Array(K * 2), uv = new Float32Array(K * 2), ix = [], x, y, i, n = 16;
+    for (y = 0; y <= G; y++) for (x = 0; x <= G; x++) { i = (y * (G + 1) + x) * 2; base[i] = x * 480 / G; base[i + 1] = y * 480 / G; uv[i] = x / G; uv[i + 1] = y / G; if (x < G && y < G) { var a = y * (G + 1) + x; ix.push(a, a + 1, a + G + 1, a + 1, a + G + 2, a + G + 1); } }
+    var S = R.b.map(function (d) { return bone(d, R.h, G); }), hw = new Float32Array(K); if (R.h[0]) for (i = 0; i < K; i++) hw[i] = headW(R.h, base[i * 2], base[i * 2 + 1]);
+    var dx = new Float32Array(n + 1), dy = new Float32Array(n + 1), th = new Float32Array(n + 1);
+    return { K: K, pos: pos, uv: uv, ix: new Uint16Array(ix), pose: function (ph, amp) {
+      pos.set(base); for (var q = 0; q < S.length; q++) { var b = S[q], J = b.J, j; dx[0] = J[0][0]; dy[0] = J[0][1]; th[0] = 0;
+        for (j = 1; j <= n; j++) { var a = angle(b, (j - 0.5) / n, ph, amp), c = Math.cos(a), s = Math.sin(a), ex = J[j][0] - J[j - 1][0], ey = J[j][1] - J[j - 1][1]; dx[j] = dx[j - 1] + ex * c - ey * s; dy[j] = dy[j - 1] + ex * s + ey * c; th[j] = angle(b, j / n, ph, amp); }
+        for (var m = 0; m < b.V.length; m++) { var v = b.V[m], k = Math.min(n - 1, Math.floor(v[1])), u = v[1] - k, i = v[0] * 2, X = J[k][0] + (J[k + 1][0] - J[k][0]) * u, Y = J[k][1] + (J[k + 1][1] - J[k][1]) * u, A = th[k] + (th[k + 1] - th[k]) * u, C = Math.cos(A), D = Math.sin(A), qx = base[i] - X, qy = base[i + 1] - Y; pos[i] += (dx[k] + (dx[k + 1] - dx[k]) * u + qx * C - qy * D - base[i]) * v[2]; pos[i + 1] += (dy[k] + (dy[k + 1] - dy[k]) * u + qx * D + qy * C - base[i + 1]) * v[2]; } }
+      var ha = R.h[0] * Math.PI / 180 * amp * (Math.sin(ph * 1.1) + 0.35 * Math.sin(ph * 2.7)), hc = Math.cos(ha) - 1, hs = Math.sin(ha);
+      if (ha) for (j = 0; j < K; j++) if (hw[j]) { var hx = base[j * 2] - R.h[1], hy = base[j * 2 + 1] - R.h[2]; pos[j * 2] += (hx * hc - hy * hs) * hw[j]; pos[j * 2 + 1] += (hx * hs + hy * hc) * hw[j]; } } };
   }
   function shut(img, eyes, col) {           // 蓋上眼皮的那一張：顏色取自眼睛上緣外面一圈的毛色
     var c = document.createElement("canvas"); c.width = c.height = T; var g = c.getContext("2d"), z = T / 480; g.drawImage(img, 0, 0, T, T); if (!eyes) return c;
@@ -109,6 +123,6 @@
     // box 裡先放好一般圖片；骨架準備好才蓋上去，不行就維持一般圖片
     add: function (box, id, air, dir) { var img = box.querySelector("img:not(.wr)"), all = box.querySelectorAll("img"), wait = 0; if (still || !img || !B[id]) return; function go() { if (!document.body.contains(box)) return; var o = null; try { o = start(box, id, air, dir, img); } catch (e) { o = null; } if (!o) return; o.draw(0); Array.prototype.forEach.call(all, function (m) { m.style.visibility = "hidden"; }); live.push(o); wake(); } Array.prototype.forEach.call(all, function (m) { if (!(m.complete && m.naturalWidth)) { wait++; m.addEventListener("load", function () { if (!--wait) go(); }); } }); if (!wait) go(); },
     poke: function (box) { live.forEach(function (o) { if (!box || o.box === box) { if (o.t - o.hit < 0.9) return; o.hit = o.t; o.on = true; } }); wake(); },
-live: function () { return live; }
+    skin: skin, shut: function (img, id) { var b = B[id]; return b ? shut(img, b.e, b.c) : shut(img); }, live: function () { return live; }
   };
 })();

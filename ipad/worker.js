@@ -2,7 +2,7 @@
 // 頁面檔案放在 GitHub，這裡依固定版本取用；資料放 D1。資料庫裡只有匿名代號，沒有姓名、班級、證號。
 import { make } from "./core.js";
 const TYPE = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", png: "image/png" };
-const PAGES = { "/": "start.html", "/pad": "pad.html", "/look": "pad.html", "/tv": "tv.html", "/art.js": "art.js", "/net.js": "net.js", "/pad.js": "pad.js", "/tv.js": "tv.js", "/pet": "pet.html", "/pet.js": "pet.js", "/shop.js": "shop.js", "/rig.js": "rig.js", "/egg.js": "egg.js" };
+const PAGES = { "/": "start.html", "/pad": "pad.html", "/look": "pad.html", "/tv": "tv.html", "/art.js": "art.js", "/net.js": "net.js", "/pad.js": "pad.js", "/tv.js": "tv.js", "/pet": "pet.html", "/pet.js": "pet.js", "/shop.js": "shop.js", "/rig.js": "rig.js", "/egg.js": "egg.js", "/fx.js": "fx.js", "/world": "world.html", "/world.js": "world.js" };
 // 測試版：沒接櫃台，掃到沒看過的代號就給幾本示範書
 const BOOKS = [["小熊的雨天", 8], ["海底為什麼是黑的", 3], ["會走路的房子", 8], ["火車怎麼轉彎", 4], ["恐龍的早餐", 3], ["奶奶的漢字盒", 8], ["臺南的老街", 7], ["畫一隻不一樣的貓", 9], ["螞蟻搬家記", 3], ["鬼屋裡的圖書館", 8], ["為什麼要排隊", 5], ["一百萬個為什麼", 0], ["月亮不見了", 8], ["想一想再說", 1], ["昆蟲旅館", 3], ["第十三號教室", 8]];
 export function demoBooks(u) { const n = parseInt(u.slice(0, 6), 16); return [0, 5, 11].map((k) => { const i = (n + k) % BOOKS.length; return { code: "D" + (1000 + i), title: BOOKS[i][0], cat: BOOKS[i][1] }; }); }
@@ -32,6 +32,11 @@ export default {
         const q = JSON.parse(t), S = store(env.DB);
         const off = await S.get("lab:skip"); skip = off || 0;
         if (q.op === "skip") { skip = await S.update("lab:skip", (n) => Math.min((n || 0) + 1, 3000)); return json({ ok: true, day: day() }); }
+        // 書寵去電視牆：只記動物、型態、屬性、夥伴、足跡，沒有任何人的資料。留最近 12 隻
+        if (q.op === "walk") { const m = { p: String(q.p), s: +q.s, e: String(q.e), c: String(q.c || ""), f: String(q.f || "") };
+          if (!/^(shihu|pilu|xiniu|caoxiao|bibi|shuizhi|meng)$/.test(m.p) || ![0, 1, 2].includes(m.s) || !/^[nhsa]$/.test(m.e) || !/^(|butterfly|firefly|fish)$/.test(m.c) || !/^(|ripple|garden|stardust)$/.test(m.f)) return json({ ok: false, why: "pet" }, 400);
+          const v = await S.update("lab:world", (o) => { const n = (o ? o.n : 0) + 1; return { n, l: (o ? o.l : []).concat({ ...m, n }).slice(-12) }; }); return json({ ok: true, n: v.n }); }
+        if (q.op === "world") { const v = (await S.get("lab:world")) || { n: 0, l: [] }; return json({ ok: true, n: v.n, l: v.l.filter((x) => x.n > (+q.after || 0)) }); }
         if (!["hello", "gift", "play", "rope", "tv", "look"].includes(q.op)) return json({ ok: false, why: "op" }, 400);   // 借書紀錄只能由櫃台送，測試版不開放
         if (q.op !== "tv" && !/^[0-9a-f]{16}$/.test(q.u || "")) return json({ ok: false, why: "u" }, 400);
         const G = make(S, day);
