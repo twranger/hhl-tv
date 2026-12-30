@@ -6,8 +6,8 @@ const mf = new Miniflare({ modules: true, scriptPath: "dist/worker.js", compatib
 const db = await mf.getD1Database("DB"); await db.exec("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, rev INTEGER NOT NULL, ts INTEGER NOT NULL)");
 const api = async (q) => (await mf.dispatchFetch("https://x/api", { method: "POST", body: JSON.stringify(q) })).json();
 let n = 0; const ok = (m, c) => { assert.ok(c, m); n++; console.log("通過", m); };
-for (const p of ["/", "/pad", "/tv", "/pad.js", "/pet", "/pet.js", "/shop.js", "/fx.js", "/world", "/world.js", "/p/shihu-0.png", "/p/caoxiao-2.png"]) ok("頁面 " + p, (await mf.dispatchFetch("https://x" + p)).status === 200);
-ok("圖片型別正確", (await mf.dispatchFetch("https://x/p/jing-2.png")).headers.get("content-type") === "image/png"); ok("亂寫的圖片路徑 404", (await mf.dispatchFetch("https://x/p/../worker-a.png")).status === 404);
+for (const p of ["/", "/pad", "/tv", "/pad.js", "/pet", "/pet.js", "/shop.js", "/fx.js", "/world", "/world.js", "/day.jpg", "/p/plants-2.png", "/p/lu-2.png", "/p/shihu-0.png", "/p/caoxiao-2.png"]) ok("頁面 " + p, (await mf.dispatchFetch("https://x" + p)).status === 200);
+ok("圖片型別正確", (await mf.dispatchFetch("https://x/p/meng-2.png")).headers.get("content-type") === "image/png"); ok("亂寫的圖片路徑 404", (await mf.dispatchFetch("https://x/p/../worker-a.png")).status === 404);
 ok("不存在的路徑 404", (await mf.dispatchFetch("https://x/worker.js")).status === 404);
 ok("書寵可以去電視牆", (await api({ op: "walk", p: "shihu", s: 2, e: "n", c: "firefly", f: "garden", name: "x" })).n === 1);
 const wl = await api({ op: "world" }); ok("電視牆拿到牠，而且沒有多餘資料", wl.l.length === 1 && Object.keys(wl.l[0]).sort().join() === "c,e,f,n,p,s"); ok("看過的不再給", (await api({ op: "world", after: 1 })).l.length === 0); ok("亂寫的動物會被拒絕", (await api({ op: "walk", p: "dragon", s: 2, e: "n" })).why === "pet");

@@ -1,8 +1,9 @@
-// 電視牆「書寵相遇」：牠們在黃昏的台江水面散步，走過的地方開花；兩隻遇見會打招呼，光圈推出去，整片花跟著亮。
+// 電視牆「書寵相遇」：晴天早上的台江草地，走過的地方冒出小芽，自己會長大開花；兩隻遇見會打招呼、吹起一陣風，附近的花就長成一叢。
+// 夜景版（黑水、月亮、白花、光點）老師說像告別式，不要改回去。
 // 不打架、沒有輸贏，也不顯示是誰的。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=16", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=17", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; return; }
   function size() { var a = window.innerHeight / window.innerWidth; W = cv.width = wide; H = cv.height = Math.round(wide * a); gl.viewport(0, 0, W, H); }
@@ -16,50 +17,38 @@
   function ptr() { gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(lq, 2, gl.FLOAT, false, 32, 8); gl.vertexAttribPointer(lc, 4, gl.FLOAT, false, 32, 16); }
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   function tex(c, mip) { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); if (mip) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
-  var AT = tex(FX.atlas(), true), C = FX.CELL, now = AT;
+  var AT = null, C = FX.CELL, now = null;
   function flush() { if (!n) return; gl.bindTexture(gl.TEXTURE_2D, now); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, F.subarray(0, n * 32)); ptr(); gl.drawElements(gl.TRIANGLES, n * 6, gl.UNSIGNED_SHORT, 0); n = 0; }
   // 一片小圖：中心、寬高、角度、顏色、透明度；add＝光（疊加，不會變灰）
   function spr(cell, x, y, w, h, rot, c, a, add) {
-    if (a <= 0.004) return; if (n >= MAX) flush(); var s = Math.sin(rot) , k = Math.cos(rot), o = n++ * 32, u = cell % 4 / 4 + 0.002, v = Math.floor(cell / 4) / 4 + 0.002, e = 0.246, r = c[0] * a, g = c[1] * a, b = c[2] * a, A = add ? 0 : a, q, X, Y;
+    if (a <= 0.004) return; if (n >= MAX) flush(); var s = Math.sin(rot) , k = Math.cos(rot), o = n++ * 32, big = cell > 99, q0 = big ? SLOT[cell - 100] : cell, z0 = big ? 0.25 : 0.125, u = q0 % 4 * z0 + 0.002, v = Math.floor(q0 / 4) * z0 + 0.002, e = z0 - 0.004, r = c[0] * a, g = c[1] * a, b = c[2] * a, A = add ? 0 : a, q, X, Y;
     for (q = 0; q < 4; q++) { X = (q % 2 - 0.5) * w; Y = ((q > 1 ? 1 : 0) - 0.5) * h; F[o++] = x + X * k - Y * s; F[o++] = y + X * s + Y * k; F[o++] = u + (q % 2) * e; F[o++] = v + (q > 1 ? e : 0); F[o++] = r; F[o++] = g; F[o++] = b; F[o++] = A; }
   }
-  // ---- 背景：畫一次就好 ----
-  function backdrop() {
-    var c = document.createElement("canvas"); c.width = 1280; c.height = 720; var g = c.getContext("2d"), hz = 300, q = g.createLinearGradient(0, 0, 0, hz), i, x;
-    q.addColorStop(0, "#123545"); q.addColorStop(0.55, "#2f6a74"); q.addColorStop(0.86, "#8fa898"); q.addColorStop(1, "#e6b98a"); g.fillStyle = q; g.fillRect(0, 0, 1280, hz);
-    q = g.createLinearGradient(0, hz, 0, 720); q.addColorStop(0, "#c9a583"); q.addColorStop(0.1, "#6f9490"); q.addColorStop(0.38, "#2a616b"); q.addColorStop(1, "#0f2f3a"); g.fillStyle = q; g.fillRect(0, hz, 1280, 420);
-    // 一層一層的筆觸，讓天空和水面有手繪感
-    for (i = 0; i < 520; i++) { x = Math.random() * 1280; var y = Math.random() * 720, w = 60 + Math.random() * 240, d = Math.abs(y - hz) / 420; g.fillStyle = Math.random() < 0.5 ? "rgba(255,232,196," + (0.012 + 0.03 * (1 - d)) + ")" : "rgba(8,34,46,.035)"; g.beginPath(); g.ellipse(x, y, w, 1.5 + d * 9, 0, 0, 7); g.fill(); }
-    // 月亮和水上的倒影
-    var m = g.createRadialGradient(985, 118, 0, 985, 118, 175); m.addColorStop(0, "rgba(255,243,214,.36)"); m.addColorStop(0.4, "rgba(255,243,214,.1)"); m.addColorStop(1, "rgba(255,243,214,0)"); g.fillStyle = m; g.fillRect(780, 0, 420, 320); g.fillStyle = "#fff1d0"; g.beginPath(); g.arc(985, 118, 44, 0, 7); g.fill(); g.fillStyle = "rgba(214,178,132,.28)"; [[970, 104, 12], [1000, 130, 9], [992, 98, 6]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], p[2], 0, 7); g.fill(); });
-    for (i = 0; i < 46; i++) { var yy = hz + 6 + i * 8.6; g.fillStyle = "rgba(255,238,204," + 0.3 * Math.pow(1 - i / 46, 1.2) + ")"; g.beginPath(); g.ellipse(985 + (Math.random() - 0.5) * (14 + i * 2), yy, (16 + i * 1.7) * (0.5 + Math.random() * 0.7), 1.6 + i * 0.06, 0, 0, 7); g.fill(); }
-    // 遠處的蚵架與紅樹林
-    g.strokeStyle = "rgba(38,62,62,.55)"; g.lineWidth = 2; for (i = 0; i < 34; i++) { x = 560 + i * 9 + (i % 5) * 2; g.beginPath(); g.moveTo(x, hz + 8); g.lineTo(x + 1, hz - 7 - (i * 7 % 5)); g.stroke(); } g.beginPath(); g.moveTo(556, hz - 3); g.lineTo(872, hz - 5); g.stroke();
-    [[-40, 420, 1], [1090, 1330, 1.25]].forEach(function (r) { for (i = 0; i < 90; i++) { x = r[0] + (r[1] - r[0]) * Math.random(); var e = Math.sin(Math.PI * Math.max(0.05, Math.min(1, (x - r[0]) / (r[1] - r[0])))), z = (12 + 34 * e * Math.random()) * r[2]; g.fillStyle = ["rgba(27,58,55,.75)", "rgba(36,74,66,.7)", "rgba(20,46,48,.75)"][i % 3]; g.beginPath(); g.ellipse(x, hz - z * 0.6, 20 + z * 0.5, z * 0.75, 0, 0, 7); g.fill(); g.fillStyle = "rgba(18,46,50,.10)"; g.beginPath(); g.ellipse(x, hz + z * 0.7 + 6, 22 + z * 0.5, z * 0.7, 0, 0, 7); g.fill(); } });
-    return c;
-  }
-  var BG = tex(backdrop(), false);
+  // ---- 背景是一張圖；植物十二張拼進同一張貼圖（前四格留給程式畫的小圖案） ----
+  var BG = null, KEY = { n: 0, h: 1, s: 2, a: 3 }; (function () { var m = new Image(); m.onload = function () { var c = document.createElement("canvas"); c.width = old ? 1280 : 1920; c.height = c.width * 9 / 16; c.getContext("2d").drawImage(m, 0, 0, c.width, c.height); BG = tex(c, false); }; m.src = "day.jpg" + V; })();
+  var SLOT = [2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], ready = false;
+  (function () { var c = document.createElement("canvas"), g = c.getContext("2d"), left = 12; c.width = c.height = 1024; g.drawImage(FX.atlas(), 0, 0); ["n", "h", "s", "a"].forEach(function (e) { [0, 1, 2].forEach(function (k) { var m = new Image(); m.onload = function () { var q = SLOT[KEY[e] * 3 + k]; g.drawImage(m, q % 4 * 256, Math.floor(q / 4) * 256, 256, 256); if (!--left) { AT = now = tex(c, true); ready = true; } }; m.src = "p/plant" + e + "-" + k + ".png" + V; }); }); })();
   // ---- 大家 ----
   // 圖裡的動物本來面向哪邊（1 右、-1 左）、哪些型態浮著、每種的大小
-  var FACE = { shihu: [1, 1, 1], meng: [1, -1, -1], pilu: [1, 1, -1], xiniu: [-1, -1, -1], caoxiao: [1, -1, -1], bibi: [1, -1, -1], shuizhi: [1, 1, 1], jing: [-1, -1, -1] }, AIR = { jing: [1, 1, 1], pilu: [0, 1, 1], shuizhi: [0, 0, 1] }, BIG = { jing: 1.3, xiniu: 1.12, shuizhi: 0.94 }, TALL = [0.21, 0.31, 0.40];
-  var COL = { n: [0.98, 0.66, 0.8], h: [1, 0.8, 0.42], s: [0.72, 0.92, 1], a: [1, 0.72, 0.52] }, WHITE = [1, 1, 1], WARM = [1, 0.88, 0.5], MIX = [[0.93, 0.42, 0.34], [0.96, 0.74, 0.3], [0.5, 0.76, 0.42], [0.36, 0.7, 0.76]];
+  var FACE = { shihu: [1, 1, 1], meng: [1, 1, -1], pilu: [1, 1, -1], xiniu: [-1, -1, -1], caoxiao: [1, -1, -1], bibi: [1, -1, -1], shuizhi: [1, 1, 1], lu: [1, 1, 1] }, AIR = { pilu: [0, 1, 1], shuizhi: [0, 0, 1] }, BIG = { xiniu: 1.12, lu: 1.18, meng: 0.84, shuizhi: 0.94 }, TALL = [0.2, 0.28, 0.35];
+  var COL = { n: [0.96, 0.6, 0.6], h: [0.95, 0.5, 0.2], s: [0.42, 0.62, 0.92], a: [0.97, 0.76, 0.26] }, WHITE = [1, 1, 1], WARM = [1, 0.78, 0.2], LEAF = [0.55, 0.72, 0.28];
   var pets = [], bloom = [], rings = [], motes = [], waves = [], T = 0, shapes = {}, LIMIT = 8;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function depth(y) { return 0.5 + (y - 0.5) * 1.55; }                          // 越靠近螢幕下緣越大
   function shape(id, ok) { var s = shapes[id]; if (s) { s.use++; if (s.ready) ok(s); else s.wait.push(ok); return; } s = shapes[id] = { use: 1, wait: [ok], ready: false }; var m = new Image(); m.onload = function () { if (shapes[id] !== s) return; s.k = RIG.skin(id, 20); s.a = tex(RIG.shut(m, "-"), true); s.b = tex(RIG.shut(m, id), true); s.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, s.k.ix, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); s.ready = true; s.wait.forEach(function (f) { f(s); }); s.wait = []; }; m.src = "p/" + id + ".png" + V; }
   function drop(id) { var s = shapes[id]; if (s && --s.use <= 0) { if (s.ready) { gl.deleteTexture(s.a); gl.deleteTexture(s.b); gl.deleteBuffer(s.ib); } delete shapes[id]; } }
   function join(m) {
-    if (m.p === "jing") return; if (m.p === "meng" || m.p === "shuizhi") m.s = 0;      // 學生覺得怪的型態先不上場
-    var id = m.p + "-" + m.s, air = !!(AIR[m.p] && AIR[m.p][m.s]), best = null, b = -1, k; for (k = 0; k < 14; k++) { var x = rnd(0.12, 0.88), y = air ? rnd(0.6, 0.74) : rnd(0.6, 0.93), d = 9; pets.forEach(function (o) { d = Math.min(d, Math.abs(o.x - x) + Math.abs(o.y - y)); }); if (d > b) { b = d; best = [x, y]; } }
+    if (m.p === "jing") return; if (m.p === "shuizhi") m.s = 0;      // 學生覺得怪的型態先不上場
+    var id = m.p + "-" + m.s, air = !!(AIR[m.p] && AIR[m.p][m.s]), best = null, b = -1, k; for (k = 0; k < 14; k++) { var x = rnd(0.12, 0.88), y = air ? rnd(0.66, 0.78) : rnd(0.67, 0.93), d = 9; pets.forEach(function (o) { d = Math.min(d, Math.abs(o.x - x) + Math.abs(o.y - y)); }); if (d > b) { b = d; best = [x, y]; } }
     var o = { id: id, m: m, x: best[0], y: best[1], air: air, tall: TALL[m.s] * (BIG[m.p] || 1), face: FACE[m.p][m.s], dir: Math.random() < 0.5 ? 1 : -1, turn: 1, ph: rnd(0, 9), t: 0, st: "in", hop: 9, cool: rnd(2, 8), step: 0, leg: 1, gone: 0, blink: rnd(1, 4), z: air ? 0.13 : 0, s: null, age: 0, lx: 0 }; o.turn = o.dir; pets.push(o); aim(o);
     shape(id, function (s) { o.s = s; o.t = 0; wave(o.x, o.y, COL[m.e], 0.4); ringOf(o.x, o.y, [m.e], 0.07 + o.tall * 0.15, 9); });
     while (pets.filter(function (p) { return p.st !== "out"; }).length > LIMIT) { var f = pets.filter(function (p) { return p.st !== "out" && p !== o; })[0]; f.st = "out"; f.t = 0; }
   }
   function aim(o, away) {                                                     // 多半去找另一隻，偶爾自己散步
     var l = pets.filter(function (p) { return p !== o && p.st === "walk" && p.cool <= 0 && p !== away; }), q = l[Math.floor(Math.random() * l.length)];
-    if (q && !away && Math.random() < 0.42) { o.go = q; o.tx = q.x; o.ty = q.y; } else { o.go = null; o.tx = away ? (away.x < o.x ? rnd(Math.min(0.85, o.x + 0.1), 0.92) : rnd(0.08, Math.max(0.15, o.x - 0.1))) : rnd(0.08, 0.92); o.ty = o.air ? rnd(0.58, 0.8) : rnd(0.58, 0.94); }
+    if (q && !away && Math.random() < 0.42) { o.go = q; o.tx = q.x; o.ty = q.y; } else { o.go = null; o.tx = away ? (away.x < o.x ? rnd(Math.min(0.85, o.x + 0.1), 0.92) : rnd(0.08, Math.max(0.15, o.x - 0.1))) : rnd(0.08, 0.92); o.ty = o.air ? rnd(0.65, 0.82) : rnd(0.66, 0.94); if (o.ty > 0.84) o.tx = Math.max(0.17, Math.min(0.83, o.tx)); }
   }
-  function plant(x, y, e, big, late) { if (y < 0.55 || y > 0.985 || x < 0.01 || x > 0.99) return; if (bloom.length > 190) { bloom.sort(function (a, b) { return a.end - b.end; }); bloom[0].end = Math.min(bloom[0].end, T); if (bloom.length > 215) return; } bloom.push({ x: x, y: y, e: e, c: C[e + (Math.random() < 0.5 ? 0 : 1)], z: rnd(0.028, 0.047) * (big || 1), r: rnd(-0.35, 0.35), t: T + (late || 0), end: T + rnd(16, 27), g: 0, ph: rnd(0, 6) }); }
+  function plant(x, y, e, big, late) { if (y < 0.635 || y > 0.985 || x < 0.01 || x > 0.99) return; if (bloom.length > 95) { bloom.sort(function (a, b) { return a.end - b.end; }); bloom[0].end = Math.min(bloom[0].end, T); if (bloom.length > 110) return; } bloom.push({ x: x, y: y, e: e, c: 100 + KEY[e] * 3, k: 0, k0: 0, z: rnd(0.05, 0.075) * (big || 1), r: rnd(-0.08, 0.08), t: T + (late || 0), end: T + rnd(20, 34), g: 0, ph: rnd(0, 6) }); }
   function ringOf(x, y, es, r, k) { for (var i = 0; i < k; i++) { var a = i / k * 6.283 + rnd(-0.15, 0.15), q = r * rnd(0.85, 1.2); plant(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.62, es[i % es.length], 1.1, i * 0.07 + 0.3); } }
   function wave(x, y, c, max) { if (waves.length < 6) waves.push({ x: x, y: y, c: c, r: 0, max: max }); }
   function ring(x, y, r, c, a) { if (rings.length < 90) rings.push({ x: x, y: y, r: r, c: c, a: a, t: 0 }); }
@@ -77,25 +66,25 @@
       o.x += dx / d * v; o.y += dy / d * v * 0.8; o.step += v;
       if (d < 0.02 || o.t > 26) { o.st = "rest"; o.t = 0; o.wait = rnd(1.2, 3.5); o.hop = Math.random() < 0.5 ? 0 : 9; }
       var gap = (o.air ? 0.03 : 0.021) * s; if (o.step > gap) { o.step = 0; o.leg = -o.leg; o.lx++;       // 每一步：水面一圈漣漪，花從腳印長出來
-        ring(o.x, o.y + 0.004, (f === "ripple" ? 0.05 : 0.02) * s, f === "ripple" ? [0.7, 1, 0.98] : WHITE, f === "ripple" ? 0.75 : 0.3);
-        var bx = o.x - o.dir * o.tall * s * 0.16; if (f === "garden") { plant(bx, o.y + o.leg * 0.016, e, 1.15); plant(bx - o.dir * 0.012, o.y - o.leg * rnd(0.02, 0.035), e, 0.85, 0.2); } else if (o.lx % 4 === 0) plant(bx, o.y + o.leg * 0.012, e, 0.85);
+        if (f === "ripple") ring(o.x, o.y + 0.004, 0.045 * s, [0.3, 0.66, 0.86], 0.85);
+        var bx = o.x - o.dir * o.tall * s * 0.16; if (f === "garden") { plant(bx, o.y + o.leg * 0.016, e, 1.15); if (o.lx % 2) plant(bx - o.dir * 0.012, o.y - o.leg * rnd(0.02, 0.035), "nhsa"[Math.floor(rnd(0, 4))], 0.85, 0.2); } else if (o.lx % 5 === 0) plant(bx, o.y + o.leg * 0.012, e, 0.85);
         if (f === "stardust") for (var i = 0; i < 4; i++) mote(bx + rnd(-0.02, 0.02), o.y - rnd(0, 0.03), WARM, C.star, rnd(-0.05, -0.02), rnd(0.008, 0.02)); }
-      if (o.air && Math.random() < dt * 9) mote(o.x - o.dir * o.tall * s * 0.2, o.y - o.z * s - o.tall * s * rnd(0.2, 0.6), COL[e], C.glow, rnd(-0.01, 0.02), rnd(0.008, 0.02));
+      if (o.air && Math.random() < dt * 4) mote(o.x - o.dir * o.tall * s * 0.2, o.y - o.z * s - o.tall * s * rnd(0.2, 0.6), COL[e], C.petal, rnd(0.02, 0.05), rnd(0.007, 0.012));
       if (o.cool <= 0 && o.age > 3) for (var k = 0; k < pets.length; k++) { var q = pets[k]; if (q === o || !q.s || q.cool > 0 || q.st !== "walk" && q.st !== "rest" || q.age < 3) continue; var reach = (o.tall * s + q.tall * depth(q.y)) * 0.5 * H / W; if (Math.abs(q.x - o.x) < reach && Math.abs(q.y - o.y) < 0.07) { meet(o, q); break; } }
     } else if (o.st === "meet") {
       var p = o.pal; if (!p || p.pal !== o || p.st !== "meet") { o.st = "walk"; o.t = 0; o.cool = rnd(12, 20); o.pal = null; aim(o); return; }      // 對方先走了
       var need = (o.tall * s + p.tall * depth(p.y)) * 0.47 * H / W, far = Math.abs(p.x - o.x); if (far < need) o.x = Math.max(0.05, Math.min(0.95, o.x - o.dir * (need - far) * Math.min(1, dt * 2.5) * 0.5)); o.y += ((o.y + p.y) / 2 - o.y) * Math.min(1, dt * 1.5);
       var h = o.lead ? 0.9 : 1.7, was = o.t - dt; if (was < h && o.t >= h || was < 3 && o.t >= 3) o.hop = 0;       // 一個先打招呼，另一個回，再一起跳
-      if (o.lead && was < 3.25 && o.t >= 3.25) { var mx = (o.x + p.x) / 2, my = (o.y + p.y) / 2 + 0.01, c1 = COL[e], c2 = COL[p.m.e]; wave(mx, my, [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2, (c1[2] + c2[2]) / 2], 1.3); ringOf(mx, my, [e, p.m.e], 0.1, 14); ringOf(mx, my, [p.m.e, e], 0.045, 7); for (i = 0; i < 26; i++) mote(mx + rnd(-0.05, 0.05), my - rnd(0, 0.16), i % 2 ? c1 : c2, i % 3 ? C.petal : C.star, rnd(-0.09, -0.02), rnd(0.009, 0.02)); }
+      if (o.lead && was < 3.25 && o.t >= 3.25) { var mx = (o.x + p.x) / 2, my = (o.y + p.y) / 2 + 0.01, c1 = COL[e], c2 = COL[p.m.e]; wave(mx, my, [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2, (c1[2] + c2[2]) / 2], 1.3); ringOf(mx, my, [e, p.m.e], 0.11, 10); for (i = 0; i < 26; i++) mote(mx + rnd(-0.05, 0.05), my - rnd(0, 0.16), [c1, c2, LEAF][i % 3], C.petal, rnd(-0.09, -0.02), rnd(0.009, 0.02)); }
       if (o.t > 6.2) { o.st = "walk"; o.t = 0; o.cool = rnd(16, 28); aim(o, p); o.pal = null; }
     }
   }
   // 蝴蝶、螢火蟲、小魚：繞著主人飛，後半圈在身後、前半圈在身前
   function mates(o, front, X, Y, S) { var c = o.m.c, k, m = c === "fish" ? 6 : c === "firefly" ? 7 : 3; if (!c) return;
     for (k = 0; k < m; k++) { var a = o.ph * (c === "fish" ? 0.8 : 0.62) * (k % 2 && c !== "fish" ? -1 : 1) + k * 6.283 / m, si = Math.sin(a); if (si > 0 !== front) continue; var x = X + Math.cos(a) * S * (0.62 + 0.1 * Math.sin(k * 5 + T)), y = Y - S * (0.52 + 0.24 * Math.sin(k * 2.3 + T * 0.8)) + si * S * 0.13, al = 1 - o.gone;
-      if (c === "firefly") { var tw = 0.55 + 0.45 * Math.sin(T * 2.6 + k * 2); spr(C.glow, x, y, S * 0.3, S * 0.3, 0, WARM, al * tw * 0.9, true); spr(C.glow, x, y, S * 0.09, S * 0.09, 0, WHITE, al * tw, true); }
-      else if (c === "butterfly") { var fl = 0.25 + 0.75 * Math.abs(Math.sin(T * 7 + k * 1.7)), z = S * 0.17, tl = Math.sin(a) * 0.25; spr(C.glow, x, y, z * 2.2, z * 2.2, 0, WARM, al * 0.35, true); spr(C.wing, x + Math.cos(tl) * z * 0.45 * fl, y + Math.sin(tl) * z * 0.45 * fl, z * fl, z, tl, WHITE, al, false); spr(C.wing, x - Math.cos(tl) * z * 0.45 * fl, y - Math.sin(tl) * z * 0.45 * fl, -z * fl, z, tl, WHITE, al, false); spr(C.body, x, y, z * 0.75, z * 0.75, tl, WHITE, al, false); }
-      else { var way = -si > 0 ? 1 : -1; spr(C.glow, x, y, S * 0.24, S * 0.24, 0, [0.6, 1, 0.95], al * 0.35, true); spr(C.fish, x, y, S * 0.17 * way * (k % 2 && 0 ? -1 : 1), S * 0.17 * (0.94 + 0.06 * Math.sin(T * 9 + k)), 0.1 * Math.sin(T * 5 + k) * way, WHITE, al, false); } } }
+      if (c === "firefly") { var tw = 0.55 + 0.45 * Math.sin(T * 2.6 + k * 2); spr(C.glow, x, y, S * 0.24, S * 0.24, 0, WARM, al * tw, false); spr(C.glow, x, y, S * 0.1, S * 0.1, 0, [1, 0.97, 0.75], al, false); }
+      else if (c === "butterfly") { var fl = 0.25 + 0.75 * Math.abs(Math.sin(T * 7 + k * 1.7)), z = S * 0.17, tl = Math.sin(a) * 0.25; spr(C.wing, x + Math.cos(tl) * z * 0.45 * fl, y + Math.sin(tl) * z * 0.45 * fl, z * fl, z, tl, WHITE, al, false); spr(C.wing, x - Math.cos(tl) * z * 0.45 * fl, y - Math.sin(tl) * z * 0.45 * fl, -z * fl, z, tl, WHITE, al, false); spr(C.body, x, y, z * 0.75, z * 0.75, tl, WHITE, al, false); }
+      else { var way = -si > 0 ? 1 : -1; spr(C.fish, x, y, S * 0.17 * way * (k % 2 && 0 ? -1 : 1), S * 0.17 * (0.94 + 0.06 * Math.sin(T * 9 + k)), 0.1 * Math.sin(T * 5 + k) * way, WHITE, al, false); } } }
   var MB = new Float32Array(21 * 21 * 8);
   function mesh(o, X, Y, S, rot, flip, col, a, solid, add) {
     var k = o.s.k, p = k.pos, u = k.uv, s = Math.sin(rot), c = Math.cos(rot), z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * o.face * z, j, q = 0, A = add ? 0 : a; for (j = 0; j < k.K; j++) { var x = (p[j * 2] - 240) * w, y = (p[j * 2 + 1] - 468) * z, yy = x * s + y * c; MB[q++] = X + x * c - y * s; MB[q++] = Y + (flip ? -yy * 0.82 : yy); MB[q++] = u[j * 2]; MB[q++] = u[j * 2 + 1]; MB[q++] = col[0] * a; MB[q++] = col[1] * a; MB[q++] = col[2] * a; MB[q++] = A; }
@@ -107,31 +96,30 @@
   function frame(dt) {
     T += dt; var k, o, L = []; for (k = 0; k < pets.length; k++) step(pets[k], dt); for (k = pets.length - 1; k >= 0; k--) if (pets[k].st === "out" && (pets[k].t > 1.8 || !pets[k].s)) { drop(pets[k].id); pets.splice(k, 1); }
     // 太近但不是在打招呼的，慢慢讓開，不要疊在一起
-    for (k = 0; k < pets.length; k++) for (var j = k + 1; j < pets.length; j++) { var a = pets[k], b = pets[j]; if (a.pal === b && a.st === "meet") continue; var dx = b.x - a.x, near = (a.tall + b.tall) * 0.3 * H / W; if (Math.abs(dx) < near && Math.abs(b.y - a.y) < 0.05) { var pu = (b.y >= a.y ? 1 : -1) * dt * 0.02; if (a.st !== "meet") a.y = Math.max(0.58, a.y - pu); if (b.st !== "meet") b.y = Math.min(0.94, b.y + pu); } }
+    for (k = 0; k < pets.length; k++) for (var j = k + 1; j < pets.length; j++) { var a = pets[k], b = pets[j]; if (a.pal === b && a.st === "meet") continue; var dx = b.x - a.x, near = (a.tall + b.tall) * 0.3 * H / W; if (Math.abs(dx) < near && Math.abs(b.y - a.y) < 0.05) { var pu = (b.y >= a.y ? 1 : -1) * dt * 0.02; if (a.st !== "meet") a.y = Math.max(0.65, a.y - pu); if (b.st !== "meet") b.y = Math.min(0.94, b.y + pu); } }
     for (k = waves.length - 1; k >= 0; k--) { waves[k].r += dt * 0.26; if (waves[k].r > waves[k].max) waves.splice(k, 1); }
-    gl.uniform2f(uz, 2 / W, 2 / H); n = 0; now = BG; F.set([0, 0, 0, 0, 1, 1, 1, 1, W, 0, 1, 0, 1, 1, 1, 1, 0, H, 0, 1, 1, 1, 1, 1, W, H, 1, 1, 1, 1, 1, 1]); n = 1; flush(); now = AT;
-    for (k = 0; k < 26; k++) { var yy = 0.45 + (k * 0.618 % 1) * 0.52, sh2 = Math.sin(T * 0.5 + k * 2.4); spr(C.dash, ((k * 0.377 + T * 0.004) % 1.1 - 0.05) * W, yy * H, (0.05 + yy * 0.09) * W, 0.018 * H * yy, 0, [1, 0.93, 0.8], 0.16 * Math.max(0, sh2), true); }
-    flush(); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, Math.round(H * 0.575));      // 光圈只在水面上，不漫到天空
-    for (k = 0; k < waves.length; k++) { o = waves[k]; var f = 1 - o.r / o.max; for (j = 0; j < 3; j++) { var r = o.r - j * 0.035; if (r > 0) spr(C.ring, o.x * W, o.y * H, r * 2.35 * W, r * 1.9 * H, 0, o.c, f * (0.42 - j * 0.12), true); } }
-    flush(); gl.disable(gl.SCISSOR_TEST);
-    for (k = rings.length - 1; k >= 0; k--) { o = rings[k]; o.t += dt; if (o.t > 1.9) { rings.splice(k, 1); continue; } var e = 1 - Math.pow(1 - o.t / 1.9, 2); spr(C.ring, o.x * W, o.y * H, (0.3 + e) * o.r * 2 * W, (0.3 + e) * o.r * 0.95 * W, 0, o.c, o.a * (1 - o.t / 1.9), true); }
-    for (k = 0; k < pets.length; k++) { o = pets[k]; if (!o.s) continue; place(o); L.push(o); spr(C.glow, o.X, o.G, o.S * (o.air ? 1.1 : 1.5), o.S * 0.42, 0, COL[o.m.e], 0.26 * (1 - o.gone), true); }
-    flush(); for (k = 0; k < L.length; k++) { o = L[k]; mesh(o, o.X, o.G + (o.G - o.Y) * 0.9, o.S, -o.R, true, [0.6, 0.8, 0.84], 0.24 * (1 - o.gone), false, false); }
+    gl.uniform2f(uz, 2 / W, 2 / H); n = 0; gl.clearColor(0.8, 0.9, 0.95, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (!BG || !ready) return; now = BG; F.set([0, 0, 0, 0, 1, 1, 1, 1, W, 0, 1, 0, 1, 1, 1, 1, 0, H, 0, 1, 1, 1, 1, 1, W, H, 1, 1, 1, 1, 1, 1]); n = 1; flush(); now = AT;
+    for (k = 0; k < 16; k++) { var yy = 0.465 + (k * 0.618 % 1) * 0.11, tw2 = Math.sin(T * 0.9 + k * 2.4); spr(C.dash, (0.34 + (k * 0.377 % 1) * 0.34) * W, yy * H, 0.035 * W, 0.006 * H, 0, WHITE, 0.55 * Math.max(0, tw2), false); }      // 遠處水面一閃一閃
+    var f, e;
+    for (k = rings.length - 1; k >= 0; k--) { o = rings[k]; o.t += dt; if (o.t > 1.9) { rings.splice(k, 1); continue; } e = 1 - Math.pow(1 - o.t / 1.9, 2); spr(C.ring, o.x * W, o.y * H, (0.3 + e) * o.r * 2 * W, (0.3 + e) * o.r * 0.95 * W, 0, o.c, o.a * (1 - o.t / 1.9), false); }
+    for (k = 0; k < pets.length; k++) { o = pets[k]; if (!o.s) continue; place(o); L.push(o); spr(C.glow, o.X, o.G - o.S * 0.01, o.S * (o.air ? 0.9 : 1.25), o.S * 0.24, 0, [0.16, 0.24, 0.1], (o.air ? 0.4 : 0.75) * (1 - o.gone), false); }      // 腳下的影子，站得穩
     for (k = bloom.length - 1; k >= 0; k--) { o = bloom[k]; if (T > o.end + 1.5) { for (j = 0; j < 2; j++) mote(o.x, o.y - o.z * 0.4, COL[o.e], C.petal, rnd(-0.05, -0.025), rnd(0.008, 0.013)); bloom.splice(k, 1); } else if (T > o.t) L.push(o); }
     L.sort(function (a, b) { return a.y - b.y; });
     for (k = 0; k < L.length; k++) { o = L[k];
-      if (o.m) { var al = 1 - o.gone, c = COL[o.m.e], q = Math.max(2, o.S * 0.0085); spr(C.glow, o.X, o.Y - o.S * 0.45, o.S * 1.55, o.S * 1.4, 0, c, 0.13 * al, true); mates(o, false, o.X, o.Y, o.S); flush();
-        for (j = 0; j < 4; j++) mesh(o, o.X + [q, -q, 0, 0][j], o.Y + [0, 0, q, -q][j], o.S, o.R, false, [0.55 + c[0] * 0.45, 0.55 + c[1] * 0.45, 0.55 + c[2] * 0.45], 0.42 * al, true, false);      // 一圈光邊，深色的動物才不會跟夜色混在一起
-        mesh(o, o.X, o.Y, o.S, o.R, false, [1, 0.985, 0.95], al, false, false); mates(o, true, o.X, o.Y, o.S);
-      } else { var up = Math.min(1, (T - o.t) / 1.3), dn = Math.max(0, Math.min(1, (T - o.end) / 1.5)), g = glowAt(o.x, o.y); up = 1 - Math.pow(1 - up, 3); o.g += (g - o.g) * Math.min(1, dt * (g > o.g ? 14 : 1.6)); var zz = o.z * depth(o.y) * H * 1.9 * up * (1 - dn * 0.7) * (1 + o.g * 0.28), fx = o.x * W, fy = o.y * H - zz * 0.3; spr(C.glow, fx, fy, zz * (1.7 + o.g * 0.5), zz * (1.4 + o.g * 0.4), 0, COL[o.e], (0.05 + o.g * 0.2) * (o.e === "s" ? 0.5 : 1) * (1 - dn), true); spr(o.c, fx, fy, zz, zz * 0.86, o.r + 0.06 * Math.sin(T * 0.9 + o.ph) + (1 - up) * 1.2, WHITE, 1 - dn, false); if (o.g > 0.08) spr(o.c, fx, fy, zz, zz * 0.86, o.r + 0.06 * Math.sin(T * 0.9 + o.ph), WHITE, o.g * (o.e === "s" ? 0.14 : 0.32) * (1 - dn), true); } }
-    if (motes.length < 26 && Math.random() < dt * 5) mote(rnd(0, 1), rnd(0.45, 0.98), WARM, C.glow, rnd(-0.02, -0.006), rnd(0.005, 0.011));
-    for (k = motes.length - 1; k >= 0; k--) { o = motes[k]; o.t += dt; if (o.t > o.life) { motes.splice(k, 1); continue; } o.x += (o.vx + 0.006 * Math.sin(T + o.r)) * dt; o.y += o.vy * dt; f = o.t / o.life; spr(o.k, o.x * W, o.y * H, o.z * W * 1.3, o.z * W * 1.3, o.r + (o.k === C.glow ? 0 : o.t * 0.9), o.c, Math.sin(Math.PI * Math.min(1, f + 0.12)), o.k !== C.petal); }
+      if (o.m) { var al = 1 - o.gone; mates(o, false, o.X, o.Y, o.S); flush();
+        mesh(o, o.X, o.Y, o.S, o.R, false, WHITE, al, false, false); mates(o, true, o.X, o.Y, o.S);
+      } else {                    // 芽 → 花 → 一叢：等一下就開花；風吹過來再長一級
+        var dn = Math.max(0, Math.min(1, (T - o.end) / 1.5)), g = glowAt(o.x, o.y); if (g > 0.45 && o.k === 1 && o.ph > 2.4 && T - o.k0 > 1) { o.k = 2; o.k0 = T; o.end += 6; } if (o.k === 0 && T - o.t > 3 + o.ph * 0.5) { o.k = 1; o.k0 = T; } o.g += (g - o.g) * Math.min(1, dt * (g > o.g ? 9 : 1.8));
+        var up = Math.min(1, (T - (o.k ? o.k0 : o.t)) / 0.7); up = 1 - Math.pow(1 - up, 3); var zz = o.z * depth(o.y) * H * [1, 1.35, 1.55][o.k] * (o.k ? 0.62 + 0.38 * up : up) * (1 - dn), ro = o.r + 0.05 * Math.sin(T * 1.3 + o.x * 9 + o.ph * 0.3) + o.g * 0.34 * Math.sin(T * 7 - o.x * 14);
+        spr(o.c + o.k, o.x * W + Math.sin(ro) * zz * 0.48, o.y * H - Math.cos(ro) * zz * 0.48, zz, zz, ro, WHITE, 1, false); } }
+    if (motes.length < 14 && Math.random() < dt * 2) { mote(rnd(-0.05, 0.6), rnd(0.35, 0.85), k = Math.random() < 0.6 ? LEAF : COL.h, C.petal, rnd(-0.01, 0.03), rnd(0.005, 0.009)); motes[motes.length - 1].vx = rnd(0.05, 0.1); motes[motes.length - 1].life = 5; }      // 風帶著幾片葉子
+    for (k = motes.length - 1; k >= 0; k--) { o = motes[k]; o.t += dt; if (o.t > o.life) { motes.splice(k, 1); continue; } o.x += (o.vx + 0.006 * Math.sin(T + o.r)) * dt; o.y += o.vy * dt; f = o.t / o.life; spr(o.k, o.x * W, o.y * H, o.z * W * 1.3, o.z * W * 1.3, o.r + (o.k === C.glow ? 0 : o.t * 0.9), o.c, Math.min(1, 3 * (1 - f), 6 * f + 0.2), false); }
     flush();
   }
   // ---- 開場、從 iPad 送來的、畫面太慢就自動降低解析度 ----
   size(); window.addEventListener("resize", size);
   // 沒有人來的時候，先由這幾隻陪大家
-  var CAST = [["pilu", 2, "a", "", ""], ["shihu", 0, "n", "butterfly", "garden"], ["caoxiao", 0, "h", "", ""], ["meng", 0, "h", "", "stardust"], ["xiniu", 0, "h", "", "ripple"], ["shihu", 2, "s", "firefly", "garden"], ["bibi", 0, "a", "fish", ""]], q = CAST.map(function (c) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4] }; });
+var CAST = [["lu", 2, "n", "", "garden"], ["shihu", 0, "n", "butterfly", ""], ["caoxiao", 0, "s", "", "garden"], ["meng", 2, "h", "", "ripple"], ["xiniu", 0, "a", "", ""], ["pilu", 2, "s", "", ""], ["lu", 0, "a", "butterfly", "stardust"]], q = CAST.map(function (c) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4] }; });
   var seen = 0, wait = 0.4, ask = 0; function poll() { if (window.api) window.api({ op: "world", after: seen }, function (r) { if (r && r.ok) { if (seen === 0 && r.l.length) q = q.slice(0, Math.max(0, LIMIT - r.l.length)); seen = Math.max(seen, r.n); q = q.concat(r.l); } }); }
   poll();
   var prev = 0, sum = 0, cnt = 0, warm = 0, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;

@@ -11,10 +11,10 @@
   var own, on, spent;
   function K() { return window.PET; }
   function reset() { own = { toyyarn: 1 }; on = { toy: "toyyarn" }; spent = 0; }      // 孵化就送毛線球
-  function pic(id, k, c, st) { if (window.FX.CELL[id] !== undefined || /^(one-fish|butterfly|firefly|ripple|garden|stardust)$/.test(id)) return '<img src="' + window.FX.url(id) + '" alt=""' + (c ? ' class="' + c + '"' : "") + (st || "") + ">"; return '<img src="p/' + id + "-" + k + ".png" + K().V + '" alt=""' + (c ? ' class="' + c + '"' : "") + (st || "") + ">"; }
+  function pic(id, k, c, st) { if (window.FX.CELL[id] !== undefined || /^(one-fish|butterfly|firefly|ripple|stardust)$/.test(id)) return '<img src="' + window.FX.url(id) + '" alt=""' + (c ? ' class="' + c + '"' : "") + (st || "") + ">"; if (id === "garden") id = "planta", k = 2; return '<img src="p/' + id + "-" + k + ".png" + K().V + '" alt=""' + (c ? ' class="' + c + '"' : "") + (st || "") + ">"; }
   // 夥伴：繞著牠飛；足跡：腳邊長出來的東西，花的種類跟著屬性。都只播三輪就停，摸一下再播
   var ONE = { butterfly: ["butterfly", 3], firefly: ["glow", 5], fish: ["one-fish", 4] }, FOOT = { ripple: ["ring", 3], garden: ["", 7], stardust: ["star", 6] };
-  function many(id, n, c, e) { var h = "", i; for (i = 0; i < n; i++) h += "<i>" + pic(id || e + i % 2, 0) + "</i>"; return '<span class="' + c + '" aria-hidden="true">' + h + "</span>"; }
+  function many(id, n, c, e) { var h = "", i; for (i = 0; i < n; i++) h += "<i>" + (id ? pic(id, 0) : pic("plant" + e, i % 3)) + "</i>"; return '<span class="' + c + '" aria-hidden="true">' + h + "</span>"; }
   function mates() { var m = ONE[on.mate]; return m ? many(m[0], m[1], "mt mt-" + on.mate) : ""; }
   function steps(e) { var m = FOOT[on.step]; return m ? many(m[0], m[1], "sp sp-" + on.step, e) : ""; }
   function deco() { return S.filter(function (x) { return x[2] === "deco" && on[x[0]]; }).map(function (x) { return pic(x[0], 0, "dc " + x[0]); }).join(""); }
