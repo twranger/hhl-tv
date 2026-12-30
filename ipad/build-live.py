@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""由測試站的原始檔產生正式頁：hhl-tv/ipad/（iPad 書寵＋電視牆書寵相遇）。用法：python3 build-live.py 目的資料夾 版本號
+產生出來的檔案不要手動改；要改就改這裡或原始檔，再重新產生。"""
+import os, re, shutil, sys
+L = os.path.dirname(os.path.abspath(__file__)); O, VER = sys.argv[1], sys.argv[2]
+rd = lambda p: open(os.path.join(L, p), encoding='utf-8').read()
+HEAD = "// 這個檔案由 ipad-lab/build-live.py 產生，不要直接改\n"
+def wr(p, s): open(os.path.join(O, p), 'w', encoding='utf-8').write(s)
+def sub(s, pairs):
+    for a, b in pairs:
+        assert s.count(a) == 1, (s.count(a), a[:100]); s = s.replace(a, b)
+    return s
+os.makedirs(O + '/p', exist_ok=True)
+now = re.search(r'"(\?v=\d+)"', rd('world.js')).group(1); ver = lambda s: s.replace(now, '?v=' + VER)
+for f in os.listdir(L + '/pet/img'):
+    if re.match(r'^[a-z]{2,10}-[012]\.png$', f) and f not in ('shuizhi-1.png', 'shuizhi-2.png'): shutil.copy(f'{L}/pet/img/{f}', f'{O}/p/{f}')
+shutil.copy(L + '/day.jpg', O + '/day.jpg')
+for f in ('zxing.min.js', 'zxing-LICENSE.txt'): shutil.copy(f'{L}/live/{f}', f'{O}/{f}')
+wr('rig.js', HEAD + ver(rd('rig.js'))); wr('fx.js', HEAD + ver(rd('fx.js')))
+# ---- 條碼與相機：沿用 12-29 在實機修好的那一份 ----
+art = rd('art.js'); wr('bcode.js', HEAD + art[art.index('// 前鏡頭專用：讀借書證上的 CODE 128'):])
+pad = rd('pad.js'); a = pad.index('  var Scan = {'); scan = pad[a:pad.index('  // ---------- 跟櫃台配對', a)].replace('lab.cam', 'pad.cam')
+live = rd('live/pad.js'); assert live.count('  //SCAN//\n') == 1; wr('pad.js', HEAD + live.replace('  //SCAN//\n', scan))
+wr('pet.js', HEAD + sub(ver(rd('pet.js')), [('  if (location.hash === "#all") list(); else window.EGG.start();      // 預設從一顆蛋開始；網址加 #all 直接看八隻\n', '')]))
+# ---- 書寵：資料改由雲端給，按鈕先問過雲端 ----
+egg = ver(rd('egg.js'))
+i, j = egg.index('  function books() {'), egg.index('  function left(n, what)'); egg = egg[:i] + '  function books() { return ""; }\n' + egg[j:]
+i, j = egg.index('  function page(stage, h, body) {'), egg.index('  function start() {')
+egg = egg[:i] + '''  function page(stage, h, body) {
+    K().show('<div class="end">' + stage + '<div class="side"><h1 tabindex="-1">' + K().Z(h) + "</h1>" + body + '<button class="sub bye" data-a="bye">' + K().Z("換|ㄏㄨㄢˋ 下|ㄒㄧㄚˋ 一|ㄧˊ 位|ㄨㄟˋ") + "</button></div></div>");
+    K().on("#job", jobs);
+  }
+  // 雲端給的樣子：本數、九類、動物、買過的東西
+  function load(v) { V = v; C = v.c; tot = v.tot; base = v.tot - v.n; pet = v.p ? find(v.p) : null; st = v.s; elem = v.p ? v.e : null; M = v.m.map(function (o) { return { p: find(o.p), st: o.s, e: o.e }; }); job = v.job; window.SHOP.load(v.own, v.on, v.tot - v.coins); }
+''' + egg[j:]
+egg = sub(egg, [
+    ('NEED = [0, 10, 15]', 'NEED = [0, 30, 50]'), ('var TVOK = true;', 'var TVOK = false, V = null;'),
+    ('  function top() { return', '  function top() { return V ? V.e :'),
+    ('  function start() { reset(); eggPage(""); }', '  function start(v) { reset(); load(v); if (!pet) eggPage(""); else if (ready()) evolve(); else home(true); }'),
+    ('K().on(".knock button", function (b) { pet = find(b.getAttribute("data-i")); hatch(); });', 'K().on(".knock button", function (b) { window.PAD.act({ op: "hatch", p: b.getAttribute("data-i") }, hatch); });'),
+    ('  function change() {\n    if (lock) return; lock = true; var old = pet[0] + "-" + st, a = st; st++; skip = false;', '  function change() { if (!lock) window.PAD.act({ op: "evolve", s: st }, grow); }\n  function grow() {\n    if (lock) return; lock = true; var a = st - 1, old = pet[0] + "-" + a; skip = false;'),
+    ('  function fresh() { keep();', '  function fresh() { window.PAD.act({ op: "egg" }, function () { eggPage(""); }); }\n  function fresh0() { keep();'),
+    ('job = +b.getAttribute("data-j"); jobs(); });', 'window.PAD.act({ op: "job", j: +b.getAttribute("data-j") }, jobs); });'),
+    ('  window.EGG = { start: start,', '  window.EGG = { start: start, load: load, home: function () { if (pet) home(false); else eggPage(""); },')])
+# 商店、我的職業、我的書寵放一排；蛋的時候也看得到職業
+JB = '\'<button class="sub" id="job">\' + K().Z("職|ㄓˊ 業|ㄧㄝˋ") + "</button>"'
+egg = sub(egg, [('+ (TVOK ? \'<button class="sub" id="tv">\'', '+ ' + JB + ' + (TVOK ? \'<button class="sub" id="tv">\''),
+    ('(M.length ? \'<div class="bar"><button class="sub" id="mine">\'', '(tot ? \'<div class="bar">\' + ' + JB + ' + "</div>" : "") + (M.length ? \'<div class="bar"><button class="sub" id="mine">\'')])
+for w in ('測試版，不會記錄', '測試：假裝借書', 'window.api('): 
+    if w == 'window.api(': egg = re.sub(r'  function go\(b\) \{.*?\n(?=  function bars)', '  function go() {}\n', egg, flags=re.S)
+    assert w not in egg, w
+wr('egg.js', HEAD + egg)
+shop = ver(rd('shop.js'))
+i = shop.index('    P.on("[data-g]", function (b) {'); j = shop.index('\n', i)
+shop = shop[:i] + '''    P.on("[data-g]", function (b) { var x = S[+b.getAttribute("data-g")], y = window.pageYOffset; window.PAD.act(own[x[0]] ? { op: "wear", g: x[0], on: !using(x) } : { op: "buy", g: x[0] }, function () { g.shop(); window.scrollTo(0, y); var f = P.app.querySelector('[data-g="' + b.getAttribute("data-g") + '"]'); if (f) f.focus(); }); });''' + shop[j:]
+shop = sub(shop, [('  window.SHOP = { reset: reset,', '  window.SHOP = { reset: reset, load: function (o, w, s) { own = o; on = w; spent = s; },')])
+wr('shop.js', HEAD + shop)
+# ---- 頁面 ----
+css = re.search(r'<style>.*?</style>', rd('pet.html'), re.S).group(0)
+css = css.replace('</style>', '''
+.side .bye{margin-top:30px}
+.bar{display:flex;flex-wrap:wrap}.wait{pointer-events:none}.wait #app{opacity:.75}
+.stage.cam{background:#2c2632}.cam video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;-webkit-transform:scaleX(-1);transform:scaleX(-1)}.cam.back video{-webkit-transform:none;transform:none}
+.cam>i{position:absolute;left:9%;right:9%;top:30%;bottom:30%;border:5px solid var(--go);border-radius:16px;z-index:1}.cam .ph{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:26px;padding:24px;z-index:2}.cam .ph:not(:empty){background:#2c2632}.cam .ph>div{max-width:22em}.cam .why{font-size:20px;margin-top:16px}
+.scan .fact{margin-top:14px}.unp{margin-top:20px;font-weight:700;color:#9a3f1f}.mid{justify-content:center;text-align:center}.note p{font-size:26px;margin-top:14px;max-width:24em}
+#oops{position:fixed;left:50%;bottom:28px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:14px 28px;font-size:24px;font-weight:700;z-index:9}#oops[hidden]{display:none}
+@media (max-width:760px){.scan .stage{width:100%;flex:none;height:52vh}}
+</style>''')
+v = '?v=' + VER; tags = ''.join(f'<script src="{n}.js{v}"></script>' for n in ('bcode', 'rig', 'fx', 'pet', 'shop', 'egg', 'pad'))
+wr('index.html', '<!DOCTYPE html>\n<!-- 這個檔案由 ipad-lab/build-live.py 產生，不要直接改 -->\n<html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><title>我的書寵</title>\n<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="no">\n<link rel="icon" href="p/egg-0.png"><link rel="apple-touch-icon" href="p/shihu-0.png">\n' + css + '</head><body><div id="app"></div>\n<script src="zxing.min.js" async></script>' + tags + '</body></html>\n')
+# ---- 電視牆 ----
+w = ver(rd('world.js')); i = w.index('var CAST = ['); j = w.index('  var prev = 0, sum = 0', i)
+cast = re.search(r'var CAST = (\[\[.*?\]\]), q', w[i:j]).group(1)
+w = w[:i] + '''  // 正式版：外層的電視牆把今天的名單放在 HHLPETS；還沒有人的時候，由這幾隻陪大家（沒有牌子）
+  var CAST = ''' + cast + ''', out = null; try { out = window.parent !== window ? window.parent : null; } catch (e) {}
+  var q = ((out && out.HHLPETS) || []).slice(0, LIMIT), wait = 0.4; if (!q.length) q = CAST.slice(0, LIMIT).map(function (c) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: "" }; });
+''' + w[j:]
+w = sub(w, [('LIMIT = 8;', 'LIMIT = old ? 6 : 8;'), ('wait -= dt; ask += dt;', 'wait -= dt;'), (' if (ask > 5) { ask = 0; poll(); }', ''),
+    ('no.textContent = "這台電視的瀏覽器畫不出書寵"; return; }', 'no.textContent = "這台電視的瀏覽器畫不出書寵"; fail("webgl"); return; }'),
+    ('  function size() {', '  function fail(why) { try { if (window.parent !== window && window.parent.petsFail) window.parent.petsFail(why); } catch (e) {} }\n  function size() {'),
+    ('window.WORLD.fps = Math.round(cnt / sum);', 'window.WORLD.fps = Math.round(cnt / sum); if (window.WORLD.fps < 9 && wide <= 800) fail("fps" + window.WORLD.fps);'),
+    ('e.preventDefault(); location.reload();', 'e.preventDefault(); fail("lost");')])
+assert 'api' not in w.split('window.WORLD')[0][-400:]
+wr('world.js', HEAD + w)
+h = ver(rd('world.html')); h = sub(h, [(f'<script src="net.js{v}"></script>', ''), ('書寵相遇（電視牆測試版）', '書寵相遇')]); wr('world.html', h.replace('<!doctype html>', '<!doctype html><!-- 這個檔案由 ipad-lab/build-live.py 產生，不要直接改 -->', 1))
+print(sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(O) for f in fs) // 1024, 'KB')
