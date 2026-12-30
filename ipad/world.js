@@ -4,7 +4,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=1", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=2", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; fail("webgl"); return; }
   function fail(why) { try { if (window.parent !== window && window.parent.petsFail) window.parent.petsFail(why); } catch (e) {} }
@@ -35,7 +35,7 @@
   var FACE = { shihu: [1, 1, 1], meng: [1, 1, -1], pilu: [1, 1, -1], xiniu: [1, 1, 1], caoxiao: [1, -1, -1], bibi: [1, -1, -1], shuizhi: [1, 1, 1], lu: [1, 1, 1] }, AIR = {}, BIG = { xiniu: 1.12, lu: 1.18, meng: 0.84, shuizhi: 0.94 }, TALL = [0.2, 0.28, 0.35];
   var COL = { n: [0.96, 0.6, 0.6], h: [0.95, 0.5, 0.2], s: [0.42, 0.62, 0.92], a: [0.97, 0.76, 0.26] }, WHITE = [1, 1, 1], WARM = [1, 0.78, 0.2], LEAF = [0.55, 0.72, 0.28];
   // 走路方式：leg 四隻腳交替、hop 一跳一跳、roll 打滾、fly 在天上飛。大食蟹獴平常挺挺坐著，要走就換成走路的樣子
-  var WAY = { "meng-0": "roll", "caoxiao-0": "hop", "caoxiao-2": "hop", "bibi-0": "hop", "shuizhi-1": "hop", "pilu-1": "fly", "pilu-2": "fly" }, GO = { "meng-2": ["meng-1", 1.22] };
+  var WAY = { "meng-0": "roll", "caoxiao-0": "hop", "caoxiao-2": "fly", "bibi-0": "hop", "shuizhi-1": "hop", "pilu-1": "fly", "pilu-2": "fly" }, GO = { "meng-2": ["meng-1", 1.22] };
   // 有走路影片的，走路時改放影片拆出來的 24 格。box：在 480 座標裡的位置大小；cell：每格像素；go：走一輪前進幾個身長；sec：走一輪幾秒（照影片，腳才不會滑）
   var REEL = {
     "lu-2": { file: "luwalk-2", box: [45.6, 2.4, 371.2, 468.8], cell: [256, 323], go: 0.451, sec: 1.5 },
@@ -51,7 +51,14 @@
     "pilu-0": { file: "piluw-0", box: [4, 18.4, 468.8, 465.6], cell: [256, 254], go: 0.72, sec: 1.167 },
     "bibi-0": { file: "bibiw-0", box: [-39.2, 20.8, 535.2, 448.8], cell: [256, 215], go: 0.3, sec: 0.667 },
     "caoxiao-0": { file: "caoxiaow-0", box: [16.8, -20, 403.2, 491.2], cell: [256, 312], go: 0.75, sec: 1.333 },
-    "shuizhi-0": { file: "shuizhiw-0", box: [37.6, 7.2, 406.4, 486.4], cell: [256, 306], go: 0.72, sec: 1.375 }
+    "shuizhi-0": { file: "shuizhiw-0", box: [37.6, 7.2, 406.4, 486.4], cell: [256, 306], go: 0.72, sec: 1.375 },
+    "caoxiao-1": { file: "caoxiaow-1", box: [31.2, 15.8, 384, 465.6], cell: [256, 310], go: 1.009, sec: 2.042 },
+    "caoxiao-2": { file: "caoxiaow-2", box: [4, -15.2, 494.4, 524.8], cell: [256, 272], go: 1, sec: 1.167 },
+    "bibi-1": { file: "bibiw-1", box: [29.6, -5.4, 468.8, 481.6], cell: [256, 263], go: 0.485, sec: 1.208 },
+    "bibi-2": { file: "bibiw-2", box: [-4, 20.2, 476.8, 456], cell: [256, 245], go: 0.362, sec: 1.083 },
+    "pilu-1": { file: "piluw-1", box: [2.4, -48.8, 491.2, 489.6], cell: [256, 255], go: 1, sec: 1.292 },
+    "pilu-2": { file: "piluw-2", box: [-34.4, -7.2, 510.4, 519.2], cell: [256, 260], go: 1, sec: 1.583 },
+    "meng-1": { file: "mengw-1", box: [-47.3, 191, 574.5, 286], cell: [256, 127], go: 0.958, sec: 2.0 }
   };
   function cur(o) { return o.s2 && o.s === o.s2 ? GO[o.id][0] : o.id; }
   var pets = [], bloom = [], rings = [], motes = [], waves = [], T = 0, shapes = {}, LIMIT = old ? 6 : 8;
@@ -80,7 +87,7 @@
   function join(m) {
     if (m.p === "jing") return; if (m.p === "shuizhi") m.s = 0;      // 學生覺得怪的型態先不上場
     var id = m.p + "-" + m.s, air = !!(AIR[m.p] && AIR[m.p][m.s]), best = null, b = -1, k; for (k = 0; k < 14; k++) { var x = rnd(0.12, 0.88), y = air ? rnd(0.66, 0.78) : rnd(0.67, 0.93), d = 9; pets.forEach(function (o) { d = Math.min(d, Math.abs(o.x - x) + Math.abs(o.y - y)); }); if (d > b) { b = d; best = [x, y]; } }
-    var o = { id: id, m: m, x: best[0], y: best[1], air: air, tall: TALL[m.s] * (BIG[m.p] || 1), face: FACE[m.p][m.s], dir: Math.random() < 0.5 ? 1 : -1, turn: 1, ph: rnd(0, 9), t: 0, st: "in", hop: 9, cool: rnd(2, 8), step: 0, leg: 1, gone: 0, way: REEL[id] ? "leg" : WAY[id] || "leg", cyc: 0, wk: 0, roll: 0, blink: rnd(1, 4), z: air ? 0.13 : 0, s: null, age: 0, lx: 0 }; o.turn = o.dir; if (o.way === "fly") { o.fy = rnd(0.2, 0.36); o.fs = rnd(0.62, 0.85); o.x = o.dir > 0 ? -0.06 : 1.06; o.vy = 0; o.y = 0.64; o.gl = 0; } pets.push(o); aim(o); if (document.fonts && document.fonts.load) document.fonts.load("600 112px tagnum", "0").then(function () { card(o); }, function () { card(o); }); else card(o);
+    var o = { id: id, m: m, x: best[0], y: best[1], air: air, tall: TALL[m.s] * (BIG[m.p] || 1), face: FACE[m.p][m.s], dir: Math.random() < 0.5 ? 1 : -1, turn: 1, ph: rnd(0, 9), t: 0, st: "in", hop: 9, cool: rnd(2, 8), step: 0, leg: 1, gone: 0, way: REEL[id] && WAY[id] !== "fly" ? "leg" : WAY[id] || "leg", cyc: 0, wk: 0, roll: 0, blink: rnd(1, 4), z: air ? 0.13 : 0, s: null, age: 0, lx: 0 }; o.turn = o.dir; if (o.way === "fly") { o.fy = rnd(0.2, 0.36); o.fs = rnd(0.62, 0.85); o.x = o.dir > 0 ? -0.06 : 1.06; o.vy = 0; o.y = 0.64; o.gl = 0; } pets.push(o); aim(o); if (document.fonts && document.fonts.load) document.fonts.load("600 112px tagnum", "0").then(function () { card(o); }, function () { card(o); }); else card(o);
     if (GO[id]) shape(GO[id][0], function (s) { o.s2 = s; });
     shape(id, function (s) { o.s = o.s1 = s; o.t = 0; if (o.way === "fly") return; wave(o.x, o.y, COL[m.e], 0.4); ringOf(o.x, o.y, [m.e], 0.07 + o.tall * 0.15, 9); });
     while (pets.filter(function (p) { return p.st !== "out"; }).length > LIMIT) { var f = pets.filter(function (p) { return p.st !== "out" && p !== o; })[0]; f.st = "out"; f.t = 0; }
@@ -110,8 +117,10 @@
   }
   // 飛：橫越天空，拍幾下、滑一段，高低起伏；飛出畫面再換一個高度回來
   function fly(o, dt) {
-    var sp = 0.075 * o.fs; o.gl -= dt; if (o.gl < -rnd(2.2, 3.4)) o.gl = rnd(1.6, 2.8); var tv = (o.gl > 0 ? 0.012 : -0.011) + 0.012 * Math.sin(o.age * 0.7 + o.ph * 0.1); if (o.fy < 0.16) tv = 0.02; if (o.fy > 0.42) tv = -0.024; o.vy += (tv - o.vy) * Math.min(1, dt * 1.4); o.fy += o.vy * dt; o.x += o.dir * sp * dt * (o.gl > 0 ? 1.15 : 1); o.flap = (o.flap || 0) + dt * (o.gl > 0 ? 0 : 6.4); o.fk = (o.fk === undefined ? 1 : o.fk); var want = o.gl > 0 ? 0.86 + 0.03 * Math.sin(o.age * 3) : 0.42 + 0.6 * Math.cos(o.flap); o.fk += (want - o.fk) * Math.min(1, dt * 12);
-    if (o.x > 1.12 || o.x < -0.12) { if (o.st === "out") return; o.dir = o.x > 0.5 ? -1 : 1; o.turn = o.dir; o.fy = rnd(0.18, 0.38); o.fs = rnd(0.55, 0.95); }
+    var sp = 0.075 * o.fs; if (REEL[o.id]) { var fz = o.cyc - Math.floor(o.cyc); if (!(o.gl > 0 && fz < 0.05)) o.cyc += dt / REEL[o.id].sec; }      // 滑翔時停在翅膀張開那一格
+     o.gl -= dt; if (o.gl < -rnd(2.2, 3.4)) o.gl = rnd(1.6, 2.8); var tv = (o.gl > 0 ? 0.012 : -0.011) + 0.012 * Math.sin(o.age * 0.7 + o.ph * 0.1); pets.forEach(function (p) { if (p === o || p.way !== "fly" || !p.s) return; var dx = p.x - o.x, dy = o.fy - p.fy; if (Math.abs(dx) > 0.24 || Math.abs(dy) > 0.24) return; if (p.dir === o.dir && dx * o.dir > 0) sp *= 0.35; tv += (dy > 0 || dy === 0 && o.ph > p.ph ? 1 : -1) * 0.035; });      // 兩隻飛的不要疊在一起：後面的慢一點，上下錯開
+    if (o.fy < 0.16) tv = 0.02; if (o.fy > 0.42) tv = -0.024; o.vy += (tv - o.vy) * Math.min(1, dt * 1.4); o.fy += o.vy * dt; o.x += o.dir * sp * dt * (o.gl > 0 ? 1.15 : 1); o.flap = (o.flap || 0) + dt * (o.gl > 0 ? 0 : 6.4); o.fk = (o.fk === undefined ? 1 : o.fk); var want = o.gl > 0 ? 0.86 + 0.03 * Math.sin(o.age * 3) : 0.42 + 0.6 * Math.cos(o.flap); o.fk += (want - o.fk) * Math.min(1, dt * 12);
+    if (o.x > 1.12 || o.x < -0.12) { if (o.st === "out") return; o.dir = o.x > 0.5 ? -1 : 1; o.turn = o.dir; o.fy = pets.some(function (p) { return p !== o && p.way === "fly" && p.fy < 0.29; }) ? rnd(0.36, 0.41) : rnd(0.17, 0.24); o.fs = rnd(0.55, 0.95); }
   }
   function move(o, dt, e, s, f) {
     if (o.st === "in") { o.gone = 1 - Math.min(1, o.t / 1.6); if (o.t > 2) { o.st = "walk"; o.t = 0; } }
@@ -144,10 +153,10 @@
       else { var way = -si > 0 ? 1 : -1; spr(C.fish, x, y, S * 0.17 * way * (k % 2 && 0 ? -1 : 1), S * 0.17 * (0.94 + 0.06 * Math.sin(T * 9 + k)), 0.1 * Math.sin(T * 5 + k) * way, WHITE, al, false); } } }
   var MB = new Float32Array(23 * 23 * 8);
   function reel(o, X, Y, S, al) {
-    var q = REEL[cur(o)], b = q.box, c = q.cell, f = Math.floor((o.cyc - Math.floor(o.cyc)) * 24) % 24, z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * o.face * z, x0 = X + (b[0] - 240) * w, x1 = x0 + b[2] * w, y0 = Y + (b[1] - 468) * z, y1 = y0 + b[3] * z, u0 = (f % 8 * 256 + 1.5) / 2048, v0 = (Math.floor(f / 8) * 341 + 1.5) / 1024, u1 = u0 + (c[0] - 3) / 2048, v1 = v0 + (c[1] - 3) / 1024;
+    var q = REEL[cur(o)], b = q.box, c = q.cell, f = Math.floor((o.cyc - Math.floor(o.cyc)) * 24) % 24, z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * z, x0 = X + (b[0] - 240) * w, x1 = x0 + b[2] * w, y0 = Y + (b[1] - 468) * z, y1 = y0 + b[3] * z, u0 = (f % 8 * 256 + 1.5) / 2048, v0 = (Math.floor(f / 8) * 341 + 1.5) / 1024, u1 = u0 + (c[0] - 3) / 2048, v1 = v0 + (c[1] - 3) / 1024;
     flush(); F.set([x0, y0, u0, v0, al, al, al, al, x1, y0, u1, v0, al, al, al, al, x0, y1, u0, v1, al, al, al, al, x1, y1, u1, v1, al, al, al, al]); n = 1; now = o.s.reel; flush(); now = AT; }
   function mesh(o, X, Y, S, rot, al) {
-    if (o.s.reel && o.wk > 0.35 && o.st === "walk") { reel(o, X, Y, S, al); return; }
+    if (o.s.reel && (o.way === "fly" || o.wk > 0.35 && o.st === "walk")) { reel(o, X, Y, S, al); return; }
     var k = o.s.k, sn = Math.sin(rot), cs = Math.cos(rot), z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * o.face * z, eye = o.blink < 0 ? 0.5 : 0;
     function put(B, p, u, K, u0, v0, uw, vh) { for (var j = 0, q = 0; j < K; j++) { var x = (p[j * 2] - 240) * w, y = (p[j * 2 + 1] - 468) * z; B[q++] = X + x * cs - y * sn; B[q++] = Y + x * sn + y * cs; B[q++] = u0 + u[j * 2] * uw; B[q++] = v0 + u[j * 2 + 1] * vh; B[q++] = al; B[q++] = al; B[q++] = al; B[q++] = al; } }
     function out(B, ib2, n2) { gl.bufferData(gl.ARRAY_BUFFER, B, gl.STREAM_DRAW); ptr(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib2); gl.drawElements(gl.TRIANGLES, n2, gl.UNSIGNED_SHORT, 0); }
