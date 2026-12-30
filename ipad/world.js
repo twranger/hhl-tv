@@ -3,7 +3,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=25", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=26", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; return; }
   function size() { var a = window.innerHeight / window.innerWidth; W = cv.width = wide; H = cv.height = Math.round(wide * a); gl.viewport(0, 0, W, H); }
@@ -35,7 +35,9 @@
   // 走路方式：leg 四隻腳交替、hop 一跳一跳、roll 打滾、fly 在天上飛。大食蟹獴平常挺挺坐著，要走就換成走路的樣子
   var WAY = { "meng-0": "roll", "caoxiao-0": "hop", "caoxiao-2": "hop", "bibi-0": "hop", "shuizhi-1": "hop", "pilu-1": "fly", "pilu-2": "fly" }, GO = { "meng-2": ["meng-1", 1.22] };
   // 有走路影片的，走路時改放影片拆出來的 24 格（一個步伐）。box：在 480 座標裡的位置大小；cell：每格像素；go：走一輪前進幾個身長
-  var REEL = { "lu-2": { file: "luwalk-2", box: [45.6, 2.4, 371.2, 468.8], cell: [256, 323], go: 0.451 } };
+  var REEL = { "lu-2": { file: "luwalk-2", box: [45.6, 2.4, 371.2, 468.8], cell: [256, 323], go: 0.451 },
+    "shihu-0": { file: "shihuw-0", box: [-47.2, 5.6, 523.2, 468.8], cell: [256, 229], go: 0.463 }, "shihu-1": { file: "shihuw-1", box: [-53.6, -2.4, 485.6, 473.6], cell: [256, 250], go: 0.398 } };
+  function cur(o) { return o.s2 && o.s === o.s2 ? GO[o.id][0] : o.id; }
   var pets = [], bloom = [], rings = [], motes = [], waves = [], T = 0, shapes = {}, LIMIT = 8;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function depth(y) { return 0.5 + (y - 0.5) * 1.55; }                          // 越靠近螢幕下緣越大
@@ -84,7 +86,7 @@
   }
   // 走了多遠，腳就跨多少步：腳踩在地上時不會滑
   function go(o, dx, dy, dt, s) {
-    var D = Math.sqrt(dx * dx + dy * dy * 0.4), S = o.tall * s * H, L = o.s.k.legs; if (o.way === "leg" && L) { if (o.s.reel) o.cyc += D / (REEL[o.id].go * S); else { var k = S / 480 * (o.s === o.s2 ? GO[o.id][1] : 1); o.cyc += D / (2 * L.A * k / 0.6); } }
+    var D = Math.sqrt(dx * dx + dy * dy * 0.4), S = o.tall * s * H, L = o.s.k.legs; if (o.way === "leg" && L) { if (o.s.reel) o.cyc += D / (REEL[cur(o)].go * S); else { var k = S / 480 * (o.s === o.s2 ? GO[o.id][1] : 1); o.cyc += D / (2 * L.A * k / 0.6); } }
     else if (o.way === "hop") o.cyc += dt * (o.wk > 0.3 || o.cyc % 1 > 0.05 ? 1.5 : 0); else if (o.way === "roll") { if (D > 0.2 * dt * 60 * 0.1) o.roll += D / (S * 0.4) * o.dir; else { var full = Math.round(o.roll / 6.2832) * 6.2832; o.roll += (full - o.roll) * Math.min(1, dt * 4); } }
     if (o.s2) { o.s = o.wk > 0.45 ? o.s2 : o.s1; var fid = o.s === o.s2 ? GO[o.id][0] : o.id; o.face = FACE[fid.split("-")[0]][+fid.slice(-1)]; }      // 換一張圖，面向也要跟著換，不然會倒退走
   }
@@ -124,7 +126,7 @@
       else { var way = -si > 0 ? 1 : -1; spr(C.fish, x, y, S * 0.17 * way * (k % 2 && 0 ? -1 : 1), S * 0.17 * (0.94 + 0.06 * Math.sin(T * 9 + k)), 0.1 * Math.sin(T * 5 + k) * way, WHITE, al, false); } } }
   var MB = new Float32Array(23 * 23 * 8);
   function reel(o, X, Y, S, al) {
-    var q = REEL[o.id], b = q.box, c = q.cell, f = Math.floor((o.cyc - Math.floor(o.cyc)) * 24) % 24, z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * o.face * z, x0 = X + (b[0] - 240) * w, x1 = x0 + b[2] * w, y0 = Y + (b[1] - 468) * z, y1 = y0 + b[3] * z, u0 = (f % 8 * 256 + 1.5) / 2048, v0 = (Math.floor(f / 8) * 341 + 1.5) / 1024, u1 = u0 + (c[0] - 3) / 2048, v1 = v0 + (c[1] - 3) / 1024;
+    var q = REEL[cur(o)], b = q.box, c = q.cell, f = Math.floor((o.cyc - Math.floor(o.cyc)) * 24) % 24, z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * o.face * z, x0 = X + (b[0] - 240) * w, x1 = x0 + b[2] * w, y0 = Y + (b[1] - 468) * z, y1 = y0 + b[3] * z, u0 = (f % 8 * 256 + 1.5) / 2048, v0 = (Math.floor(f / 8) * 341 + 1.5) / 1024, u1 = u0 + (c[0] - 3) / 2048, v1 = v0 + (c[1] - 3) / 1024;
     flush(); F.set([x0, y0, u0, v0, al, al, al, al, x1, y0, u1, v0, al, al, al, al, x0, y1, u0, v1, al, al, al, al, x1, y1, u1, v1, al, al, al, al]); n = 1; now = o.s.reel; flush(); now = AT; }
   function mesh(o, X, Y, S, rot, al) {
     if (o.s.reel && o.wk > 0.35 && o.st === "walk") { reel(o, X, Y, S, al); return; }
@@ -184,7 +186,7 @@
   // ---- 開場、從 iPad 送來的、畫面太慢就自動降低解析度 ----
   size(); window.addEventListener("resize", size);
   // 沒有人來的時候，先由這幾隻陪大家
-var CAST = [["lu", 2, "n", "", "garden"], ["shihu", 0, "n", "butterfly", ""], ["caoxiao", 0, "s", "", "garden"], ["meng", 2, "h", "", "ripple"], ["xiniu", 1, "a", "", ""], ["pilu", 2, "s", "", ""], ["lu", 0, "a", "butterfly", "stardust"]], q = CAST.map(function (c, k) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: ["61191", "10394", "20597", "50892", "30695", "40293", "11096"][k] }; });
+var CAST = [["lu", 2, "n", "", "garden"], ["shihu", 0, "n", "butterfly", ""], ["caoxiao", 0, "s", "", "garden"], ["meng", 2, "h", "", "ripple"], ["xiniu", 1, "a", "", ""], ["pilu", 2, "s", "", ""], ["lu", 0, "a", "butterfly", "stardust"], ["shihu", 1, "h", "", ""]], q = CAST.map(function (c, k) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: ["61191", "10394", "20597", "50892", "30695", "40293", "11096", "41593"][k] }; });
   var seen = 0, wait = 0.4, ask = 0; function poll() { if (window.api) window.api({ op: "world", after: seen }, function (r) { if (r && r.ok) { if (seen === 0 && r.l.length) q = q.slice(0, Math.max(0, LIMIT - r.l.length)); seen = Math.max(seen, r.n); q = q.concat(r.l); } }); }
   poll();
   var prev = 0, sum = 0, cnt = 0, warm = 0, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
