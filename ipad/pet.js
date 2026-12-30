@@ -1,7 +1,7 @@
 // 書寵（測試版）：八隻動物、三個型態、看牠動、看櫃台大小。只用 ES5（iOS 12）。不需要掃證，也不記錄任何資料。
 (function () {
   "use strict";
-  var app = document.getElementById("app"), V = "?v=20";
+  var app = document.getElementById("app"), V = "?v=21";
   // 12-30 學生覺得抹香鯨、水雉的蝴蝶翅膀、食蟹獴的蟹螯很怪：抹香鯨換成梅花鹿、食蟹獴重畫好了（牠吃螃蟹，不能畫成跟螃蟹做朋友），水雉先只留幼年，等重畫。HOLD＝長大的樣子還沒好
   // 名字（注音）、三個型態會不會浮著（幼年 成長 完全體）、完全體往哪邊衝、一句介紹（介紹裡的事實 12-29 查過）、成長與完全體的名字
   var P = [
@@ -21,7 +21,7 @@
       "沉|ㄔㄣˊ 睡|ㄕㄨㄟˋ 之|ㄓ 羽|ㄩˇ", "凌|ㄌㄧㄥˊ 波|ㄅㄛ 鳳|ㄈㄥˋ 蝶|ㄉㄧㄝˊ"],
     ["meng", "食|ㄕˊ 蟹|ㄒㄧㄝˋ 獴|ㄇㄥˇ", "000", -1, "愛吃螃蟹，鼻子紅紅的，毛像蓑衣。",
       "溪|ㄒㄧ 邊|ㄅㄧㄢ 獵|ㄌㄧㄝˋ 手|ㄕㄡˇ", "蓑|ㄙㄨㄛ 衣|ㄧ 俠|ㄒㄧㄚˊ 客|ㄎㄜˋ"]
-  ], HOLD = { shuizhi: 1 }, AGE = ["幼|ㄧㄡˋ 年|ㄋㄧㄢˊ", "成|ㄔㄥˊ 長|ㄓㄤˇ", "完|ㄨㄢˊ 全|ㄑㄩㄢˊ 體|ㄊㄧˇ"];
+  ], HOLD = { shuizhi: 1, xiniu: 1 }, AGE = ["幼|ㄧㄡˋ 年|ㄋㄧㄢˊ", "成|ㄔㄥˊ 長|ㄓㄤˇ", "完|ㄨㄢˊ 全|ㄑㄩㄢˊ 體|ㄊㄧˇ"];
   function zh(s) { var t = (s.match(/[ˊˇˋ]/) || [""])[0], l = /˙/.test(s) ? ["˙"] : []; s.replace(/[ˊˇˋ˙]/g, "").split("").forEach(function (c) { l.push(c === "ㄧ" ? "一" : c); });
     return '<i aria-hidden="true">' + l.map(function (c, i) { return "<s" + (c === "˙" ? ' class="d"' : "") + ">" + c + (t && i === l.length - 1 ? "<u>" + t + "</u>" : "") + "</s>"; }).join("") + "</i>"; }
   function Z(s) { return s.split(" ").map(function (w) { var a = w.split("|"); return a[1] ? '<span class="zy">' + a[0] + zh(a[1]) + "</span>" : a[0]; }).join(""); }

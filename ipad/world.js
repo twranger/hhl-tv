@@ -3,7 +3,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=20", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=21", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; return; }
   function size() { var a = window.innerHeight / window.innerWidth; W = cv.width = wide; H = cv.height = Math.round(wide * a); gl.viewport(0, 0, W, H); }
@@ -52,7 +52,7 @@
   }
   function drop(id) { var s = shapes[id]; if (s && --s.use <= 0) { if (s.ready) { gl.deleteTexture(s.a); gl.deleteTexture(s.b); gl.deleteBuffer(s.ib); } delete shapes[id]; } }
   function join(m) {
-    if (m.p === "jing") return; if (m.p === "shuizhi") m.s = 0;      // 學生覺得怪的型態先不上場
+    if (m.p === "jing") return; if (m.p === "shuizhi" || m.p === "xiniu") m.s = 0;      // 學生覺得怪的型態先不上場
     var id = m.p + "-" + m.s, air = !!(AIR[m.p] && AIR[m.p][m.s]), best = null, b = -1, k; for (k = 0; k < 14; k++) { var x = rnd(0.12, 0.88), y = air ? rnd(0.66, 0.78) : rnd(0.67, 0.93), d = 9; pets.forEach(function (o) { d = Math.min(d, Math.abs(o.x - x) + Math.abs(o.y - y)); }); if (d > b) { b = d; best = [x, y]; } }
     var o = { id: id, m: m, x: best[0], y: best[1], air: air, tall: TALL[m.s] * (BIG[m.p] || 1), face: FACE[m.p][m.s], dir: Math.random() < 0.5 ? 1 : -1, turn: 1, ph: rnd(0, 9), t: 0, st: "in", hop: 9, cool: rnd(2, 8), step: 0, leg: 1, gone: 0, blink: rnd(1, 4), z: air ? 0.13 : 0, s: null, age: 0, lx: 0 }; o.turn = o.dir; pets.push(o); aim(o); if (document.fonts && document.fonts.load) document.fonts.load("600 112px tagnum", "0").then(function () { card(o); }, function () { card(o); }); else card(o);
     shape(id, function (s) { o.s = s; o.t = 0; wave(o.x, o.y, COL[m.e], 0.4); ringOf(o.x, o.y, [m.e], 0.07 + o.tall * 0.15, 9); });
@@ -150,7 +150,7 @@
   // ---- 開場、從 iPad 送來的、畫面太慢就自動降低解析度 ----
   size(); window.addEventListener("resize", size);
   // 沒有人來的時候，先由這幾隻陪大家
-var CAST = [["lu", 2, "n", "", "garden"], ["shihu", 0, "n", "butterfly", ""], ["caoxiao", 0, "s", "", "garden"], ["meng", 2, "h", "", "ripple"], ["xiniu", 0, "a", "", ""], ["pilu", 2, "s", "", ""], ["lu", 0, "a", "butterfly", "stardust"]], q = CAST.map(function (c, k) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: ["61191", "10394", "20597", "50892", "30695", "40293", "11096"][k] }; });
+var CAST = [["lu", 2, "n", "", "garden"], ["shihu", 0, "n", "butterfly", ""], ["caoxiao", 0, "s", "", "garden"], ["meng", 2, "h", "", "ripple"], ["bibi", 0, "a", "", ""], ["pilu", 2, "s", "", ""], ["lu", 0, "a", "butterfly", "stardust"]], q = CAST.map(function (c, k) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: ["61191", "10394", "20597", "50892", "30695", "40293", "11096"][k] }; });
   var seen = 0, wait = 0.4, ask = 0; function poll() { if (window.api) window.api({ op: "world", after: seen }, function (r) { if (r && r.ok) { if (seen === 0 && r.l.length) q = q.slice(0, Math.max(0, LIMIT - r.l.length)); seen = Math.max(seen, r.n); q = q.concat(r.l); } }); }
   poll();
   var prev = 0, sum = 0, cnt = 0, warm = 0, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
