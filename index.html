@@ -65,6 +65,13 @@
       font-size: 44px; background: linear-gradient(135deg, #263238, #1565c0);
     }
 
+    /* 書寵相遇（12-30）：畫面停在跑馬燈上緣，紙牌才不會被蓋住 */
+    .slide-pets { background: #7f9a52; }
+    .slide-pets iframe { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% - 74px); border: 0; }
+    #pairBox { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 60; background: #10202b; color: #fff; text-align: center; box-sizing: border-box; padding-top: 17vh; font-size: 44px; line-height: 1.6; }
+    #pairBox b { display: block; font-size: 220px; line-height: 1.25; letter-spacing: .08em; color: #F2C14E; }
+    #pairBox small { font-size: 34px; color: #C9D6DD; }
+
     /* ❄️ 冷氣通知 */
     .slide-ac {
       background: linear-gradient(135deg, #002b5e 0%, #000212 100%);
@@ -768,9 +775,88 @@
       for (i = 0; i < slides.length; i++) if (slides[i].type === 'qyp-tower') { slides.splice(i + 1, 0, { type: 'qyp-frames', title: '閱讀外框', subtitle: '', duration: 18 }, { type: 'qyp-wings', title: '翅膀', subtitle: '', duration: 16 }); return; }
       if (slides.length) slides.push({ type: 'qyp-frames', title: '閱讀外框', subtitle: '', duration: 18 }, { type: 'qyp-wings', title: '翅膀', subtitle: '', duration: 16 });
     }
+    // ===== 書寵相遇（12-30 老師定案）：配對過的電視才有這一頁，沒配對的跟以前完全一樣 =====
+    // 名單是「班級座號＋書寵的樣子」，沒有姓名；只放在這一頁的記憶體，不存進電視。雲端每天放學後刪掉。
+    // 配對：電視開 tv.twranger.com/#pair，把畫面上的六位數輸入後台的「電視配對」。每台做一次。
+    var PET_API = 'https://qy-counter-sync.yhzkiki-2c6.workers.dev/api/tv', PET_SEC = 45, PET_SHOW = 8;
+    var petKey = '', petOn = false, petOff = false, petList = [], petAt = 0;
+    try { petKey = localStorage.getItem('hhl_tvkey') || ''; petOn = !!petKey && localStorage.getItem('hhl_tvok') === '1'; } catch (e) {}
+    function petDay() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+    try { petOff = localStorage.getItem('hhl_petoff') === petDay(); } catch (e) {}
+    window.HHLPETS = [];
+    function petCall(op, cb) {
+      var x = new XMLHttpRequest(), done = false;
+      function end(o, st) { if (!done) { done = true; cb(o || {}, st); } }
+      x.open('POST', PET_API, true);
+      x.setRequestHeader('Content-Type', 'application/json');
+      x.setRequestHeader('x-qyp-tv', petKey);
+      x.timeout = 9000;
+      x.onload = function () { var o = null; try { o = JSON.parse(x.responseText); } catch (e) {} end(o, x.status); };
+      x.onerror = x.ontimeout = function () { end(null, 0); };
+      x.send(JSON.stringify({ op: op }));
+    }
+    function petLoad() {
+      if (!petOn) return;
+      petCall('list', function (o, st) {
+        if (o.ok) { petList = o.l || []; return; }
+        if (st === 401) { petOn = false; petList = []; window.HHLPETS = []; try { localStorage.removeItem('hhl_tvok'); } catch (e) {} refreshSlides(); }   // 後台取消配對：這一頁收起來
+      });
+    }
+    // 每輪換一批，今天來過的同學都有機會出現
+    function petTurn() {
+      var n = petList.length, i, a = [];
+      if (petAt >= n) petAt = 0;
+      for (i = 0; i < Math.min(n, PET_SHOW); i++) a.push(petList[(petAt + i) % n]);
+      petAt += PET_SHOW;
+      window.HHLPETS = a;
+    }
+    // 這台電視畫不動：今天就不再排這一頁，馬上換下一張，並記到試算表
+    window.petsFail = function (why) {
+      if (petOff) return;
+      petOff = true;
+      tvLog('書寵相遇畫不動（' + why + '），先不播');
+      try { localStorage.setItem('hhl_petoff', petDay()); } catch (e) {}
+      setTimeout(function () { var here = activeEl && /slide-pets/.test(activeEl.className); refreshSlides(); if (here) play(); }, 0);
+    };
+    function addPets() {
+      if (!petOn || petOff || !slides.length) return;
+      var i, at = slides.length, it = { type: 'qyp-pets', title: '書寵相遇', subtitle: '', duration: PET_SEC };
+      for (i = 0; i < slides.length; i++) if (slides[i].type === 'qyp-tower') at = i + 1;
+      slides.splice(at, 0, it);
+    }
+    function petPair() {
+      var box = document.createElement('div'), hex = '', a, i;
+      box.id = 'pairBox';
+      $('screen').appendChild(box);
+      function say(big, t) { box.innerHTML = '這台電視的配對碼<b>' + big + '</b>' + t; }
+      if (!petKey) {
+        a = new Uint8Array(20);
+        (window.crypto || window.msCrypto).getRandomValues(a);
+        for (i = 0; i < 20; i++) hex += ('0' + a[i].toString(16)).slice(-2);
+        petKey = hex;
+        try { localStorage.setItem('hhl_tvkey', petKey); } catch (e) { say('', '這台電視不能存設定，沒辦法配對'); return; }
+      }
+      say('', '正在拿號碼');
+      (function ask() {
+        petCall('pair', function (o) {
+          if (o.paired) {
+            petOn = true;
+            try { localStorage.setItem('hhl_tvok', '1'); } catch (e) {}
+            box.innerHTML = '<div style="padding-top:20vh;font-size:80px;font-weight:700">配對好了</div>';
+            petLoad();
+            setTimeout(function () { box.parentNode.removeChild(box); location.hash = ''; refreshSlides(); }, 4000);
+            return;
+          }
+          if (o.code) say(o.code, '用電腦登入圖書室後台，打開「電視配對」，輸入這六個數字<br><small>smart.twranger.com/admin/tvpair</small>');
+          else say('', o.error ? escapeHtml(o.error) : '網路沒有接上，正在重試');
+          setTimeout(ask, 5000);
+        });
+      })();
+    }
     function refreshSlides() {
       buildSlides();
       addLadder();
+      addPets();
       var sig = JSON.stringify(slides);
       if (sig === lastSlidesSig) return;
       lastSlidesSig = sig;
@@ -873,6 +959,7 @@
 
       // 櫃台加強的電視牆投影片（2026-12-18）
       if (item.type === 'qyp-lights' && item.wall) { return renderLights(item.wall); }
+      if (item.type === 'qyp-pets') { return '<div class="slide slide-pets"><iframe title="書寵相遇" scrolling="no"></iframe></div>'; }
       if (item.type === 'qyp-frames') { return renderLadder(); }
       if (item.type === 'qyp-wings') { return renderWings(); }
       if (item.type === 'qyp-tower' && item.wall) { return renderTower(item.wall); }
@@ -1308,6 +1395,7 @@
       holder.innerHTML = slideHtml[current];
       var el = holder.firstChild;
       box.appendChild(el);   // #player 一直留在 #slides 最底層
+      if (slides[current].type === 'qyp-pets') { petTurn(); el.querySelector('iframe').src = 'ipad/world.html?v=1'; }
       void el.offsetWidth;                 // 讓淡入動畫生效
       el.className += ' active';
 
@@ -1596,6 +1684,9 @@
         }
       } catch (e) {}
     })();
+    petLoad();
+    setInterval(petLoad, 60 * 1000);
+    if (location.hash === '#pair') petPair();
     loadData();
     setInterval(loadData, 60 * 1000);
     setTimeout(function () { releasePlayer(); location.reload(); }, 60 * 60 * 1000);
