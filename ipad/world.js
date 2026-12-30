@@ -3,7 +3,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=27", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=28", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; return; }
   function size() { var a = window.innerHeight / window.innerWidth; W = cv.width = wide; H = cv.height = Math.round(wide * a); gl.viewport(0, 0, W, H); }
@@ -25,9 +25,9 @@
     for (q = 0; q < 4; q++) { X = (q % 2 - 0.5) * w; Y = ((q > 1 ? 1 : 0) - 0.5) * h; F[o++] = x + X * k - Y * s; F[o++] = y + X * s + Y * k; F[o++] = u + (q % 2) * e; F[o++] = v + (q > 1 ? e : 0); F[o++] = r; F[o++] = g; F[o++] = b; F[o++] = A; }
   }
   // ---- 背景是一張圖；植物十二張拼進同一張貼圖（前四格留給程式畫的小圖案） ----
-  var BG = null, KEY = { n: 0, h: 1, s: 2, a: 3 }; (function () { var m = new Image(); m.onload = function () { var c = document.createElement("canvas"); c.width = old ? 1280 : 1920; c.height = c.width * 9 / 16; c.getContext("2d").drawImage(m, 0, 0, c.width, c.height); BG = tex(c, false); }; m.src = "day.jpg" + V; })();
+  var BG = null, KEY = { n: 0, h: 1, s: 2, a: 3 }; (function () { var m = new Image(); m.onload = function () { var c = document.createElement("canvas"); c.width = old ? 1280 : 1920; c.height = c.width * 9 / 16; c.getContext("2d").drawImage(m, 0, 0, c.width, c.height); BG = tex(c, false); }; pic(m, "day.jpg" + V); })();
   var SLOT = [2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], ready = false;
-  (function () { var c = document.createElement("canvas"), g = c.getContext("2d"), left = 12; c.width = c.height = 1024; g.drawImage(FX.atlas(), 0, 0); ["n", "h", "s", "a"].forEach(function (e) { [0, 1, 2].forEach(function (k) { var m = new Image(); m.onload = function () { var q = SLOT[KEY[e] * 3 + k]; g.drawImage(m, q % 4 * 256, Math.floor(q / 4) * 256, 256, 256); if (!--left) { AT = now = tex(c, true); ready = true; } }; m.src = "p/plant" + e + "-" + k + ".png" + V; }); }); })();
+  (function () { var c = document.createElement("canvas"), g = c.getContext("2d"), left = 12; c.width = c.height = 1024; g.drawImage(FX.atlas(), 0, 0); ["n", "h", "s", "a"].forEach(function (e) { [0, 1, 2].forEach(function (k) { var m = new Image(); m.onload = function () { var q = SLOT[KEY[e] * 3 + k]; g.drawImage(m, q % 4 * 256, Math.floor(q / 4) * 256, 256, 256); if (!--left) { AT = now = tex(c, true); ready = true; } }; pic(m, "p/plant" + e + "-" + k + ".png" + V); }); }); })();
   // ---- 大家 ----
   // 圖裡的動物本來面向哪邊（1 右、-1 左）、哪些型態浮著、每種的大小
   var FACE = { shihu: [1, 1, 1], meng: [1, 1, -1], pilu: [1, 1, -1], xiniu: [1, 1, 1], caoxiao: [1, -1, -1], bibi: [1, -1, -1], shuizhi: [1, 1, 1], lu: [1, 1, 1] }, AIR = {}, BIG = { xiniu: 1.12, lu: 1.18, meng: 0.84, shuizhi: 0.94 }, TALL = [0.2, 0.28, 0.35];
@@ -55,9 +55,11 @@
   var pets = [], bloom = [], rings = [], motes = [], waves = [], T = 0, shapes = {}, LIMIT = 8;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function depth(y) { return 0.5 + (y - 0.5) * 1.55; }                          // 越靠近螢幕下緣越大
-  function shape(id, ok) { var s = shapes[id]; if (s) { s.use++; if (s.ready) ok(s); else s.wait.push(ok); return; } s = shapes[id] = { use: 1, wait: [ok], ready: false }; if (REEL[id]) { var rm = new Image(); rm.onload = function () { if (shapes[id] === s) s.reel = tex(rm, true); }; rm.src = "p/" + REEL[id].file + ".png" + V; } var m = new Image(); m.onload = function () { if (shapes[id] !== s) return; s.k = RIG.skin(id, 22, FACE[id.split("-")[0]][+id.slice(-1)]); s.c = crown(RIG.shut(m, "-"), id); s.r = bounds(RIG.shut(m, "-")); var A0 = RIG.shut(m, "-"), B0 = RIG.shut(m, id), LL = RIG.cut([A0, B0], s.k.legs), at = document.createElement("canvas"), ag = at.getContext("2d"); at.width = at.height = 1024; ag.drawImage(A0, 0, 0); ag.drawImage(B0, 512, 0);
+  // 載圖：沒抓到就隔幾秒再抓，最多五次（電視整天開著，網路偶爾會閃一下）
+  function pic(m, u) { var k = 0; m.onerror = function () { if (++k <= 5) setTimeout(function () { m.src = u + "&r=" + k; }, k * 3000); }; m.src = u; }
+  function shape(id, ok) { var s = shapes[id]; if (s) { s.use++; if (s.ready) ok(s); else s.wait.push(ok); return; } s = shapes[id] = { use: 1, wait: [ok], ready: false }; if (REEL[id]) { var rm = new Image(); rm.onload = function () { if (shapes[id] === s) s.reel = tex(rm, true); }; pic(rm, "p/" + REEL[id].file + ".png" + V); } var m = new Image(); m.onload = function () { if (shapes[id] !== s) return; s.k = RIG.skin(id, 22, FACE[id.split("-")[0]][+id.slice(-1)]); s.c = crown(RIG.shut(m, "-"), id); s.r = bounds(RIG.shut(m, "-")); var A0 = RIG.shut(m, "-"), B0 = RIG.shut(m, id), LL = RIG.cut([A0, B0], s.k.legs), at = document.createElement("canvas"), ag = at.getContext("2d"); at.width = at.height = 1024; ag.drawImage(A0, 0, 0); ag.drawImage(B0, 512, 0);
       s.parts = s.k.legs ? s.k.legs.L.map(function (l, i) { var b = l.box, z = LL[i].width / 480, sc = Math.min(252 / b[2], 508 / b[3], z), w = b[2] * sc, h = b[3] * sc; ag.drawImage(LL[i], b[0] * z, b[1] * z, b[2] * z, b[3] * z, i * 256 + 2, 514, w, h); var x = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, x); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(l.ix), gl.STATIC_DRAW); return { l: l, ib: x, u: (i * 256 + 2) / 1024, v: 514 / 1024, w: w / 1024, h: h / 1024, B: new Float32Array(l.K * 8) }; }) : [];
-      s.a = tex(at, true); s.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, s.k.ix, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); s.ready = true; s.wait.forEach(function (f) { f(s); }); s.wait = []; }; m.src = "p/" + id + ".png" + V; }
+      s.a = tex(at, true); s.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, s.k.ix, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); s.ready = true; s.wait.forEach(function (f) { f(s); }); s.wait = []; }; pic(m, "p/" + id + ".png" + V); }
   // 從圖裡找出頭的正上方最高點，紙牌才會剛好在頭上（鹿角、月牙尾巴都不會被蓋住）
   function crown(c, id) { var hx = RIG.head(id), g = c.getContext("2d"), z = c.width / 480, x0 = Math.max(0, Math.round((hx - 55) * z)), w = Math.min(Math.round(110 * z), c.width - x0), d = g.getImageData(x0, 0, w, c.height).data, y, x; for (y = 0; y < c.height; y++) for (x = 3; x < w * 4; x += 4) if (d[y * w * 4 + x] > 120) return { x: hx, y: y / z }; return { x: hx, y: 0 }; }
   function bounds(c) { var z = c.width / 480, d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, a = c.width, b = 0, t = c.height, x, y; for (y = 0; y < c.height; y += 3) for (x = 0; x < c.width; x += 3) if (d[(y * c.width + x) * 4 + 3] > 120) { if (x < a) a = x; if (x > b) b = x; if (y < t) t = y; } return { a: a / z, b: b / z, t: t / z }; }
@@ -70,7 +72,7 @@
       g.beginPath(); g.moveTo(x + 12, y); g.quadraticCurveTo(x + w / 2, y - 4, x + w - 11, y + 2); g.quadraticCurveTo(x + w, y + 2, x + w, y + 13); g.quadraticCurveTo(x + w + 3, y + h / 2, x + w - 2, y + h - 12); g.quadraticCurveTo(x + w - 2, y + h, x + w - 13, y + h); g.quadraticCurveTo(x + w / 2, y + h + 4, x + 11, y + h - 2); g.quadraticCurveTo(x, y + h - 2, x, y + h - 13); g.quadraticCurveTo(x - 3, y + h / 2, x + 2, y + 12); g.quadraticCurveTo(x + 2, y, x + 12, y); g.closePath();
       g.fillStyle = "#fffaf0"; g.fill(); g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#4a3222"; g.stroke(); g.drawImage(m, x - 40, y - 82, 132, 132);
       g.fillStyle = "#3a2a20"; g.fillText(a, x + 72, y + 106); g.fillStyle = INK[o.m.e]; g.fillText(b, x + 72 + wa + gap, y + 106); o.tag = tex(c, false);
-    }; m.src = "p/plant" + o.m.e + "-1.png" + V;
+    }; pic(m, "p/plant" + o.m.e + "-1.png" + V);
   }
   function drop(id) { var s = shapes[id]; if (s && --s.use <= 0) { if (s.ready) { gl.deleteTexture(s.a); if (s.reel) gl.deleteTexture(s.reel); gl.deleteBuffer(s.ib); s.parts.forEach(function (p) { gl.deleteBuffer(p.ib); }); } delete shapes[id]; } }
   function join(m) {
