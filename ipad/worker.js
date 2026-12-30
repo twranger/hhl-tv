@@ -32,9 +32,9 @@ export default {
         const q = JSON.parse(t), S = store(env.DB);
         const off = await S.get("lab:skip"); skip = off || 0;
         if (q.op === "skip") { skip = await S.update("lab:skip", (n) => Math.min((n || 0) + 1, 3000)); return json({ ok: true, day: day() }); }
-        // 書寵去電視牆：只記動物、型態、屬性、夥伴、足跡，沒有任何人的資料。留最近 12 隻
-        if (q.op === "walk") { const m = { p: String(q.p), s: +q.s, e: String(q.e), c: String(q.c || ""), f: String(q.f || "") };
-          if (!/^(shihu|lu|pilu|xiniu|caoxiao|bibi|shuizhi|meng)$/.test(m.p) || ![0, 1, 2].includes(m.s) || !/^[nhsa]$/.test(m.e) || !/^(|butterfly|firefly|fish)$/.test(m.c) || !/^(|ripple|garden|stardust)$/.test(m.f)) return json({ ok: false, why: "pet" }, 400);
+        // 書寵去電視牆：記動物、型態、屬性、夥伴、足跡，加上紙牌的號碼。測試版網址誰都能開，所以只收假座號（90 以後），真的會被拒絕。留最近 12 隻
+        if (q.op === "walk") { const m = { p: String(q.p), s: +q.s, e: String(q.e), c: String(q.c || ""), f: String(q.f || ""), i: String(q.i || "") };
+          if (!/^(shihu|lu|pilu|xiniu|caoxiao|bibi|shuizhi|meng)$/.test(m.p) || ![0, 1, 2].includes(m.s) || !/^[nhsa]$/.test(m.e) || !/^(|butterfly|firefly|fish)$/.test(m.c) || !/^(|ripple|garden|stardust)$/.test(m.f) || !/^(|[1-6]\d\d9\d)$/.test(m.i)) return json({ ok: false, why: "pet" }, 400);
           const v = await S.update("lab:world", (o) => { const n = (o ? o.n : 0) + 1; return { n, l: (o ? o.l : []).concat({ ...m, n }).slice(-12) }; }); return json({ ok: true, n: v.n }); }
         if (q.op === "world") { const v = (await S.get("lab:world")) || { n: 0, l: [] }; return json({ ok: true, n: v.n, l: v.l.filter((x) => x.n > (+q.after || 0)) }); }
         if (!["hello", "gift", "play", "rope", "tv", "look"].includes(q.op)) return json({ ok: false, why: "op" }, 400);   // 借書紀錄只能由櫃台送，測試版不開放

@@ -86,7 +86,8 @@
   // 商店、換一隻：書寵出生以後才有
   function bar() { return '<div class="bar"><button class="sub" id="shop">' + K().Z("商|ㄕㄤ 店|ㄉㄧㄢˋ") + '<span class="have">' + window.SHOP.price(coins()) + "</span></button>" + (TVOK ? '<button class="sub" id="tv">' + K().Z("去|ㄑㄩˋ 電|ㄉㄧㄢˋ 視|ㄕˋ 牆|ㄑㄧㄤˊ") + "</button>" : "") + (M.length ? '<button class="sub" id="mine">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + "</button>" : "") + "</div>"; }
   // 送牠去電視牆：只送動物、型態、屬性、夥伴、足跡
-  function go(b) { if (b.disabled) return; b.disabled = true; b.innerHTML = "出發中"; var l = window.SHOP.look(); window.api({ op: "walk", p: pet[0], s: st, e: elem, c: l.c, f: l.f }, function (r) { if (r.ok) { b.outerHTML = '<a class="sub" href="world" target="_blank" rel="noopener">' + K().Z("牠|ㄊㄚ 到|ㄉㄠˋ 了|ㄌㄜ˙") + "，去看</a>"; } else { b.disabled = false; b.innerHTML = "沒連上，再按一次"; } }); }
+  function go(b) { if (b.disabled) return; b.disabled = true; b.innerHTML = "出發中"; var l = window.SHOP.look(); var fake = (Math.floor(Math.random() * 6) + 1) + "0" + (Math.floor(Math.random() * 9) + 1) + "9" + Math.floor(Math.random() * 10);      // 測試版只送假座號（90 以後），不讓學生輸入真的
+    window.api({ op: "walk", i: fake, p: pet[0], s: st, e: elem, c: l.c, f: l.f }, function (r) { if (r.ok) { b.outerHTML = '<a class="sub" href="world" target="_blank" rel="noopener">' + K().Z("牠|ㄊㄚ 到|ㄉㄠˋ 了|ㄌㄜ˙") + "，去看</a>"; } else { b.disabled = false; b.innerHTML = "沒連上，再按一次"; } }); }
   function bars() { K().on("#tv", go); K().on("#shop", shop); K().on("#mine", mine); }
   function coins() { return tot - window.SHOP.spent(); }
   function shop() { window.SHOP.open(box() + "</button>", function () { home(false); }); }

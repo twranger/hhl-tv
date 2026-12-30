@@ -1,9 +1,9 @@
 // 電視牆「書寵相遇」：晴天早上的台江草地，走過的地方冒出小芽，自己會長大開花；兩隻遇見會打招呼、吹起一陣風，附近的花就長成一叢。
 // 夜景版（黑水、月亮、白花、光點）老師說像告別式，不要改回去。
-// 不打架、沒有輸贏，也不顯示是誰的。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
+// 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=18", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=19", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; return; }
   function size() { var a = window.innerHeight / window.innerWidth; W = cv.width = wide; H = cv.height = Math.round(wide * a); gl.viewport(0, 0, W, H); }
@@ -35,18 +35,31 @@
   var pets = [], bloom = [], rings = [], motes = [], waves = [], T = 0, shapes = {}, LIMIT = 8;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function depth(y) { return 0.5 + (y - 0.5) * 1.55; }                          // 越靠近螢幕下緣越大
-  function shape(id, ok) { var s = shapes[id]; if (s) { s.use++; if (s.ready) ok(s); else s.wait.push(ok); return; } s = shapes[id] = { use: 1, wait: [ok], ready: false }; var m = new Image(); m.onload = function () { if (shapes[id] !== s) return; s.k = RIG.skin(id, 20); s.a = tex(RIG.shut(m, "-"), true); s.b = tex(RIG.shut(m, id), true); s.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, s.k.ix, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); s.ready = true; s.wait.forEach(function (f) { f(s); }); s.wait = []; }; m.src = "p/" + id + ".png" + V; }
+  function shape(id, ok) { var s = shapes[id]; if (s) { s.use++; if (s.ready) ok(s); else s.wait.push(ok); return; } s = shapes[id] = { use: 1, wait: [ok], ready: false }; var m = new Image(); m.onload = function () { if (shapes[id] !== s) return; s.k = RIG.skin(id, 20); s.c = crown(RIG.shut(m, "-"), id); s.a = tex(RIG.shut(m, "-"), true); s.b = tex(RIG.shut(m, id), true); s.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, s.k.ix, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); s.ready = true; s.wait.forEach(function (f) { f(s); }); s.wait = []; }; m.src = "p/" + id + ".png" + V; }
+  // 從圖裡找出頭的正上方最高點，紙牌才會剛好在頭上（鹿角、月牙尾巴都不會被蓋住）
+  function crown(c, id) { var hx = RIG.head(id), g = c.getContext("2d"), z = c.width / 480, x0 = Math.max(0, Math.round((hx - 55) * z)), w = Math.min(Math.round(110 * z), c.width - x0), d = g.getImageData(x0, 0, w, c.height).data, y, x; for (y = 0; y < c.height; y++) for (x = 3; x < w * 4; x += 4) if (d[y * w * 4 + x] > 120) return { x: hx, y: y / z }; return { x: hx, y: 0 }; }
+  // 紙牌：米色紙、手繪感的細框、角落一朵屬性的花，班級和座號兩種顏色
+  var INK = { n: "#3f6b2b", h: "#a8431c", s: "#2f5b9c", a: "#a8611a" }, TW = 512, TH = 256;
+  function card(o) {
+    var id = o.m.i; if (!/^[1-6]\d{4}$/.test(id || "")) return; var m = new Image(); m.onload = function () {
+      if (pets.indexOf(o) < 0) return; var c = document.createElement("canvas"), g = c.getContext("2d"), a = id.slice(0, 3), b = id.slice(3); c.width = TW; c.height = TH; g.font = "600 112px tagnum, Georgia, serif";
+      var wa = g.measureText(a).width, gap = 18, w = wa + g.measureText(b).width + gap + 104, x = (TW - w) / 2, y = 96, h = 132;
+      g.beginPath(); g.moveTo(x + 12, y); g.quadraticCurveTo(x + w / 2, y - 4, x + w - 11, y + 2); g.quadraticCurveTo(x + w, y + 2, x + w, y + 13); g.quadraticCurveTo(x + w + 3, y + h / 2, x + w - 2, y + h - 12); g.quadraticCurveTo(x + w - 2, y + h, x + w - 13, y + h); g.quadraticCurveTo(x + w / 2, y + h + 4, x + 11, y + h - 2); g.quadraticCurveTo(x, y + h - 2, x, y + h - 13); g.quadraticCurveTo(x - 3, y + h / 2, x + 2, y + 12); g.quadraticCurveTo(x + 2, y, x + 12, y); g.closePath();
+      g.fillStyle = "#fffaf0"; g.fill(); g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#4a3222"; g.stroke(); g.drawImage(m, x - 40, y - 82, 132, 132);
+      g.fillStyle = "#3a2a20"; g.fillText(a, x + 72, y + 106); g.fillStyle = INK[o.m.e]; g.fillText(b, x + 72 + wa + gap, y + 106); o.tag = tex(c, false);
+    }; m.src = "p/plant" + o.m.e + "-1.png" + V;
+  }
   function drop(id) { var s = shapes[id]; if (s && --s.use <= 0) { if (s.ready) { gl.deleteTexture(s.a); gl.deleteTexture(s.b); gl.deleteBuffer(s.ib); } delete shapes[id]; } }
   function join(m) {
     if (m.p === "jing") return; if (m.p === "shuizhi") m.s = 0;      // 學生覺得怪的型態先不上場
     var id = m.p + "-" + m.s, air = !!(AIR[m.p] && AIR[m.p][m.s]), best = null, b = -1, k; for (k = 0; k < 14; k++) { var x = rnd(0.12, 0.88), y = air ? rnd(0.66, 0.78) : rnd(0.67, 0.93), d = 9; pets.forEach(function (o) { d = Math.min(d, Math.abs(o.x - x) + Math.abs(o.y - y)); }); if (d > b) { b = d; best = [x, y]; } }
-    var o = { id: id, m: m, x: best[0], y: best[1], air: air, tall: TALL[m.s] * (BIG[m.p] || 1), face: FACE[m.p][m.s], dir: Math.random() < 0.5 ? 1 : -1, turn: 1, ph: rnd(0, 9), t: 0, st: "in", hop: 9, cool: rnd(2, 8), step: 0, leg: 1, gone: 0, blink: rnd(1, 4), z: air ? 0.13 : 0, s: null, age: 0, lx: 0 }; o.turn = o.dir; pets.push(o); aim(o);
+    var o = { id: id, m: m, x: best[0], y: best[1], air: air, tall: TALL[m.s] * (BIG[m.p] || 1), face: FACE[m.p][m.s], dir: Math.random() < 0.5 ? 1 : -1, turn: 1, ph: rnd(0, 9), t: 0, st: "in", hop: 9, cool: rnd(2, 8), step: 0, leg: 1, gone: 0, blink: rnd(1, 4), z: air ? 0.13 : 0, s: null, age: 0, lx: 0 }; o.turn = o.dir; pets.push(o); aim(o); if (document.fonts && document.fonts.load) document.fonts.load("600 112px tagnum", "0").then(function () { card(o); }, function () { card(o); }); else card(o);
     shape(id, function (s) { o.s = s; o.t = 0; wave(o.x, o.y, COL[m.e], 0.4); ringOf(o.x, o.y, [m.e], 0.07 + o.tall * 0.15, 9); });
     while (pets.filter(function (p) { return p.st !== "out"; }).length > LIMIT) { var f = pets.filter(function (p) { return p.st !== "out" && p !== o; })[0]; f.st = "out"; f.t = 0; }
   }
   function aim(o, away) {                                                     // 多半去找另一隻，偶爾自己散步
     var l = pets.filter(function (p) { return p !== o && p.st === "walk" && p.cool <= 0 && p !== away; }), q = l[Math.floor(Math.random() * l.length)];
-    if (q && !away && Math.random() < 0.42) { o.go = q; o.tx = q.x; o.ty = q.y; } else { o.go = null; o.tx = away ? (away.x < o.x ? rnd(Math.min(0.85, o.x + 0.1), 0.92) : rnd(0.08, Math.max(0.15, o.x - 0.1))) : rnd(0.08, 0.92); o.ty = o.air ? rnd(0.65, 0.82) : rnd(0.66, 0.94); if (o.ty > 0.84) o.tx = Math.max(0.17, Math.min(0.83, o.tx)); }
+    if (q && !away && Math.random() < 0.34) { o.go = q; o.tx = q.x; o.ty = q.y; } else { o.go = null; o.tx = away ? (away.x < o.x ? rnd(Math.min(0.85, o.x + 0.1), 0.92) : rnd(0.08, Math.max(0.15, o.x - 0.1))) : rnd(0.08, 0.92); o.ty = o.air ? rnd(0.65, 0.82) : rnd(0.66, 0.94); if (!away) for (var bd = -1, tr = 0, X1 = o.tx, Y1 = o.ty; tr < 9; tr++) { var tx = rnd(0.08, 0.92), ty = o.air ? rnd(0.65, 0.78) : rnd(0.66, 0.94), dd = 9; pets.forEach(function (p) { if (p !== o) dd = Math.min(dd, Math.abs((p.st === "walk" && p.tx || p.x) - tx) + Math.abs(p.y - ty) * 0.8); }); if (dd > bd) { bd = dd; X1 = tx; Y1 = ty; } if (tr === 8) { o.tx = X1; o.ty = Y1; } } if (o.ty > 0.84) o.tx = Math.max(0.17, Math.min(0.83, o.tx)); }
   }
   function plant(x, y, e, big, late) { if (y < 0.635 || y > 0.985 || x < 0.01 || x > 0.99) return; if (bloom.length > 95) { bloom.sort(function (a, b) { return a.end - b.end; }); bloom[0].end = Math.min(bloom[0].end, T); if (bloom.length > 110) return; } bloom.push({ x: x, y: y, e: e, c: 100 + KEY[e] * 3, k: 0, k0: 0, z: rnd(0.05, 0.075) * (big || 1), r: rnd(-0.08, 0.08), t: T + (late || 0), end: T + rnd(20, 34), g: 0, ph: rnd(0, 6) }); }
   function ringOf(x, y, es, r, k) { for (var i = 0; i < k; i++) { var a = i / k * 6.283 + rnd(-0.15, 0.15), q = r * rnd(0.85, 1.2); plant(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.62, es[i % es.length], 1.1, i * 0.07 + 0.3); } }
@@ -75,7 +88,7 @@
       var p = o.pal; if (!p || p.pal !== o || p.st !== "meet") { o.st = "walk"; o.t = 0; o.cool = rnd(12, 20); o.pal = null; aim(o); return; }      // 對方先走了
       var need = (o.tall * s + p.tall * depth(p.y)) * 0.47 * H / W, far = Math.abs(p.x - o.x); if (far < need) o.x = Math.max(0.05, Math.min(0.95, o.x - o.dir * (need - far) * Math.min(1, dt * 2.5) * 0.5)); o.y += ((o.y + p.y) / 2 - o.y) * Math.min(1, dt * 1.5);
       var h = o.lead ? 0.9 : 1.7, was = o.t - dt; if (was < h && o.t >= h || was < 3 && o.t >= 3) o.hop = 0;       // 一個先打招呼，另一個回，再一起跳
-      if (o.lead && was < 3.25 && o.t >= 3.25) { var mx = (o.x + p.x) / 2, my = (o.y + p.y) / 2 + 0.01, c1 = COL[e], c2 = COL[p.m.e]; wave(mx, my, [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2, (c1[2] + c2[2]) / 2], 1.3); ringOf(mx, my, [e, p.m.e], 0.11, 10); for (i = 0; i < 26; i++) mote(mx + rnd(-0.05, 0.05), my - rnd(0, 0.16), [c1, c2, LEAF][i % 3], C.petal, rnd(-0.09, -0.02), rnd(0.009, 0.02)); }
+      if (o.lead && was < 3.25 && o.t >= 3.25) { var mx = (o.x + p.x) / 2, my = (o.y + p.y) / 2 + 0.01, c1 = COL[e], c2 = COL[p.m.e]; wave(mx, my, [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2, (c1[2] + c2[2]) / 2], 1.3); ringOf(mx, my, [e, p.m.e], 0.11, 10); for (i = 0; i < 16; i++) mote(mx + rnd(-0.09, 0.09), my - rnd(0, 0.05), [c1, c2, LEAF][i % 3], C.petal, rnd(-0.09, -0.02), rnd(0.009, 0.02)); }
       if (o.t > 6.2) { o.st = "walk"; o.t = 0; o.cool = rnd(16, 28); aim(o, p); o.pal = null; }
     }
   }
@@ -94,9 +107,9 @@
     o.s.k.pose(o.ph, 1 + (o.hop < 1.4 ? 0.6 : 0)); }
   function glowAt(x, y) { var q = 0; for (var k = 0; k < waves.length; k++) { var w = waves[k], dx = x - w.x, dy = (y - w.y) * 1.25, d = (Math.sqrt(dx * dx + dy * dy) - w.r) / 0.06; if (d > -3 && d < 2) q = Math.max(q, Math.exp(-d * d) * (1 - w.r / w.max)); } return q; }
   function frame(dt) {
-    T += dt; var k, o, L = []; for (k = 0; k < pets.length; k++) step(pets[k], dt); for (k = pets.length - 1; k >= 0; k--) if (pets[k].st === "out" && (pets[k].t > 1.8 || !pets[k].s)) { drop(pets[k].id); pets.splice(k, 1); }
+    T += dt; var k, o, L = []; for (k = 0; k < pets.length; k++) step(pets[k], dt); for (k = pets.length - 1; k >= 0; k--) if (pets[k].st === "out" && (pets[k].t > 1.8 || !pets[k].s)) { drop(pets[k].id); if (pets[k].tag) gl.deleteTexture(pets[k].tag); pets.splice(k, 1); }
     // 太近但不是在打招呼的，慢慢讓開，不要疊在一起
-    for (k = 0; k < pets.length; k++) for (var j = k + 1; j < pets.length; j++) { var a = pets[k], b = pets[j]; if (a.pal === b && a.st === "meet") continue; var dx = b.x - a.x, near = (a.tall + b.tall) * 0.3 * H / W; if (Math.abs(dx) < near && Math.abs(b.y - a.y) < 0.05) { var pu = (b.y >= a.y ? 1 : -1) * dt * 0.02; if (a.st !== "meet") a.y = Math.max(0.65, a.y - pu); if (b.st !== "meet") b.y = Math.min(0.94, b.y + pu); } }
+    for (k = 0; k < pets.length; k++) for (var j = k + 1; j < pets.length; j++) { var a = pets[k], b = pets[j]; if (a.pal === b && a.st === "meet") continue; var dx = b.x - a.x, near = (a.tall + b.tall) * 0.52 * H / W; if (a.go === b || b.go === a || Math.abs(dx) > near || Math.abs(b.y - a.y) > 0.2) continue; var f0 = dt * 0.045 * (1 - Math.abs(dx) / near), sx = dx >= 0 ? 1 : -1, pu = (b.y >= a.y ? 1 : -1) * f0 * 0.5; if (a.st !== "meet") { a.x = Math.max(0.06, a.x - sx * f0); a.y = Math.max(0.65, a.y - pu); } if (b.st !== "meet") { b.x = Math.min(0.94, b.x + sx * f0); b.y = Math.min(0.94, b.y + pu); } }
     for (k = waves.length - 1; k >= 0; k--) { waves[k].r += dt * 0.26; if (waves[k].r > waves[k].max) waves.splice(k, 1); }
     gl.uniform2f(uz, 2 / W, 2 / H); n = 0; gl.clearColor(0.8, 0.9, 0.95, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (!BG || !ready) return; now = BG; F.set([0, 0, 0, 0, 1, 1, 1, 1, W, 0, 1, 0, 1, 1, 1, 1, 0, H, 0, 1, 1, 1, 1, 1, W, H, 1, 1, 1, 1, 1, 1]); n = 1; flush(); now = AT;
     for (k = 0; k < 16; k++) { var yy = 0.465 + (k * 0.618 % 1) * 0.11, tw2 = Math.sin(T * 0.9 + k * 2.4); spr(C.dash, (0.34 + (k * 0.377 % 1) * 0.34) * W, yy * H, 0.035 * W, 0.006 * H, 0, WHITE, 0.55 * Math.max(0, tw2), false); }      // 遠處水面一閃一閃
@@ -112,14 +125,18 @@
         var dn = Math.max(0, Math.min(1, (T - o.end) / 1.5)), g = glowAt(o.x, o.y); if (g > 0.45 && o.k === 1 && o.ph > 2.4 && T - o.k0 > 1) { o.k = 2; o.k0 = T; o.end += 6; } if (o.k === 0 && T - o.t > 3 + o.ph * 0.5) { o.k = 1; o.k0 = T; } o.g += (g - o.g) * Math.min(1, dt * (g > o.g ? 9 : 1.8));
         var up = Math.min(1, (T - (o.k ? o.k0 : o.t)) / 0.7); up = 1 - Math.pow(1 - up, 3); var zz = o.z * depth(o.y) * H * [1, 1.35, 1.55][o.k] * (o.k ? 0.62 + 0.38 * up : up) * (1 - dn), ro = o.r + 0.05 * Math.sin(T * 1.3 + o.x * 9 + o.ph * 0.3) + o.g * 0.34 * Math.sin(T * 7 - o.x * 14);
         spr(o.c + o.k, o.x * W + Math.sin(ro) * zz * 0.48, o.y * H - Math.cos(ro) * zz * 0.48, zz, zz, ro, WHITE, 1, false); } }
+    // 紙牌最後畫，不會被花或別隻擋住；疊到了就往上讓
+    var tags = [], A, D; for (k = 0; k < pets.length; k++) { o = pets[k]; if (!o.s || !o.tag) continue; var q = H * 0.061 * (0.84 + 0.24 * depth(o.y)); tags.push({ o: o, q: q, x: Math.max(q * 1.4, Math.min(W - q * 1.4, o.X + (o.s.c.x - 240) / 480 * o.S * (o.dir * o.face))), y: Math.max(q * 0.7, o.G - (o.air ? o.z * depth(o.y) * H : 0) - (468 - o.s.c.y) / 480 * o.S - q * 0.6) }); }
+    tags.sort(function (a, b) { return b.y - a.y; }); for (k = 0; k < tags.length; k++) for (j = 0; j < k; j++) { A = tags[k]; D = tags[j]; if (Math.abs(A.x - D.x) < (A.q + D.q) * 0.98 && Math.abs(A.y - D.y) < (A.q + D.q) * 0.4) A.y = Math.max(A.q * 0.7, D.y - (A.q + D.q) * 0.41); }
+    flush(); for (k = tags.length - 1; k >= 0; k--) { A = tags[k]; o = A.o; if (o.tgx === undefined) { o.tgx = A.x; o.tgy = A.y; } o.tgx += (A.x - o.tgx) * Math.min(1, dt * 7); o.tgy += (A.y - o.tgy) * Math.min(1, dt * 5); var hw = A.q * 1.36, hh = A.q * 0.68, vis = 1 - o.gone; for (j = 0; j < 4; j++) { F[j * 8] = o.tgx + (j % 2 ? hw : -hw); F[j * 8 + 1] = o.tgy + (j > 1 ? hh : -hh); F[j * 8 + 2] = j % 2; F[j * 8 + 3] = j > 1 ? 1 : 0; F[j * 8 + 4] = F[j * 8 + 5] = F[j * 8 + 6] = F[j * 8 + 7] = vis; } n = 1; now = o.tag; flush(); } now = AT;
     if (motes.length < 14 && Math.random() < dt * 2) { mote(rnd(-0.05, 0.6), rnd(0.35, 0.85), k = Math.random() < 0.6 ? LEAF : COL.h, C.petal, rnd(-0.01, 0.03), rnd(0.005, 0.009)); motes[motes.length - 1].vx = rnd(0.05, 0.1); motes[motes.length - 1].life = 5; }      // 風帶著幾片葉子
-    for (k = motes.length - 1; k >= 0; k--) { o = motes[k]; o.t += dt; if (o.t > o.life) { motes.splice(k, 1); continue; } o.x += (o.vx + 0.006 * Math.sin(T + o.r)) * dt; o.y += o.vy * dt; f = o.t / o.life; spr(o.k, o.x * W, o.y * H, o.z * W * 1.3, o.z * W * 1.3, o.r + (o.k === C.glow ? 0 : o.t * 0.9), o.c, Math.min(1, 3 * (1 - f), 6 * f + 0.2), false); }
+    for (k = motes.length - 1; k >= 0; k--) { o = motes[k]; o.t += dt; if (o.t > o.life) { motes.splice(k, 1); continue; } o.x += (o.vx + 0.006 * Math.sin(T + o.r)) * dt; o.y += o.vy * dt; f = o.t / o.life; spr(o.k, o.x * W, o.y * H, o.z * W * 0.85, o.z * W * 0.85, o.r + (o.k === C.glow ? 0 : o.t * 0.9), o.c, Math.min(1, 3 * (1 - f), 6 * f + 0.2), false); }
     flush();
   }
   // ---- 開場、從 iPad 送來的、畫面太慢就自動降低解析度 ----
   size(); window.addEventListener("resize", size);
   // 沒有人來的時候，先由這幾隻陪大家
-var CAST = [["lu", 2, "n", "", "garden"], ["shihu", 0, "n", "butterfly", ""], ["caoxiao", 0, "s", "", "garden"], ["meng", 2, "h", "", "ripple"], ["xiniu", 0, "a", "", ""], ["pilu", 2, "s", "", ""], ["lu", 0, "a", "butterfly", "stardust"]], q = CAST.map(function (c) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4] }; });
+var CAST = [["lu", 2, "n", "", "garden"], ["shihu", 0, "n", "butterfly", ""], ["caoxiao", 0, "s", "", "garden"], ["meng", 2, "h", "", "ripple"], ["xiniu", 0, "a", "", ""], ["pilu", 2, "s", "", ""], ["lu", 0, "a", "butterfly", "stardust"]], q = CAST.map(function (c, k) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: ["61191", "10394", "20597", "50892", "30695", "40293", "11096"][k] }; });
   var seen = 0, wait = 0.4, ask = 0; function poll() { if (window.api) window.api({ op: "world", after: seen }, function (r) { if (r && r.ok) { if (seen === 0 && r.l.length) q = q.slice(0, Math.max(0, LIMIT - r.l.length)); seen = Math.max(seen, r.n); q = q.concat(r.l); } }); }
   poll();
   var prev = 0, sum = 0, cnt = 0, warm = 0, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;

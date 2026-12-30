@@ -126,6 +126,6 @@
     // box 裡先放好一般圖片；骨架準備好才蓋上去，不行就維持一般圖片
     add: function (box, id, air, dir) { var img = box.querySelector("img:not(.wr)"), all = box.querySelectorAll("img"), wait = 0; if (still || !img || !B[id]) return; function go() { if (!document.body.contains(box)) return; var o = null; try { o = start(box, id, air, dir, img); } catch (e) { o = null; } if (!o) return; o.draw(0); Array.prototype.forEach.call(all, function (m) { m.style.visibility = "hidden"; }); live.push(o); wake(); } Array.prototype.forEach.call(all, function (m) { if (!(m.complete && m.naturalWidth)) { wait++; m.addEventListener("load", function () { if (!--wait) go(); }); } }); if (!wait) go(); },
     poke: function (box) { live.forEach(function (o) { if (!box || o.box === box) { if (o.t - o.hit < 0.9) return; o.hit = o.t; o.on = true; } }); wake(); },
-    skin: skin, shut: function (img, id) { var b = B[id]; return b ? shut(img, b.e, b.c) : shut(img); }, live: function () { return live; }
+    skin: skin, head: function (id) { return B[id].h[4]; }, shut: function (img, id) { var b = B[id]; return b ? shut(img, b.e, b.c) : shut(img); }, live: function () { return live; }
   };
 })();
