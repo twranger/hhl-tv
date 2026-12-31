@@ -46,12 +46,12 @@ egg = sub(egg, [
     ('job = +b.getAttribute("data-j"); jobs(); });', 'window.PAD.act({ op: "job", j: +b.getAttribute("data-j") }, jobs); });'),
     ('  window.EGG = { start: start,', '  window.EGG = { start: start, load: load, look: function () { var l = window.SHOP.look(); return { p: V.p, s: V.s, e: V.e, c: l.c, f: l.f }; }, home: function () { if (pet) home(false); else eggPage(""); },')])
 # 商店、我的職業、我的書寵放一排；蛋的時候也看得到職業
-JB = '\'<button class="sub" id="job">\' + K().Z("職|ㄓˊ 業|ㄧㄝˋ") + "</button>"'
+JB = '\'<button class="sub" id="job">\' + K().Z("主|ㄓㄨˇ 人|ㄖㄣˊ 職|ㄓˊ 業|ㄧㄝˋ") + "</button>"'
 egg = sub(egg, [('+ (TVOK ? \'<button class="sub" id="tv">\'', '+ ' + JB + ' + (TVOK ? \'<button class="sub" id="tv">\''),
     ('(M.length ? \'<div class="bar"><button class="sub" id="mine">\'', '(tot ? \'<div class="bar">\' + ' + JB + ' + "</div>" : "") + (M.length ? \'<div class="bar"><button class="sub" id="mine">\'')])
 GO = '''  // 花書幣去電視牆：按一下就好，一天一次。排在最前面，牌子有金邊（老師 12-31）
   function go() { window.PAD.act({ op: "show" }, function () { home(false); }); }
-  function walkBtn() { var a = K().Z("讓|ㄖㄤˋ 牠|ㄊㄚ 上|ㄕㄤˋ 電|ㄉㄧㄢˋ 視|ㄕˋ"), n = SHOW - coins(); return V.tv ? '<p class="onair">' + K().Z("牠|ㄊㄚ 上|ㄕㄤˋ 電|ㄉㄧㄢˋ 視|ㄕˋ 了|ㄌㄜ˙") + "</p>" : '<button class="sub" id="tv"' + (n > 0 ? ' disabled aria-label="讓牠上電視，還差 ' + n + ' 枚書幣"' : "") + ">" + a + '<span class="have">' + (n > 0 ? "還差 " + n + " 枚" : window.SHOP.price(SHOW)) + "</span></button>"; }
+  function walkBtn() { var a = K().Z("讓|ㄖㄤˋ 書|ㄕㄨ 寵|ㄔㄨㄥˇ 上|ㄕㄤˋ 電|ㄉㄧㄢˋ 視|ㄕˋ"), n = SHOW - coins(); return V.tv ? '<p class="onair">' + K().Z("牠|ㄊㄚ 上|ㄕㄤˋ 電|ㄉㄧㄢˋ 視|ㄕˋ 了|ㄌㄜ˙") + "</p>" : '<button class="sub" id="tv"' + (n > 0 ? ' disabled aria-label="讓書寵上電視，還差 ' + n + ' 枚書幣"' : "") + ">" + a + '<span class="have">' + (n > 0 ? "還差 " + n + " 枚" : window.SHOP.price(SHOW)) + "</span></button>"; }
 '''
 i = egg.index("(TVOK ? '<button"); j = egg.index(' : "")', i); egg = egg[:i] + 'walkBtn()' + egg[j + 6:]
 a = ''' + '<span class="have">' + window.SHOP.price(coins()) + "</span></button>"'''; assert egg.count(a) == 1; egg = egg.replace(a, ' + "</button>"')
@@ -76,8 +76,8 @@ css = css.replace('p/stage.jpg', 'p/stage.jpg?v=' + VER).replace('</style>', '''
 @media (max-width:760px){.scan .stage{width:100%;flex:none;height:52vh}}
 /* iPad 直放（老師 12-31：圖書室是直式）：書寵在上面、文字和按鈕在下面 */
 @media (orientation:portrait) and (min-width:600px){
-#app{padding:22px 30px 24px}.end{flex-direction:column;align-items:stretch;justify-content:center}.end>.stage{flex:none;width:100%;height:45vh;max-height:none}
-.stage .in{width:39vh;height:39vh;margin-left:-19.5vh}.end>.side{flex:none;width:100%;max-width:620px;margin:0 auto;padding:24px 0 0;text-align:center}.side h1{font-size:46px;white-space:normal}.left{font-size:29px}.side .bye{margin-top:12px}.side button{min-height:62px}.bar{margin-top:10px}.bar .sub,.bar .onair{flex:1 1 44%}
+#app{padding:22px 30px 24px}.end{flex-direction:column;align-items:stretch;justify-content:center}.end>.stage{flex:none;width:100%;height:42vh;max-height:none}
+.stage .in{width:37vh;height:37vh;margin-left:-18.5vh}.end>.side{flex:none;width:100%;max-width:620px;margin:0 auto;padding:24px 0 0;text-align:center}.side h1{font-size:46px;white-space:normal}.left{font-size:29px}.side .bye{margin-top:12px}.side button{min-height:62px}.bar{margin-top:10px}.bar .sub,.bar .onair{flex:1 1 44%}
 .scan>.stage{height:46vh}.cam>i{left:7%;right:7%;top:34%;bottom:34%}.scan .side{padding-top:34px}.scan .side h1{font-size:54px}.scan .fact{font-size:27px}
 .all{grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:14px}.knock{grid-template-rows:repeat(4,minmax(0,1fr))}.knock button{min-height:0;overflow:hidden}.knock .dark,.knock .had{max-width:none;width:auto;height:calc((100vh - 330px)/4 - 50px)}.all b{font-size:30px}
 .jobs{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr)) auto;grid-gap:12px;min-height:0}.jobs .g{width:calc((100vh - 330px)/3 - 112px);max-width:120px;margin-top:0}.jobs button{min-height:0;padding:6px 4px;justify-content:center}.jobs b{font-size:23px;margin-top:6px}.jobs strong{margin-top:4px}.jobs em{font-size:18px}

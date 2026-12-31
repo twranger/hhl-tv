@@ -121,7 +121,7 @@
     setTimeout(function () { lock = false; home(true); }, 2900);
   }
   function jobs() {
-    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 職|ㄓˊ 業|ㄧㄝˋ") + '</h1><button class="sub">' + K().Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 頁|ㄧㄝˋ") + '</button></div><p class="fact">書背開頭的號碼，就是職業的號碼。' + (level(9) ? "九種都收集到了，館長解鎖！" : "九種都收集到，會出現隱藏職業。") + '</p><div class="jobs">' + B.map(function (b, i) {
+    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("主|ㄓㄨˇ 人|ㄖㄣˊ 職|ㄓˊ 業|ㄧㄝˋ") + '</h1><button class="sub">' + K().Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 頁|ㄧㄝˋ") + '</button></div><p class="fact">書背開頭的號碼，就是職業的號碼。' + (level(9) ? "九種都收集到了，館長解鎖！" : "九種都收集到，會出現隱藏職業。") + '</p><div class="jobs">' + B.map(function (b, i) {
       var lv = level(i), c, t = i === 9; if (t) c = lv ? "九類都讀過的人" : "已收集 " + C.filter(function (x, k) { return level(k) > 0; }).length + "／9"; else c = lv === 3 ? "最高等級" : "再借 " + (b.l[lv] - C[i]) + " 本" + (lv ? "升" + K().plain(LV[lv + 1]) : "");
       return '<button data-j="' + i + '"' + (lv ? "" : " disabled") + (job === i ? ' class="now" aria-pressed="true"' : "") + ">" + (t ? "" : '<u class="no">' + b.d + "</u>") + gem(i, lv) + "<b>" + (t && !lv ? "？？？" : K().Z(b.j)) + "</b>" + (lv ? '<strong class="l' + lv + '">' + K().plain(LV[lv]) + "</strong>" : "") + "<em>" + (job === i ? "使用中" : c) + "</em></button>"; }).join("") + "</div>");
     K().on("[data-j]", function (b) { job = +b.getAttribute("data-j"); jobs(); }); K().on(".sub", function () { if (pet) home(false); else eggPage(""); });
