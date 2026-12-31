@@ -13,7 +13,7 @@ def sub(s, pairs):
 os.makedirs(O + '/p', exist_ok=True)
 now = re.search(r'"(\?v=\d+)"', rd('world.js')).group(1); ver = lambda s: s.replace(now, '?v=' + VER)
 for f in os.listdir(L + '/pet/img'):
-    if re.match(r'^[a-z]{2,10}-[012]\.png$', f) and f not in ('shuizhi-1.png', 'shuizhi-2.png'): shutil.copy(f'{L}/pet/img/{f}', f'{O}/p/{f}')
+    if re.match(r'^[a-z]{2,10}-[012]\.png$', f): shutil.copy(f'{L}/pet/img/{f}', f'{O}/p/{f}')
 shutil.copy(L + '/day.jpg', O + '/day.jpg')
 for f in ('zxing.min.js', 'zxing-LICENSE.txt'): shutil.copy(f'{L}/live/{f}', f'{O}/{f}')
 wr('rig.js', HEAD + ver(rd('rig.js'))); wr('fx.js', HEAD + ver(rd('fx.js')))
@@ -65,6 +65,15 @@ css = css.replace('</style>', '''
 .scan .fact{margin-top:14px}.unp{margin-top:20px;font-weight:700;color:#9a3f1f}.mid{justify-content:center;text-align:center}.note p{font-size:26px;margin-top:14px;max-width:24em}
 #oops{position:fixed;left:50%;bottom:28px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:14px 28px;font-size:24px;font-weight:700;z-index:9}#oops[hidden]{display:none}
 @media (max-width:760px){.scan .stage{width:100%;flex:none;height:52vh}}
+/* iPad 直放（老師 12-31：圖書室是直式）：書寵在上面、文字和按鈕在下面 */
+@media (orientation:portrait) and (min-width:600px){
+#app{padding:22px 30px 24px}.end{flex-direction:column;align-items:stretch;justify-content:center}.end>.stage{flex:none;width:100%;height:48vh;max-height:none}
+.stage .in{width:41vh;height:41vh;margin-left:-20.5vh}.end>.side{flex:none;width:100%;max-width:620px;margin:0 auto;padding:24px 0 0;text-align:center}.side h1{font-size:46px;white-space:normal}.left{font-size:29px}.side .bye{margin-top:18px}.side button{min-height:68px}
+.scan>.stage{height:46vh}.cam>i{left:7%;right:7%;top:34%;bottom:34%}.scan .side{padding-top:34px}.scan .side h1{font-size:54px}.scan .fact{font-size:27px}
+.all{grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:14px}.knock{grid-template-rows:repeat(4,minmax(0,1fr))}.knock button{min-height:0;overflow:hidden}.knock .dark,.knock .had{max-width:none;width:auto;height:calc((100vh - 330px)/4 - 50px)}.all b{font-size:30px}
+.jobs{grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:12px}.jobs .g{width:35%;margin-top:0}.jobs button{padding:8px 4px 6px;justify-content:center}.jobs b{font-size:23px}.jobs em{font-size:18px}
+.shop{display:block}.try .stage{width:100%;height:21vh;max-height:none}.try .in{width:18vh;height:18vh;margin-left:-9vh}.goods{margin:14px 0 0}.gp{height:60px}.gp img{max-height:60px}.fact{font-size:20px}.scan .fact{font-size:27px}
+}
 </style>''')
 v = '?v=' + VER; tags = ''.join(f'<script src="{n}.js{v}"></script>' for n in ('bcode', 'rig', 'fx', 'pet', 'shop', 'egg', 'pad'))
 wr('index.html', '<!DOCTYPE html>\n<!-- 這個檔案由 ipad-lab/build-live.py 產生，不要直接改 -->\n<html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><title>我的書寵</title>\n<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="no">\n<link rel="icon" href="p/egg-0.png"><link rel="apple-touch-icon" href="p/shihu-0.png">\n' + css + '</head><body><div id="app"></div>\n<script src="zxing.min.js" async></script>' + tags + '</body></html>\n')
