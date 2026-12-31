@@ -1395,7 +1395,7 @@
       holder.innerHTML = slideHtml[current];
       var el = holder.firstChild;
       box.appendChild(el);   // #player 一直留在 #slides 最底層
-      if (slides[current].type === 'qyp-pets') { petTurn(); el.querySelector('iframe').src = 'ipad/world.html?v=3'; }
+      if (slides[current].type === 'qyp-pets') { petTurn(); el.querySelector('iframe').src = 'ipad/world.html?v=4'; }
       void el.offsetWidth;                 // 讓淡入動畫生效
       el.className += ' active';
 
@@ -1520,7 +1520,7 @@
         rows += '<div class="wall-row"><div class="wall-grade' + (all ? ' full' : '') + '">' + CN[g] + '年級</div><div class="wall-chips">' + chips + '</div>' +
           '<div class="wall-stamp">' + (all ? '<span>賓果</span>' : '') + '</div></div>';
       }
-      var foot = w.peak ? '<div class="wall-foot"><span>今天最熱鬧 ' + escapeHtml(w.peak.from) + '–' + escapeHtml(w.peak.to) + '</span>' + w.peak.n + ' 個不同班級的同學在這裡相遇</div>' : '';
+      var foot = w.peak ? '<div class="wall-foot"><span>今天最熱鬧的半小時 ' + escapeHtml(w.peak.from) + '–' + escapeHtml(w.peak.to) + '</span>' + (w.peak.n >= w.lit.length ? '這 ' + w.peak.n + ' 個班都是那時候來的' : w.lit.length + ' 個班裡有 ' + w.peak.n + ' 個是那時候來的') + '</div>' : '';
       return '<div class="slide slide-wall"><div class="wall-inner">' +
         (allSchool
           ? '<div class="wall-head"><div class="wall-title">今天，全校 <b>' + total + '</b> 個班級都來過了</div><div class="wall-sub">全校賓果！每一班都有同學來借書、還書</div></div>'

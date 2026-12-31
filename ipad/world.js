@@ -4,7 +4,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=3", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=4", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; fail("webgl"); return; }
   function fail(why) { try { if (window.parent !== window && window.parent.petsFail) window.parent.petsFail(why); } catch (e) {} }
@@ -89,7 +89,7 @@
   function join(m) {
     if (m.p === "jing") return;
     var id = m.p + "-" + m.s, air = !!(AIR[m.p] && AIR[m.p][m.s]), best = null, b = -1, k; for (k = 0; k < 14; k++) { var x = rnd(0.12, 0.88), y = air ? rnd(0.66, 0.78) : rnd(0.67, 0.93), d = 9; pets.forEach(function (o) { d = Math.min(d, Math.abs(o.x - x) + Math.abs(o.y - y)); }); if (d > b) { b = d; best = [x, y]; } }
-    var o = { id: id, m: m, x: best[0], y: best[1], air: air, tall: TALL[m.s] * (BIG[m.p] || 1), face: FACE[m.p][m.s], dir: Math.random() < 0.5 ? 1 : -1, turn: 1, ph: rnd(0, 9), t: 0, st: "in", hop: 9, cool: rnd(2, 8), step: 0, leg: 1, gone: 0, way: REEL[id] && WAY[id] !== "fly" ? "leg" : WAY[id] || "leg", cyc: 0, wk: 0, roll: 0, blink: rnd(1, 4), z: air ? 0.13 : 0, s: null, age: 0, lx: 0 }; o.turn = o.dir; if (o.way === "fly") { o.fy = rnd(0.2, 0.36); o.fs = rnd(0.62, 0.85); o.x = o.dir > 0 ? -0.06 : 1.06; o.vy = 0; o.y = 0.64; o.gl = 0; } pets.push(o); aim(o); if (document.fonts && document.fonts.load) document.fonts.load("600 112px tagnum", "0").then(function () { card(o); }, function () { card(o); }); else card(o);
+    var o = { id: id, m: m, x: best[0], y: best[1], air: air, tall: TALL[m.s] * (BIG[m.p] || 1), face: FACE[m.p][m.s], dir: Math.random() < 0.5 ? 1 : -1, turn: 1, ph: rnd(0, 9), t: 0, st: "in", nod: 9, joy: 0, cool: rnd(2, 8), step: 0, leg: 1, gone: 0, way: REEL[id] && WAY[id] !== "fly" ? "leg" : WAY[id] || "leg", cyc: 0, wk: 0, roll: 0, blink: rnd(1, 4), z: air ? 0.13 : 0, s: null, age: 0, lx: 0 }; o.turn = o.dir; if (o.way === "fly") { o.fy = rnd(0.2, 0.36); o.fs = rnd(0.62, 0.85); o.x = o.dir > 0 ? -0.06 : 1.06; o.vy = 0; o.y = 0.64; o.gl = 0; } pets.push(o); aim(o); if (document.fonts && document.fonts.load) document.fonts.load("600 112px tagnum", "0").then(function () { card(o); }, function () { card(o); }); else card(o);
     if (GO[id]) shape(GO[id][0], function (s) { o.s2 = s; });
     shape(id, function (s) { o.s = o.s1 = s; o.t = 0; if (o.way === "fly") return; wave(o.x, o.y, COL[m.e], 0.4); ringOf(o.x, o.y, [m.e], 0.07 + o.tall * 0.15, 9); });
     while (pets.filter(function (p) { return p.st !== "out"; }).length > LIMIT) { var f = pets.filter(function (p) { return p.st !== "out" && p !== o; })[0]; f.st = "out"; f.t = 0; }
@@ -105,7 +105,7 @@
   function mote(x, y, c, cell, vy, z) { if (motes.length < 200) motes.push({ x: x, y: y, c: c, k: cell, vx: rnd(-0.012, 0.012), vy: vy, z: z, t: 0, life: rnd(1.8, 3.4), r: rnd(0, 6) }); }
   function meet(a, b) { a.st = b.st = "meet"; a.t = b.t = 0; a.pal = b; b.pal = a; a.lead = true; b.lead = false; a.dir = b.x >= a.x ? 1 : -1; b.dir = -a.dir; }
   function step(o, dt) {
-    var e = o.m.e, s = depth(o.y), f = o.m.f; o.t += dt; o.age += dt; o.ph += dt * (o.st === "walk" ? 1.15 : 0.9) * (o.hop < 1.4 ? 2.2 : 1); o.hop += dt; o.cool -= dt; o.blink -= dt; if (o.blink < -0.14) o.blink = rnd(1.8, 4.6);
+    var e = o.m.e, s = depth(o.y), f = o.m.f; o.t += dt; o.age += dt; o.joy += ((o.nod < 1.8 ? 1 : 0) - o.joy) * Math.min(1, dt * 3); o.ph += dt * (o.st === "walk" ? 1.15 : 0.9) * (1 + 0.5 * o.joy); o.nod += dt; o.cool -= dt; o.blink -= dt; if (o.blink < -0.14) o.blink = rnd(1.8, 4.6);
     o.turn += (o.dir - o.turn) * Math.min(1, dt * 14); if (!o.s) return;
     if (o.way === "fly") { fly(o, dt); if (o.st === "out") o.gone = Math.min(1, o.t / 1.8); else if (o.st === "in") o.st = "walk"; return; }
     o.wk += ((o.st === "walk" || o.push > 0 ? 1 : 0) - o.wk) * Math.min(1, dt * 6); o.push = Math.max(0, (o.push || 0) - dt); var ox = o.x, oy = o.y; move(o, dt, e, s, f);
@@ -132,7 +132,7 @@
       if (o.go) { if (o.go.st !== "walk" && o.go.st !== "rest" || o.go.cool > 0) aim(o); else { o.tx = o.go.x; o.ty = o.go.y; } }
       var dx = o.tx - o.x, dy = o.ty - o.y, d = Math.sqrt(dx * dx + dy * dy) || 1, v = (0.046 + 0.009 * o.m.s) * s * dt * (o.way === "hop" ? (o.cyc % 1 < 0.6 ? 1.5 : 0.05) : o.way === "roll" ? 1.3 : 1) * Math.min(1, o.wk * 1.5 + 0.05); if (o.s.reel) { var rl = REEL[cur(o)]; v = rl.go * o.tall * s * H / W / rl.sec * 0.92 * dt * Math.min(1, o.wk * 1.5 + 0.05); } if (Math.abs(dx) > 0.01) o.dir = dx > 0 ? 1 : -1; else dx = 0;      // 目標幾乎在正前後方就只往前後走，不橫著滑
       o.x += dx / d * v; o.y += dy / d * v * 0.8; o.step += v;
-      if (d < 0.02 || o.t > 26) { o.st = "rest"; o.t = 0; o.wait = rnd(1.2, 3.5); o.hop = Math.random() < 0.5 ? 0 : 9; }
+      if (d < 0.02 || o.t > 26) { o.st = "rest"; o.t = 0; o.wait = rnd(1.2, 3.5); }
       var gap = (o.air ? 0.03 : 0.021) * s; if (o.step > gap) { o.step = 0; o.leg = -o.leg; o.lx++;       // 每一步：水面一圈漣漪，花從腳印長出來
         if (f === "ripple") ring(o.x, o.y + 0.004, 0.045 * s, [0.3, 0.66, 0.86], 0.85);
         var bx = o.x - o.dir * o.tall * s * 0.16; if (f === "garden") { plant(bx, o.y + o.leg * 0.016, e, 1.15); if (o.lx % 2) plant(bx - o.dir * 0.012, o.y - o.leg * rnd(0.02, 0.035), "nhsa"[Math.floor(rnd(0, 4))], 0.85, 0.2); } else if (o.lx % 5 === 0) plant(bx, o.y + o.leg * 0.012, e, 0.85);
@@ -142,7 +142,7 @@
     } else if (o.st === "meet") {
       var p = o.pal; if (!p || p.pal !== o || p.st !== "meet") { o.st = "walk"; o.t = 0; o.cool = rnd(12, 20); o.pal = null; aim(o); return; }      // 對方先走了
       o.y += ((o.y + p.y) / 2 - o.y) * Math.min(1, dt * 1.5);
-      var h = o.lead ? 0.9 : 1.7, was = o.t - dt; if (was < h && o.t >= h || was < 3 && o.t >= 3) o.hop = 0;       // 一個先打招呼，另一個回，再一起跳
+      var h = o.lead ? 0.9 : 1.7, was = o.t - dt; if (was < h && o.t >= h || was < 3.1 && o.t >= 3.1) o.nod = 0;       // 一個先點頭，另一個回，再一起點一次。腳一直踩在地上（老師 12-31：整隻跳起來很假，不要改回去）
       if (o.lead && was < 3.25 && o.t >= 3.25) { var mx = (o.x + p.x) / 2, my = (o.y + p.y) / 2 + 0.01, c1 = COL[e], c2 = COL[p.m.e]; wave(mx, my, [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2, (c1[2] + c2[2]) / 2], 1.3); ringOf(mx, my, [e, p.m.e], 0.11, 10); for (i = 0; i < 16; i++) mote(mx + rnd(-0.09, 0.09), my - rnd(0, 0.05), [c1, c2, LEAF][i % 3], C.petal, rnd(-0.09, -0.02), rnd(0.009, 0.02)); }
       if (o.t > 6.2) { o.st = "walk"; o.t = 0; o.cool = rnd(16, 28); aim(o, p); o.pal = null; }
     }
@@ -159,18 +159,20 @@
     flush(); F.set([x0, y0, u0, v0, al, al, al, al, x1, y0, u1, v0, al, al, al, al, x0, y1, u0, v1, al, al, al, al, x1, y1, u1, v1, al, al, al, al]); n = 1; now = o.s.reel; flush(); now = AT; }
   function mesh(o, X, Y, S, rot, al) {
     if (o.s.reel && (o.way === "fly" || o.wk > 0.35 && o.st === "walk")) { reel(o, X, Y, S, al); return; }
-    var k = o.s.k, sn = Math.sin(rot), cs = Math.cos(rot), z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * o.face * z, eye = o.blink < 0 ? 0.5 : 0;
-    function put(B, p, u, K, u0, v0, uw, vh) { for (var j = 0, q = 0; j < K; j++) { var x = (p[j * 2] - 240) * w, y = (p[j * 2 + 1] - 468) * z; B[q++] = X + x * cs - y * sn; B[q++] = Y + x * sn + y * cs; B[q++] = u0 + u[j * 2] * uw; B[q++] = v0 + u[j * 2 + 1] * vh; B[q++] = al; B[q++] = al; B[q++] = al; B[q++] = al; } }
+    var k = o.s.k, sn = Math.sin(rot), cs = Math.cos(rot), z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * o.face * z, eye = o.blink < 0 ? 0.5 : 0, lean = (o.bow || 0) * 0.075 * (o.turn < 0 ? -1 : 1) / S;
+    function put(B, p, u, K, u0, v0, uw, vh) { for (var j = 0, q = 0; j < K; j++) { var x = (p[j * 2] - 240) * w, y = (p[j * 2 + 1] - 468) * z; if (y < 0) x += lean * y * y; B[q++] = X + x * cs - y * sn; B[q++] = Y + x * sn + y * cs; B[q++] = u0 + u[j * 2] * uw; B[q++] = v0 + u[j * 2 + 1] * vh; B[q++] = al; B[q++] = al; B[q++] = al; B[q++] = al; } }
     function out(B, ib2, n2) { gl.bufferData(gl.ARRAY_BUFFER, B, gl.STREAM_DRAW); ptr(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib2); gl.drawElements(gl.TRIANGLES, n2, gl.UNSIGNED_SHORT, 0); }
     function legs(back) { o.s.parts.forEach(function (p) { if (p.l.back !== back) return; put(p.B, p.l.pos, p.l.uv, p.l.K, p.u, p.v, p.w, p.h); out(p.B, p.ib, p.l.ix.length); }); }
     gl.bindTexture(gl.TEXTURE_2D, o.s.a); gl.bindBuffer(gl.ARRAY_BUFFER, mb); legs(true); put(MB, k.pos, k.uv, k.K, eye, 0, 0.5, 0.5); out(MB, o.s.ib, k.ix.length); legs(false); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); }
+  // 點頭：0.5 秒慢慢低下去、停一下、0.7 秒抬起來
+  function bow(t) { var a = t < 0.5 ? t / 0.5 : t < 0.75 ? 1 : t < 1.45 ? (1.45 - t) / 0.7 : 0; return a * a * (3 - 2 * a); }
   function place(o) {
-    var s = o.way === "fly" ? o.fs : depth(o.y), S = o.tall * s * H * (o.s2 && o.s === o.s2 ? GO[o.id][1] : 1), h = o.hop < 0.62 ? Math.sin(Math.PI * o.hop / 0.62) * 0.12 : 0, amp = 1 + (o.hop < 1.4 ? 0.6 : 0); o.X = o.x * W; o.S = S; o.R = 0; o.px = 0;
+    var s = o.way === "fly" ? o.fs : depth(o.y), S = o.tall * s * H * (o.s2 && o.s === o.s2 ? GO[o.id][1] : 1), h = 0, amp = 1 + 0.35 * o.joy; o.bow = bow(o.nod); o.X = o.x * W; o.S = S; o.R = 0; o.px = 0;
     if (o.way === "fly") { o.G = o.Y = o.fy * H + S * 0.5; o.R = Math.max(-0.3, Math.min(0.3, o.vy * 9)) * o.dir; o.Y -= (0.42 - o.fk) * -0.05 * S; o.s.k.pose(o.ph, 0.7, 0, 0, o.fk); return; }
     o.G = o.y * H; var c = o.cyc % 1, up = 0; if (o.way === "leg" && !(o.s.reel && o.wk > 0.35)) { up = o.wk * (0.5 - 0.5 * Math.cos(o.cyc * 12.566)) * 0.018; o.R = o.wk * 0.018 * Math.sin(o.cyc * 12.566 + 0.8); }
     else if (o.way === "hop") { up = c < 0.6 && c > 0 ? Math.sin(Math.PI * c / 0.6) * 0.13 : 0; o.R = c < 0.6 ? 0.07 * Math.sin(Math.PI * 2 * c / 0.6) * -o.dir : 0; } else if (o.way === "roll") o.R = o.roll;
     if (o.way === "roll") { var q = S * 0.42; o.px = q * Math.sin(o.R); o.X += o.px; h += -(1 - Math.cos(o.R)) * 0.42; }
-    o.Y = o.G - (h + up) * S; o.s.k.pose(o.ph, amp, o.cyc, o.way === "leg" ? Math.min(1, o.wk * 1.2) : 0); }
+    o.Y = o.G - (h + up) * S; o.s.k.pose(o.ph, amp, o.cyc, o.way === "leg" ? Math.min(1, o.wk * 1.2) : 0, undefined, o.bow); }
   // 紙牌不可以擋到別隻：先試頭上，會擋到就改插在自己腳邊；腳邊剛好有別隻，就畫在牠後面
   function body(p) { var f = p.dir * p.face, l = (f > 0 ? p.s.r.a - 240 : 240 - p.s.r.b) / 480 * p.S, r = (f > 0 ? p.s.r.b - 240 : 240 - p.s.r.a) / 480 * p.S; if (p.way === "roll") { l = -0.42 * p.S; r = 0.42 * p.S; } var X = p.X - p.px; return [X + l, Math.min(p.Y, p.G) - (468 - p.s.r.t) / 480 * p.S, X + r, p.air ? p.Y : p.G]; }
   function hit(a, b) { return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; }
