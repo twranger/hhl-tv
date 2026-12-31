@@ -14,7 +14,7 @@ os.makedirs(O + '/p', exist_ok=True)
 now = re.search(r'"(\?v=\d+)"', rd('world.js')).group(1); ver = lambda s: s.replace(now, '?v=' + VER)
 for f in os.listdir(L + '/pet/img'):
     if re.match(r'^[a-z]{2,10}-[012]\.png$', f): shutil.copy(f'{L}/pet/img/{f}', f'{O}/p/{f}')
-shutil.copy(L + '/day.jpg', O + '/day.jpg')
+shutil.copy(L + '/day.jpg', O + '/day.jpg'); shutil.copy(L + '/stage.jpg', O + '/p/stage.jpg')
 for f in ('zxing.min.js', 'zxing-LICENSE.txt'): shutil.copy(f'{L}/live/{f}', f'{O}/{f}')
 wr('rig.js', HEAD + ver(rd('rig.js'))); wr('fx.js', HEAD + ver(rd('fx.js')))
 # ---- 條碼與相機：沿用 12-29 在實機修好的那一份 ----
@@ -66,7 +66,7 @@ shop = sub(shop, [('  window.SHOP = { reset: reset,', '  window.SHOP = { reset: 
 wr('shop.js', HEAD + shop)
 # ---- 頁面 ----
 css = re.search(r'<style>.*?</style>', rd('pet.html'), re.S).group(0)
-css = css.replace('</style>', '''
+css = css.replace('p/stage.jpg', 'p/stage.jpg?v=' + VER).replace('</style>', '''
 .side .bye{margin-top:30px}.stage .havec{position:absolute;left:14px;top:14px;z-index:4;display:flex;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 14px;font-size:26px;font-weight:700;line-height:1.4;color:var(--ink)}.havec .coin{margin:0 6px 0 10px}.havec>:last-child{margin-left:6px}.bar button[disabled]{opacity:1;background:#ebe2cf;color:var(--mute);cursor:default}.onair{flex:1;align-self:center;text-align:center;font-weight:700;color:#8a5a00}
 .bar{display:flex;flex-wrap:wrap}.wait{pointer-events:none}.wait #app{opacity:.75}
 .stage.cam{background:#2c2632}.cam video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;-webkit-transform:scaleX(-1);transform:scaleX(-1)}.cam.back video{-webkit-transform:none;transform:none}
