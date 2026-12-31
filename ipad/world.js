@@ -80,7 +80,8 @@
       if (pets.indexOf(o) < 0) return; var c = document.createElement("canvas"), g = c.getContext("2d"), a = ab[0], b = ab[1]; c.width = TW; c.height = TH; g.font = ab === W0 ? "700 88px 'Noto Sans TC','LG Smart UI TC','Microsoft JhengHei',sans-serif" : "600 112px tagnum, Georgia, serif";
       var wa = g.measureText(a).width, gap = ab === W0 ? 0 : 18, w = wa + g.measureText(b).width + gap + 104, x = (TW - w) / 2, y = 96, h = 132;
       g.beginPath(); g.moveTo(x + 12, y); g.quadraticCurveTo(x + w / 2, y - 4, x + w - 11, y + 2); g.quadraticCurveTo(x + w, y + 2, x + w, y + 13); g.quadraticCurveTo(x + w + 3, y + h / 2, x + w - 2, y + h - 12); g.quadraticCurveTo(x + w - 2, y + h, x + w - 13, y + h); g.quadraticCurveTo(x + w / 2, y + h + 4, x + 11, y + h - 2); g.quadraticCurveTo(x, y + h - 2, x, y + h - 13); g.quadraticCurveTo(x - 3, y + h / 2, x + 2, y + 12); g.quadraticCurveTo(x + 2, y, x + 12, y); g.closePath();
-      g.fillStyle = "#fffaf0"; g.fill(); g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#4a3222"; g.stroke(); g.drawImage(m, x - 40, y - 82, 132, 132);
+      g.fillStyle = "#fffaf0"; g.fill(); g.lineJoin = "round"; if (o.m.g) { g.lineWidth = 20; g.strokeStyle = "#7a4a08"; g.stroke(); g.lineWidth = 13; g.strokeStyle = "#f2b632"; g.stroke(); } else { g.lineWidth = 5; g.strokeStyle = "#4a3222"; g.stroke(); }      // 花書幣上來的：金邊
+      g.drawImage(m, x - 40, y - 82, 132, 132);
       g.fillStyle = "#3a2a20"; g.fillText(a, x + 72, y + (ab === W0 ? 98 : 106)); g.fillStyle = INK[o.m.e]; g.fillText(b, x + 72 + wa + gap, y + (ab === W0 ? 98 : 106)); o.tag = tex(c, false);
     }; pic(m, "p/plant" + o.m.e + "-1.png" + V);
   }

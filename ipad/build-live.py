@@ -27,14 +27,16 @@ egg = ver(rd('egg.js'))
 i, j = egg.index('  function books() {'), egg.index('  // 今天借的書要帶回家過一夜'); egg = egg[:i] + '  function books() { return ""; }\n' + egg[j:]
 i, j = egg.index('  function page(stage, h, body) {'), egg.index('  function start() {')
 egg = egg[:i] + '''  function page(stage, h, body) {
-    K().show('<div class="end">' + stage + '<div class="side"><h1 tabindex="-1">' + K().Z(h) + "</h1>" + body + '<button class="sub bye" data-a="bye">' + K().Z("換|ㄏㄨㄢˋ 下|ㄒㄧㄚˋ 一|ㄧˊ 位|ㄨㄟˋ") + "</button></div></div>");
+    K().show('<div class="end">' + stage.replace(/<\\/(button|div)>$/, purse() + "</$1>") + '<div class="side"><h1 tabindex="-1">' + K().Z(h) + "</h1>" + body + '<button class="sub bye" data-a="bye">' + K().Z("換|ㄏㄨㄢˋ 下|ㄒㄧㄚˋ 一|ㄧˊ 位|ㄨㄟˋ") + "</button></div></div>");
     K().on("#job", jobs);
   }
+  // 我有幾枚：跟按鈕上「要花幾枚」分開寫（老師 12-31：學生看不出自己有多少）
+  function purse() { var n = coins(); return tot ? '<span class="havec">' + K().Z("我|ㄨㄛˇ 有|ㄧㄡˇ") + window.SHOP.price(n) + K().Z("枚|ㄇㄟˊ 書|ㄕㄨ 幣|ㄅㄧˋ") + "</span>" : ""; }
   // 雲端給的樣子：本數、九類、動物、買過的東西
   function load(v) { V = v; C = v.c; tot = v.tot; base = v.tot - v.n; pet = v.p ? find(v.p) : null; st = v.s; elem = v.p ? v.e : null; M = v.m.map(function (o) { return { p: find(o.p), st: o.s, e: o.e }; }); job = v.job; window.SHOP.load(v.own, v.on, v.tot - v.coins); }
 ''' + egg[j:]
 egg = sub(egg, [
-    ('NEED = [0, 10, 15]', 'NEED = [0, 30, 50]'), ('var TVOK = true;', 'var TVOK = false, V = null;'),
+    ('NEED = [0, 10, 15]', 'NEED = [0, 30, 50]'), ('var TVOK = true;', 'var V = null, SHOW = 3;'),
     ('function wait() { return 0; }', 'function wait() { return V && V.w || 0; }'),
     ('  function top() { return', '  function top() { return V ? V.e :'),
     ('  function start() { reset(); eggPage(""); }', '  function start(v) { reset(); load(v); if (!pet) eggPage(""); else if (ready()) evolve(); else home(true); }'),
@@ -42,13 +44,19 @@ egg = sub(egg, [
     ('  function change() {\n    if (lock) return; lock = true; var old = pet[0] + "-" + st, a = st; st++; skip = false;', '  function change() { if (!lock) window.PAD.act({ op: "evolve", s: st }, grow); }\n  function grow() {\n    if (lock) return; lock = true; var a = st - 1, old = pet[0] + "-" + a; skip = false;'),
     ('  function fresh() { keep();', '  function fresh() { window.PAD.act({ op: "egg" }, function () { eggPage(""); }); }\n  function fresh0() { keep();'),
     ('job = +b.getAttribute("data-j"); jobs(); });', 'window.PAD.act({ op: "job", j: +b.getAttribute("data-j") }, jobs); });'),
-    ('  window.EGG = { start: start,', '  window.EGG = { start: start, load: load, home: function () { if (pet) home(false); else eggPage(""); },')])
+    ('  window.EGG = { start: start,', '  window.EGG = { start: start, load: load, look: function () { var l = window.SHOP.look(); return { p: V.p, s: V.s, e: V.e, c: l.c, f: l.f }; }, home: function () { if (pet) home(false); else eggPage(""); },')])
 # 商店、我的職業、我的書寵放一排；蛋的時候也看得到職業
 JB = '\'<button class="sub" id="job">\' + K().Z("職|ㄓˊ 業|ㄧㄝˋ") + "</button>"'
 egg = sub(egg, [('+ (TVOK ? \'<button class="sub" id="tv">\'', '+ ' + JB + ' + (TVOK ? \'<button class="sub" id="tv">\''),
     ('(M.length ? \'<div class="bar"><button class="sub" id="mine">\'', '(tot ? \'<div class="bar">\' + ' + JB + ' + "</div>" : "") + (M.length ? \'<div class="bar"><button class="sub" id="mine">\'')])
+GO = '''  // 花書幣去電視牆：按一下就好，一天一次。排在最前面，牌子有金邊（老師 12-31）
+  function go() { window.PAD.act({ op: "show" }, function () { home(false); }); }
+  function walkBtn() { var a = K().Z("讓|ㄖㄤˋ 牠|ㄊㄚ 上|ㄕㄤˋ 電|ㄉㄧㄢˋ 視|ㄕˋ"), n = SHOW - coins(); return V.tv ? '<p class="onair">' + K().Z("牠|ㄊㄚ 上|ㄕㄤˋ 電|ㄉㄧㄢˋ 視|ㄕˋ 了|ㄌㄜ˙") + "</p>" : '<button class="sub" id="tv"' + (n > 0 ? ' disabled aria-label="讓牠上電視，還差 ' + n + ' 枚書幣"' : "") + ">" + a + '<span class="have">' + (n > 0 ? "還差 " + n + " 枚" : window.SHOP.price(SHOW)) + "</span></button>"; }
+'''
+i = egg.index("(TVOK ? '<button"); j = egg.index(' : "")', i); egg = egg[:i] + 'walkBtn()' + egg[j + 6:]
+a = ''' + '<span class="have">' + window.SHOP.price(coins()) + "</span></button>"'''; assert egg.count(a) == 1; egg = egg.replace(a, ' + "</button>"')
 for w in ('測試版，不會記錄', '測試：假裝借書', 'window.api('): 
-    if w == 'window.api(': egg = re.sub(r'  function go\(b\) \{.*?\n(?=  function bars)', '  function go() {}\n', egg, flags=re.S)
+    if w == 'window.api(': egg = re.sub(r'  // 送牠去電視牆：.*?\n(?=  function bars)', lambda m: GO, egg, flags=re.S)
     assert w not in egg, w
 wr('egg.js', HEAD + egg)
 shop = ver(rd('shop.js'))
@@ -59,7 +67,7 @@ wr('shop.js', HEAD + shop)
 # ---- 頁面 ----
 css = re.search(r'<style>.*?</style>', rd('pet.html'), re.S).group(0)
 css = css.replace('</style>', '''
-.side .bye{margin-top:30px}
+.side .bye{margin-top:30px}.stage .havec{position:absolute;left:14px;top:14px;z-index:4;display:flex;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 14px;font-size:26px;font-weight:700;line-height:1.4;color:var(--ink)}.havec .coin{margin:0 6px 0 10px}.havec>:last-child{margin-left:6px}.bar button[disabled]{opacity:1;background:#ebe2cf;color:var(--mute);cursor:default}.onair{flex:1;align-self:center;text-align:center;font-weight:700;color:#8a5a00}
 .bar{display:flex;flex-wrap:wrap}.wait{pointer-events:none}.wait #app{opacity:.75}
 .stage.cam{background:#2c2632}.cam video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;-webkit-transform:scaleX(-1);transform:scaleX(-1)}.cam.back video{-webkit-transform:none;transform:none}
 .cam>i{position:absolute;left:9%;right:9%;top:30%;bottom:30%;border:5px solid var(--go);border-radius:16px;z-index:1}.cam .ph{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:26px;padding:24px;z-index:2}.cam .ph:not(:empty){background:#2c2632}.cam .ph>div{max-width:22em}.cam .why{font-size:20px;margin-top:16px}
@@ -68,8 +76,8 @@ css = css.replace('</style>', '''
 @media (max-width:760px){.scan .stage{width:100%;flex:none;height:52vh}}
 /* iPad 直放（老師 12-31：圖書室是直式）：書寵在上面、文字和按鈕在下面 */
 @media (orientation:portrait) and (min-width:600px){
-#app{padding:22px 30px 24px}.end{flex-direction:column;align-items:stretch;justify-content:center}.end>.stage{flex:none;width:100%;height:48vh;max-height:none}
-.stage .in{width:41vh;height:41vh;margin-left:-20.5vh}.end>.side{flex:none;width:100%;max-width:620px;margin:0 auto;padding:24px 0 0;text-align:center}.side h1{font-size:46px;white-space:normal}.left{font-size:29px}.side .bye{margin-top:18px}.side button{min-height:68px}
+#app{padding:22px 30px 24px}.end{flex-direction:column;align-items:stretch;justify-content:center}.end>.stage{flex:none;width:100%;height:45vh;max-height:none}
+.stage .in{width:39vh;height:39vh;margin-left:-19.5vh}.end>.side{flex:none;width:100%;max-width:620px;margin:0 auto;padding:24px 0 0;text-align:center}.side h1{font-size:46px;white-space:normal}.left{font-size:29px}.side .bye{margin-top:12px}.side button{min-height:62px}.bar{margin-top:10px}.bar .sub,.bar .onair{flex:1 1 44%}
 .scan>.stage{height:46vh}.cam>i{left:7%;right:7%;top:34%;bottom:34%}.scan .side{padding-top:34px}.scan .side h1{font-size:54px}.scan .fact{font-size:27px}
 .all{grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:14px}.knock{grid-template-rows:repeat(4,minmax(0,1fr))}.knock button{min-height:0;overflow:hidden}.knock .dark,.knock .had{max-width:none;width:auto;height:calc((100vh - 330px)/4 - 50px)}.all b{font-size:30px}
 .jobs{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr)) auto;grid-gap:12px;min-height:0}.jobs .g{width:calc((100vh - 330px)/3 - 112px);max-width:120px;margin-top:0}.jobs button{min-height:0;padding:6px 4px;justify-content:center}.jobs b{font-size:23px;margin-top:6px}.jobs strong{margin-top:4px}.jobs em{font-size:18px}
@@ -77,7 +85,7 @@ css = css.replace('</style>', '''
 .jobs button:last-child{grid-column:1/-1;flex-direction:row;padding:8px 20px}.jobs button:last-child>*{margin:0 0 0 22px}.jobs button:last-child .g{width:64px;margin-left:0}.jobs button:last-child strong{line-height:1.5}
 .shop{display:block}.try .stage{width:100%;height:21vh;max-height:none}.try .in{width:18vh;height:18vh;margin-left:-9vh}.goods{margin:14px 0 0}.gp{height:60px}.gp img{max-height:60px}.fact{font-size:20px}.scan .fact{font-size:27px}
 }
-@media (orientation:portrait) and (min-width:600px) and (max-height:945px){.end>.stage{height:45vh}.stage .in{width:39vh;height:39vh;margin-left:-19.5vh}.try .stage{height:18vh}.try .in{width:16vh;height:16vh;margin-left:-8vh}.gp{height:54px}.gp img{max-height:54px}}
+@media (orientation:portrait) and (min-width:600px) and (max-height:945px){.end>.stage{height:40vh}.stage .in{width:36vh;height:36vh;margin-left:-18vh}.try .stage{height:18vh}.try .in{width:16vh;height:16vh;margin-left:-8vh}.gp{height:54px}.gp img{max-height:54px}}
 @media (orientation:landscape) and (max-height:760px){#app{padding-top:14px;padding-bottom:14px}.goods{grid-gap:8px!important}.goods button{padding-top:6px;padding-bottom:6px;min-height:0}.gp{height:46px}.gp img{max-height:46px}}
 </style>''')
 # iPad 的 100vh 比真正看得到的高（分頁列、網址列）：改用量出來的高度
