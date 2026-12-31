@@ -157,8 +157,8 @@
   function mates(o, front, X, Y, S) { var c = o.m.c, k, m = c === "butterfly" ? 3 : 4; if (!c) return;
     for (k = 0; k < m; k++) { var a = o.ph * (c === "fish" ? 0.8 : 0.62) * (k % 2 && c !== "fish" ? -1 : 1) + k * 6.283 / m, si = Math.sin(a); if (si > 0 !== front) continue; var x = X + Math.cos(a) * S * (0.62 + 0.1 * Math.sin(k * 5 + T)), y = Y - S * (0.52 + 0.24 * Math.sin(k * 2.3 + T * 0.8)) + si * S * 0.13, al = 1 - o.gone;
       // 圖裡的昆蟲頭朝右；兩張輪流畫就是拍翅膀
-      var way = si < 0 === (k % 2 && c !== "fish" ? false : true) ? 1 : -1, z = S * (c === "fish" ? 0.24 : c === "firefly" ? 0.15 : 0.2), up = Math.floor(T * (c === "fish" ? 11 : 6) + k * 0.4) % 2, tl = 0.1 * Math.sin(T * 1.6 + k) * way;
-      if (c === "firefly") { var tw = 0.45 + 0.55 * Math.max(0, Math.sin(T * 2.6 + k * 2)); spr(C.glow, x - way * z * 0.34, y + z * 0.16, z * 1.7, z * 1.7, 0, [0.86, 0.96, 0.3], al * tw, false); }
+      var way = si < 0 === (k % 2 && c !== "fish" ? false : true) ? 1 : -1, z = H * depth(o.y) * (c === "fish" ? 0.052 : c === "firefly" ? 0.024 : 0.044), up = Math.floor(T * (c === "fish" ? 11 : 6) + k * 0.4) % 2, tl = 0.1 * Math.sin(T * 1.6 + k) * way;
+      if (c === "firefly") { var tw = 0.45 + 0.55 * Math.max(0, Math.sin(T * 2.6 + k * 2)); spr(C.glow, x - way * z * 0.34, y + z * 0.16, z * 3, z * 3, 0, [0.86, 0.96, 0.3], al * tw, false); }
       spr(c === "butterfly" ? BUG.butterfly + up : c === "fish" ? BUG.dragonfly + up : BUG.firefly, x, y, z * way, z, tl, WHITE, al, false); } }
   var MB = new Float32Array(23 * 23 * 8);
   function reel(o, X, Y, S, al) {
