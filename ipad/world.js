@@ -4,7 +4,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=2", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=3", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; fail("webgl"); return; }
   function fail(why) { try { if (window.parent !== window && window.parent.petsFail) window.parent.petsFail(why); } catch (e) {} }
@@ -35,7 +35,7 @@
   var FACE = { shihu: [1, 1, 1], meng: [1, 1, -1], pilu: [1, 1, -1], xiniu: [1, 1, 1], caoxiao: [1, -1, -1], bibi: [1, -1, -1], shuizhi: [1, 1, 1], lu: [1, 1, 1] }, AIR = {}, BIG = { xiniu: 1.12, lu: 1.18, meng: 0.84, shuizhi: 0.94 }, TALL = [0.2, 0.28, 0.35];
   var COL = { n: [0.96, 0.6, 0.6], h: [0.95, 0.5, 0.2], s: [0.42, 0.62, 0.92], a: [0.97, 0.76, 0.26] }, WHITE = [1, 1, 1], WARM = [1, 0.78, 0.2], LEAF = [0.55, 0.72, 0.28];
   // 走路方式：leg 四隻腳交替、hop 一跳一跳、roll 打滾、fly 在天上飛。大食蟹獴平常挺挺坐著，要走就換成走路的樣子
-  var WAY = { "meng-0": "roll", "caoxiao-0": "hop", "caoxiao-2": "fly", "bibi-0": "hop", "shuizhi-1": "hop", "pilu-1": "fly", "pilu-2": "fly" }, GO = { "meng-2": ["meng-1", 1.22] };
+  var WAY = { "meng-0": "roll", "caoxiao-0": "hop", "caoxiao-2": "fly", "bibi-0": "hop", "pilu-1": "fly", "pilu-2": "fly" }, GO = { "meng-2": ["meng-1", 1.22] };
   // 有走路影片的，走路時改放影片拆出來的 24 格。box：在 480 座標裡的位置大小；cell：每格像素；go：走一輪前進幾個身長；sec：走一輪幾秒（照影片，腳才不會滑）
   var REEL = {
     "lu-2": { file: "luwalk-2", box: [45.6, 2.4, 371.2, 468.8], cell: [256, 323], go: 0.451, sec: 1.5 },
@@ -58,7 +58,9 @@
     "bibi-2": { file: "bibiw-2", box: [-4, 20.2, 476.8, 456], cell: [256, 245], go: 0.362, sec: 1.083 },
     "pilu-1": { file: "piluw-1", box: [2.4, -48.8, 491.2, 489.6], cell: [256, 255], go: 1, sec: 1.292 },
     "pilu-2": { file: "piluw-2", box: [-34.4, -7.2, 510.4, 519.2], cell: [256, 260], go: 1, sec: 1.583 },
-    "meng-1": { file: "mengw-1", box: [-47.3, 191, 574.5, 286], cell: [256, 127], go: 0.958, sec: 2.0 }
+    "meng-1": { file: "mengw-1", box: [-47.3, 191, 574.5, 286], cell: [256, 127], go: 0.958, sec: 2.0 },
+    "shuizhi-1": { file: "shuizhiw-1", box: [2.4, -4.4, 476.8, 483.2], cell: [256, 259], go: 0.705, sec: 1.667 },
+    "shuizhi-2": { file: "shuizhiw-2", box: [-4, 27, 487.8, 450.4], cell: [256, 236], go: 0.686, sec: 1.833 }
   };
   function cur(o) { return o.s2 && o.s === o.s2 ? GO[o.id][0] : o.id; }
   var pets = [], bloom = [], rings = [], motes = [], waves = [], T = 0, shapes = {}, LIMIT = old ? 6 : 8;
@@ -85,7 +87,7 @@
   }
   function drop(id) { var s = shapes[id]; if (s && --s.use <= 0) { if (s.ready) { gl.deleteTexture(s.a); if (s.reel) gl.deleteTexture(s.reel); gl.deleteBuffer(s.ib); s.parts.forEach(function (p) { gl.deleteBuffer(p.ib); }); } delete shapes[id]; } }
   function join(m) {
-    if (m.p === "jing") return; if (m.p === "shuizhi") m.s = 0;      // 學生覺得怪的型態先不上場
+    if (m.p === "jing") return;
     var id = m.p + "-" + m.s, air = !!(AIR[m.p] && AIR[m.p][m.s]), best = null, b = -1, k; for (k = 0; k < 14; k++) { var x = rnd(0.12, 0.88), y = air ? rnd(0.66, 0.78) : rnd(0.67, 0.93), d = 9; pets.forEach(function (o) { d = Math.min(d, Math.abs(o.x - x) + Math.abs(o.y - y)); }); if (d > b) { b = d; best = [x, y]; } }
     var o = { id: id, m: m, x: best[0], y: best[1], air: air, tall: TALL[m.s] * (BIG[m.p] || 1), face: FACE[m.p][m.s], dir: Math.random() < 0.5 ? 1 : -1, turn: 1, ph: rnd(0, 9), t: 0, st: "in", hop: 9, cool: rnd(2, 8), step: 0, leg: 1, gone: 0, way: REEL[id] && WAY[id] !== "fly" ? "leg" : WAY[id] || "leg", cyc: 0, wk: 0, roll: 0, blink: rnd(1, 4), z: air ? 0.13 : 0, s: null, age: 0, lx: 0 }; o.turn = o.dir; if (o.way === "fly") { o.fy = rnd(0.2, 0.36); o.fs = rnd(0.62, 0.85); o.x = o.dir > 0 ? -0.06 : 1.06; o.vy = 0; o.y = 0.64; o.gl = 0; } pets.push(o); aim(o); if (document.fonts && document.fonts.load) document.fonts.load("600 112px tagnum", "0").then(function () { card(o); }, function () { card(o); }); else card(o);
     if (GO[id]) shape(GO[id][0], function (s) { o.s2 = s; });
