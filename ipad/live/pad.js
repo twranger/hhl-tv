@@ -13,9 +13,19 @@
   }
   function note(h, p, ms) { cur = "note"; clearTimeout(idleT); clearTimeout(homeT); K.show('<div class="end mid"><div class="note" role="alert"><h1 tabindex="-1">' + h + "</h1><p>" + p + "</p></div></div>"); homeT = setTimeout(home, ms); }
   // ---------- 掃證 ----------
+  // iPad 前鏡頭在哪一邊：直放在上面；橫放時跟著轉到左邊或右邊；上下顛倒時在下面
+  function side() { var o = window.orientation; return o === 90 ? "l" : o === -90 ? "r" : o === 180 ? "b" : "t"; }
+  window.addEventListener("orientationchange", function () { setTimeout(function () { if (cur === "home" && Scan.alive()) home(); }, 500); });
+  // 手碰到螢幕，多半是把證貼上來了：箭頭跳一下，告訴他鏡頭在哪裡
+  var nopeT = null; function nope() { var s = app.querySelector(".scan"), ph = document.getElementById("ph"); if (cur !== "home" || !s || (ph && ph.innerHTML)) return; s.className = s.className.replace(" oh", "") + " oh"; clearTimeout(nopeT); nopeT = setTimeout(function () { s.className = s.className.replace(" oh", ""); }, 3500); }
   function home() {
     clearTimeout(idleT); clearTimeout(homeT); cur = "home"; busy = false; me = ""; seat = "";
-    K.show('<div class="end scan"><div class="stage cam' + (Scan.back ? " back" : "") + '"><video id="v" playsinline muted autoplay></video><i></i><div class="ph" id="ph"></div></div><div class="side"><h1 tabindex="-1">' + Z("把|ㄅㄚˇ 借|ㄐㄧㄝˋ 書|ㄕㄨ 證|ㄓㄥˋ") + "<br>" + Z("放|ㄈㄤˋ 進|ㄐㄧㄣˋ 框|ㄎㄨㄤ 框|ㄎㄨㄤ") + '</h1><p class="fact">條碼橫著，對準黃色框框。</p>' + (wantPair ? '<p class="unp">老師：這台還沒配對。請用這台 iPad 掃櫃台電腦設定頁上的配對碼。</p>' : "") + "</div></div>");
+    // 老師 12-31：學生把條碼貼在螢幕的框框裡。所以不放任何框，用箭頭和一張往上飛出螢幕的借書證，指向真的鏡頭；鏡頭畫面只是一面小圓鏡子
+    var d = side(), w = { t: "上|ㄕㄤˋ 面|ㄇㄧㄢˋ", b: "下|ㄒㄧㄚˋ 面|ㄇㄧㄢˋ", l: "左|ㄗㄨㄛˇ 邊|ㄅㄧㄢ", r: "右|ㄧㄡˋ 邊|ㄅㄧㄢ" }[d];
+    K.show('<div class="scan to-' + d + '"><div class="way" aria-hidden="true"><svg class="arw" viewBox="0 0 120 150"><path d="M60 6 L112 66 H82 V144 H38 V66 H8 Z"/></svg><svg class="crd" viewBox="0 0 200 126"><rect x="3" y="3" width="194" height="120" rx="14"/><circle cx="40" cy="38" r="17"/><path class="ln" d="M70 28h84M70 46h56"/><path class="br" d="M24 70v38M31 70v38M41 70v38M46 70v38M57 70v38M65 70v38M70 70v38M81 70v38M90 70v38M95 70v38M105 70v38M112 70v38M122 70v38M128 70v38M138 70v38M144 70v38M154 70v38M162 70v38M168 70v38M176 70v38"/></svg></div>' +
+      '<div class="ask"><h1 tabindex="-1">' + Z("把|ㄅㄚˇ 借|ㄐㄧㄝˋ 書|ㄕㄨ 證|ㄓㄥˋ") + "<br>" + Z("給|ㄍㄟˇ " + w + " 的|ㄉㄜ˙ 鏡|ㄐㄧㄥˋ 頭|ㄊㄡˊ 看|ㄎㄢˋ") + '</h1><p class="fact">有條碼的那一面，對著鏡頭。</p>' + (wantPair ? '<p class="unp">老師：這台還沒配對。請用這台 iPad 掃櫃台電腦設定頁上的配對碼。</p>' : "") + '</div>' +
+      '<div class="low"><img src="p/lu-0.png' + K.V + '" alt=""><div class="cam' + (Scan.back ? " back" : "") + '"><video id="v" playsinline muted autoplay></video></div><img src="p/shihu-0.png' + K.V + '" alt=""></div>' +
+      '<p class="nope" role="status">不是貼在螢幕上，<br>拿到' + K.plain(w) + '的鏡頭前面喔</p><div class="ph" id="ph"></div></div>');
     Scan.show();
   }
   //SCAN//
@@ -50,7 +60,7 @@
   function tv(w) { var v = window.EGG.look(), b = { op: "tv", p: v.p, s: v.s, e: v.e, c: v.c, f: v.f }; if (seat) b.i = seat; else b.w = w; if (w === "show") b.g = 1; post(PAIR, b, function () {}); }
   function hashed(card) {
     if (!PAIR) return note("這台還沒配對", "請老師在櫃台電腦的設定頁按「顯示 iPad 配對碼」，再用這台掃一下。", 6000);
-    if (busy) return; busy = true; cur = "load"; clearTimeout(Scan.t); var ph = document.getElementById("ph"); if (ph) { ph.innerHTML = "<p>找到了，書寵走過來了</p>"; }
+    if (busy) return; busy = true; cur = "load"; clearTimeout(Scan.t); var ph = document.getElementById("ph"); if (ph) { ph.className = "ph yes"; ph.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 52 L43 73 L79 31"/></svg><p>找到了，書寵走過來了</p>'; }
     code16(PAIR.salt, card, function (h) {
       me = h; unlock(card, function (i) { if (me === h) seat = i; }); post(PAIR, { op: "get", h: h }, function (r) {
         if (me !== h) return; busy = false;
@@ -76,7 +86,7 @@
     if (!b || b === document) return; var a = b.getAttribute("data-a");
     if (a === "cam") { Scan.tries = 0; Scan.open(); } else if (a === "reload") location.reload(); else if (a === "bye") home();
   });
-  document.addEventListener("touchstart", idle, false);
+  document.addEventListener("touchstart", function () { idle(); nope(); }, false); document.addEventListener("mousedown", nope, false);
   document.addEventListener("visibilitychange", function () { if (document.hidden) Scan.drop(); else { Scan.tries = 0; if (cur === "home") home(); } });
   setInterval(function () { Scan.watch(); }, 3000);
   Scan.back = /back/.test(location.hash);

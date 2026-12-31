@@ -112,8 +112,9 @@
       var self = this; clearTimeout(this.t); if (cur !== "home") return;
       var v = document.getElementById("v"), r = null, W = v && v.videoWidth, H = v && v.videoHeight, Zx = window.ZXing;
       if (W) try {
-        var k = Math.max(v.clientWidth / W, v.clientHeight / H), cw = Math.round(Math.min(W, v.clientWidth / k) * .92), ch = Math.round(Math.min(H, v.clientHeight / k) * .42), cx = this.cv.getContext("2d"), i, j;
-        this.cv.width = cw; this.cv.height = ch; cx.drawImage(v, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, cw, ch);
+        // 鏡頭拍到的都找：中間、下面、中間、上面輪流看一條，學生不用對準（12-31：以前只看框框裡，學生把證貼在螢幕上）
+        var cw = Math.round(Math.min(W * .94, 960)), ch = Math.round(Math.min(H * .34, 260)), cy = (H - ch) / 2 + [0, 1, 0, -1][(this.n + (this.n / 12 | 0)) % 4] * Math.min(ch * .85, (H - ch) / 2), cx = this.cv.getContext("2d"), i, j;
+        this.cv.width = cw; this.cv.height = ch; cx.drawImage(v, (W - cw) / 2, cy, cw, ch, 0, 0, cw, ch);
         var d = cx.getImageData(0, 0, cw, ch).data, g = new Uint8ClampedArray(cw * ch); for (i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 151 + d[i + 2] * 28) >> 8;
         r = window.BCODE(g, cw, ch, this.n++);                                                     // 借書證用自己寫的讀法；讀不到才試現成的（別種條碼）
         if (!r && wantPair && this.n % 2 === 0) {                                                             // 還沒配對：順便找櫃台的方塊碼
