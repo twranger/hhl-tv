@@ -6,17 +6,20 @@
   var S = [
     ["toyyarn", "毛|ㄇㄠˊ 線|ㄒㄧㄢˋ 球|ㄑㄧㄡˊ", "toy", 3, 300, 300], ["toybubble", "泡|ㄆㄠˋ 泡|ㄆㄠˋ", "toy", 2, 297, 300], ["toyleaf", "落|ㄌㄨㄛˋ 葉|ㄧㄝˋ 堆|ㄉㄨㄟ", "toy", 3, 300, 188],
     ["butterfly", "蝴|ㄏㄨˊ 蝶|ㄉㄧㄝˊ", "mate", 5], ["firefly", "螢|ㄧㄥˊ 火|ㄏㄨㄛˇ 蟲|ㄔㄨㄥˊ", "mate", 8], ["fish", "蜻|ㄑㄧㄥ 蜓|ㄊㄧㄥˊ", "mate", 10],
-    ["ripple", "水|ㄕㄨㄟˇ 波|ㄅㄛ 紋|ㄨㄣˊ", "step", 4], ["garden", "開|ㄎㄞ 花|ㄏㄨㄚ 路|ㄌㄨˋ", "step", 8], ["stardust", "星|ㄒㄧㄥ 星|ㄒㄧㄥ 路|ㄌㄨˋ", "step", 12],
-    ["decoreed", "蘆|ㄌㄨˊ 葦|ㄨㄟˇ", "deco", 10, 275, 300], ["decolamp", "竹|ㄓㄨˊ 燈|ㄉㄥ 籠|ㄌㄨㄥˊ", "deco", 12, 293, 300], ["decoraft", "竹|ㄓㄨˊ 筏|ㄈㄚˊ", "deco", 15, 300, 134]
+    ["ripple", "蒲|ㄆㄨˊ 公|ㄍㄨㄥ 英|ㄧㄥ", "step", 4], ["garden", "開|ㄎㄞ 花|ㄏㄨㄚ 路|ㄌㄨˋ", "step", 8], ["stardust", "星|ㄒㄧㄥ 星|ㄒㄧㄥ 花|ㄏㄨㄚ", "step", 12],
+    ["decoreed", "蘆|ㄌㄨˊ 葦|ㄨㄟˇ", "deco", 10, 275, 300], ["decolamp", "野|ㄧㄝˇ 餐|ㄘㄢ 墊|ㄉㄧㄢˋ", "deco", 12, 480, 255], ["decoraft", "小|ㄒㄧㄠˇ 書|ㄕㄨ 櫃|ㄍㄨㄟˋ", "deco", 15, 267, 420]
   ];
   var own, on, spent;
   function K() { return window.PET; }
   function reset() { own = { toyyarn: 1 }; on = { toy: "toyyarn" }; spent = 0; }      // 孵化就送毛線球
-  function pic(id, k, c, st) { if (window.FX.CELL[id] !== undefined || /^(one-fish|butterfly|firefly|ripple|stardust)$/.test(id)) return '<img src="' + window.FX.url(id) + '" alt=""' + (c ? ' class="' + c + '"' : "") + (st || "") + ">"; if (id === "garden") id = "planta", k = 2; return '<img src="p/' + id + "-" + k + ".png" + K().V + '" alt=""' + (c ? ' class="' + c + '"' : "") + (st || "") + ">"; }
+  // 代號沿用舊的，雲端和買過的紀錄不用改；圖換成老師 12-31 請 NEON 重畫、草地上會有的東西
+  var ART = { fish: "dragonfly", ripple: "dandelion", stardust: "starflower", decolamp: "decopicnic", decoraft: "decobook" };
+  function pic(id, k, c, st) { id = ART[id] || id; if (id === "garden") id = "planta", k = 2; return '<img src="p/' + id + "-" + k + ".png" + K().V + '" alt=""' + (c ? ' class="' + c + '"' : "") + (st || "") + ">"; }
   // 夥伴：繞著牠飛；足跡：腳邊長出來的東西，花的種類跟著屬性。都只播三輪就停，摸一下再播
-  var ONE = { butterfly: ["butterfly", 3], firefly: ["glow", 5], fish: ["one-fish", 3] }, FOOT = { ripple: ["ring", 3], garden: ["", 7], stardust: ["star", 6] };
+  var ONE = { butterfly: 3, firefly: 4, fish: 3 }, FOOT = { ripple: ["ripple", 7], garden: ["", 7], stardust: ["stardust", 7] };
   function many(id, n, c, e) { var h = "", i; for (i = 0; i < n; i++) h += "<i>" + (id ? pic(id, 0) : pic("plant" + e, i % 3)) + "</i>"; return '<span class="' + c + '" aria-hidden="true">' + h + "</span>"; }
-  function mates() { var m = ONE[on.mate]; return m ? many(m[0], m[1], "mt mt-" + on.mate) : ""; }
+  // 蝴蝶和蜻蜓各有兩張，翅膀一上一下輪流出現，就是在拍翅膀
+  function mates() { var n = ONE[on.mate], h = "", i; if (!n) return ""; for (i = 0; i < n; i++) h += '<i class="fl">' + pic(on.mate, 0) + (on.mate === "firefly" ? "" : pic(on.mate, 1)) + "</i>"; return '<span class="mt mt-' + on.mate + '" aria-hidden="true">' + h + "</span>"; }
   function steps(e) { var m = FOOT[on.step]; return m ? many(m[0], m[1], "sp sp-" + on.step, e) : ""; }
   function deco() { return S.filter(function (x) { return x[2] === "deco" && on[x[0]]; }).map(function (x) { return pic(x[0], 0, "dc " + x[0]); }).join(""); }
   function toy() { return on.toy ? '<span class="ty ' + on.toy + '">' + pic(on.toy, 0) + "</span>" : ""; }

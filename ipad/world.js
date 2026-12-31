@@ -4,7 +4,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=7", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=8", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; fail("webgl"); return; }
   function fail(why) { try { if (window.parent !== window && window.parent.petsFail) window.parent.petsFail(why); } catch (e) {} }
@@ -29,7 +29,11 @@
   // ---- 背景是一張圖；植物十二張拼進同一張貼圖（前四格留給程式畫的小圖案） ----
   var BG = null, KEY = { n: 0, h: 1, s: 2, a: 3 }; (function () { var m = new Image(); m.onload = function () { var c = document.createElement("canvas"); c.width = old ? 1280 : 1920; c.height = c.width * 9 / 16; c.getContext("2d").drawImage(m, 0, 0, c.width, c.height); BG = tex(c, false); }; pic(m, "day.jpg" + V); })();
   var SLOT = [2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], ready = false;
-  (function () { var c = document.createElement("canvas"), g = c.getContext("2d"), left = 12; c.width = c.height = 1024; g.drawImage(FX.atlas(), 0, 0); ["n", "h", "s", "a"].forEach(function (e) { [0, 1, 2].forEach(function (k) { var m = new Image(); m.onload = function () { var q = SLOT[KEY[e] * 3 + k]; g.drawImage(m, q % 4 * 256, Math.floor(q / 4) * 256, 256, 256); if (!--left) { AT = now = tex(c, true); ready = true; } }; pic(m, "p/plant" + e + "-" + k + ".png" + V); }); }); })();
+  // 昆蟲和足跡的花（NEON 畫的），放進小圖案那一區原本沒在用的八格
+  var BUG = { butterfly: 0, dragonfly: 2, firefly: 4, dandelion: 5, starflower: 6 };
+  (function () { var c = document.createElement("canvas"), g = c.getContext("2d"), left = 19; c.width = c.height = 1024; g.drawImage(FX.atlas(), 0, 0); g.clearRect(0, 0, 512, 256);
+    function done() { if (!--left) { AT = now = tex(c, true); ready = true; } }
+    ["butterfly-0", "butterfly-1", "dragonfly-0", "dragonfly-1", "firefly-0", "dandelion-0", "starflower-0"].forEach(function (f) { var m = new Image(), q = BUG[f.slice(0, -2)] + +f.slice(-1); m.onload = function () { g.drawImage(m, q % 4 * 128 + 2, Math.floor(q / 4) * 128 + 2, 124, 124); done(); }; pic(m, "p/" + f + ".png" + V); }); ["n", "h", "s", "a"].forEach(function (e) { [0, 1, 2].forEach(function (k) { var m = new Image(); m.onload = function () { var q = SLOT[KEY[e] * 3 + k]; g.drawImage(m, q % 4 * 256, Math.floor(q / 4) * 256, 256, 256); done(); }; pic(m, "p/plant" + e + "-" + k + ".png" + V); }); }); })();
   // ---- 大家 ----
   // 圖裡的動物本來面向哪邊（1 右、-1 左）、哪些型態浮著、每種的大小
   var FACE = { shihu: [1, 1, 1], meng: [1, 1, -1], pilu: [1, 1, -1], xiniu: [1, 1, 1], caoxiao: [1, -1, -1], bibi: [1, -1, -1], shuizhi: [1, 1, 1], lu: [1, 1, 1] }, AIR = {}, BIG = { xiniu: 1.12, lu: 1.18, meng: 0.84, shuizhi: 0.94 }, TALL = [0.2, 0.28, 0.35];
@@ -100,7 +104,7 @@
     var l = pets.filter(function (p) { return p !== o && p.way !== "fly" && p.st === "walk" && p.cool <= 0 && p !== away; }), q = l[Math.floor(Math.random() * l.length)];
     if (q && !away && Math.random() < 0.34) { o.go = q; o.tx = q.x; o.ty = q.y; } else { o.go = null; o.tx = away ? (away.x < o.x ? rnd(Math.min(0.85, o.x + 0.1), 0.92) : rnd(0.08, Math.max(0.15, o.x - 0.1))) : rnd(0.08, 0.92); o.ty = o.air ? rnd(0.65, 0.82) : rnd(0.66, 0.94); if (!away) for (var bd = -1, tr = 0, X1 = o.tx, Y1 = o.ty; tr < 9; tr++) { var tx = rnd(0.08, 0.92), ty = o.air ? rnd(0.65, 0.78) : rnd(0.66, 0.94), dd = 9; pets.forEach(function (p) { if (p !== o) dd = Math.min(dd, Math.abs((p.st === "walk" && p.tx || p.x) - tx) + Math.abs(p.y - ty) * 0.8); }); if (dd > bd) { bd = dd; X1 = tx; Y1 = ty; } if (tr === 8) { o.tx = X1; o.ty = Y1; } } if (o.ty > 0.84) o.tx = Math.max(0.17, Math.min(0.83, o.tx)); }
   }
-  function plant(x, y, e, big, late) { if (y < 0.635 || y > 0.985 || x < 0.01 || x > 0.99) return; if (bloom.length > 95) { bloom.sort(function (a, b) { return a.end - b.end; }); bloom[0].end = Math.min(bloom[0].end, T); if (bloom.length > 110) return; } bloom.push({ x: x, y: y, e: e, c: 100 + KEY[e] * 3, k: 0, k0: 0, z: rnd(0.05, 0.075) * (big || 1), r: rnd(-0.08, 0.08), t: T + (late || 0), end: T + rnd(20, 34), g: 0, ph: rnd(0, 6) }); }
+  function plant(x, y, e, big, late, one) { if (y < 0.635 || y > 0.985 || x < 0.01 || x > 0.99) return; if (bloom.length > 95) { bloom.sort(function (a, b) { return a.end - b.end; }); bloom[0].end = Math.min(bloom[0].end, T); if (bloom.length > 110) return; } bloom.push({ x: x, y: y, e: e, c: 100 + KEY[e] * 3, one: one, k: 0, k0: 0, z: rnd(0.05, 0.075) * (big || 1), r: rnd(-0.08, 0.08), t: T + (late || 0), end: T + rnd(20, 34), g: 0, ph: rnd(0, 6) }); }
   function ringOf(x, y, es, r, k) { for (var i = 0; i < k; i++) { var a = i / k * 6.283 + rnd(-0.15, 0.15), q = r * rnd(0.85, 1.2); plant(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.62, es[i % es.length], 1.1, i * 0.07 + 0.3); } }
   function wave(x, y, c, max) { if (waves.length < 6) waves.push({ x: x, y: y, c: c, r: 0, max: max }); }
   function ring(x, y, r, c, a) { if (rings.length < 90) rings.push({ x: x, y: y, r: r, c: c, a: a, t: 0 }); }
@@ -136,9 +140,9 @@
       o.x += dx / d * v; o.y += dy / d * v * 0.8; o.step += v;
       if (d < 0.02 || o.t > 26) { o.st = "rest"; o.t = 0; o.wait = rnd(1.2, 3.5); }
       var gap = (o.air ? 0.03 : 0.021) * s; if (o.step > gap) { o.step = 0; o.leg = -o.leg; o.lx++;       // 每一步：水面一圈漣漪，花從腳印長出來
-        if (f === "ripple") ring(o.x, o.y + 0.004, 0.045 * s, [0.3, 0.66, 0.86], 0.85);
+        if (f === "ripple" || f === "stardust") { if (o.lx % 2) plant(o.x - o.dir * o.tall * s * 0.16, o.y + o.leg * 0.016, e, f === "ripple" ? 1.25 : 1.1, 0, BUG[f === "ripple" ? "dandelion" : "starflower"]); if (f === "ripple") mote(o.x + rnd(-0.03, 0.03), o.y - rnd(0.02, 0.06), WHITE, C.petal, rnd(-0.05, -0.02), rnd(0.004, 0.007)); }
         var bx = o.x - o.dir * o.tall * s * 0.16; if (f === "garden") { plant(bx, o.y + o.leg * 0.016, e, 1.15); if (o.lx % 2) plant(bx - o.dir * 0.012, o.y - o.leg * rnd(0.02, 0.035), "nhsa"[Math.floor(rnd(0, 4))], 0.85, 0.2); } else if (o.lx % 5 === 0) plant(bx, o.y + o.leg * 0.012, e, 0.85);
-        if (f === "stardust") for (var i = 0; i < 4; i++) mote(bx + rnd(-0.02, 0.02), o.y - rnd(0, 0.03), WARM, C.star, rnd(-0.05, -0.02), rnd(0.008, 0.02)); }
+        if (f === "stardust") for (var i = 0; i < 2; i++) mote(bx + rnd(-0.02, 0.02), o.y - rnd(0, 0.03), WARM, C.star, rnd(-0.05, -0.02), rnd(0.008, 0.02)); }
       if (o.air && Math.random() < dt * 4) mote(o.x - o.dir * o.tall * s * 0.2, o.y - o.z * s - o.tall * s * rnd(0.2, 0.6), COL[e], C.petal, rnd(0.02, 0.05), rnd(0.007, 0.012));
       if (o.cool <= 0 && o.age > 3) for (var k = 0; k < pets.length; k++) { var q = pets[k]; if (q === o || !q.s || q.way === "fly" || q.cool > 0 || q.st !== "walk" && q.st !== "rest" || q.age < 3) continue; var reach = (o.tall * s + q.tall * depth(q.y)) * 0.5 * H / W; if (Math.abs(q.x - o.x) < reach && Math.abs(q.x - o.x) > reach * 0.7 && Math.abs(q.y - o.y) < 0.07) { meet(o, q); break; } }
     } else if (o.st === "meet") {
@@ -150,11 +154,12 @@
     }
   }
   // 蝴蝶、螢火蟲、蜻蜓（代號 fish）：繞著主人飛，後半圈在身後、前半圈在身前
-  function mates(o, front, X, Y, S) { var c = o.m.c, k, m = c === "fish" ? 4 : c === "firefly" ? 7 : 3; if (!c) return;
+  function mates(o, front, X, Y, S) { var c = o.m.c, k, m = c === "butterfly" ? 3 : 4; if (!c) return;
     for (k = 0; k < m; k++) { var a = o.ph * (c === "fish" ? 0.8 : 0.62) * (k % 2 && c !== "fish" ? -1 : 1) + k * 6.283 / m, si = Math.sin(a); if (si > 0 !== front) continue; var x = X + Math.cos(a) * S * (0.62 + 0.1 * Math.sin(k * 5 + T)), y = Y - S * (0.52 + 0.24 * Math.sin(k * 2.3 + T * 0.8)) + si * S * 0.13, al = 1 - o.gone;
-      if (c === "firefly") { var tw = 0.55 + 0.45 * Math.sin(T * 2.6 + k * 2); spr(C.glow, x, y, S * 0.24, S * 0.24, 0, WARM, al * tw, false); spr(C.glow, x, y, S * 0.1, S * 0.1, 0, [1, 0.97, 0.75], al, false); }
-      else if (c === "butterfly") { var fl = 0.25 + 0.75 * Math.abs(Math.sin(T * 7 + k * 1.7)), z = S * 0.17, tl = Math.sin(a) * 0.25; spr(C.wing, x + Math.cos(tl) * z * 0.45 * fl, y + Math.sin(tl) * z * 0.45 * fl, z * fl, z, tl, WHITE, al, false); spr(C.wing, x - Math.cos(tl) * z * 0.45 * fl, y - Math.sin(tl) * z * 0.45 * fl, -z * fl, z, tl, WHITE, al, false); spr(C.body, x, y, z * 0.75, z * 0.75, tl, WHITE, al, false); }
-      else { var way = -si > 0 ? 1 : -1; spr(C.fish, x, y, S * 0.21 * way, S * 0.21 * (0.93 + 0.07 * Math.sin(T * 40 + k)), 0.12 * Math.sin(T * 1.6 + k) * way, WHITE, al, false); } } }
+      // 圖裡的昆蟲頭朝右；兩張輪流畫就是拍翅膀
+      var way = si < 0 === (k % 2 && c !== "fish" ? false : true) ? 1 : -1, z = S * (c === "fish" ? 0.24 : c === "firefly" ? 0.15 : 0.2), up = Math.floor(T * (c === "fish" ? 11 : 6) + k * 0.4) % 2, tl = 0.1 * Math.sin(T * 1.6 + k) * way;
+      if (c === "firefly") { var tw = 0.45 + 0.55 * Math.max(0, Math.sin(T * 2.6 + k * 2)); spr(C.glow, x - way * z * 0.34, y + z * 0.16, z * 1.7, z * 1.7, 0, [0.86, 0.96, 0.3], al * tw, false); }
+      spr(c === "butterfly" ? BUG.butterfly + up : c === "fish" ? BUG.dragonfly + up : BUG.firefly, x, y, z * way, z, tl, WHITE, al, false); } }
   var MB = new Float32Array(23 * 23 * 8);
   function reel(o, X, Y, S, al) {
     var q = REEL[cur(o)], b = q.box, c = q.cell, f = Math.floor((o.cyc - Math.floor(o.cyc)) * 24) % 24, z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * z, x0 = X + (b[0] - 240) * w, x1 = x0 + b[2] * w, y0 = Y + (b[1] - 468) * z, y1 = y0 + b[3] * z, u0 = (f % 8 * 256 + 1.5) / 2048, v0 = (Math.floor(f / 8) * 341 + 1.5) / 1024, u1 = u0 + (c[0] - 3) / 2048, v1 = v0 + (c[1] - 3) / 1024;
@@ -210,7 +215,7 @@
       } else {                    // 芽 → 花 → 一叢：等一下就開花；風吹過來再長一級
         var dn = Math.max(0, Math.min(1, (T - o.end) / 1.5)), g = glowAt(o.x, o.y); if (g > 0.45 && o.k === 1 && o.ph > 2.4 && T - o.k0 > 1) { o.k = 2; o.k0 = T; o.end += 6; } if (o.k === 0 && T - o.t > 3 + o.ph * 0.5) { o.k = 1; o.k0 = T; } o.g += (g - o.g) * Math.min(1, dt * (g > o.g ? 9 : 1.8));
         var up = Math.min(1, (T - (o.k ? o.k0 : o.t)) / 0.7); up = 1 - Math.pow(1 - up, 3); var zz = o.z * depth(o.y) * H * [1, 1.35, 1.55][o.k] * (o.k ? 0.62 + 0.38 * up : up) * (1 - dn), ro = o.r + 0.05 * Math.sin(T * 1.3 + o.x * 9 + o.ph * 0.3) + o.g * 0.34 * Math.sin(T * 7 - o.x * 14);
-        spr(o.c + o.k, o.x * W + Math.sin(ro) * zz * 0.48, o.y * H - Math.cos(ro) * zz * 0.48, zz, zz, ro, WHITE, 1, false); } }
+        spr(o.one === undefined ? o.c + o.k : o.one, o.x * W + Math.sin(ro) * zz * 0.48, o.y * H - Math.cos(ro) * zz * 0.48, zz, zz, ro, WHITE, 1, false); } }
     for (k = 0; k < pets.length; k++) if (pets[k].s && pets[k].tag && pets[k].late) stick(pets[k]);
     if (motes.length < 14 && Math.random() < dt * 2) { mote(rnd(-0.05, 0.6), rnd(0.35, 0.85), k = Math.random() < 0.6 ? LEAF : COL.h, C.petal, rnd(-0.01, 0.03), rnd(0.005, 0.009)); motes[motes.length - 1].vx = rnd(0.05, 0.1); motes[motes.length - 1].life = 5; }      // 風帶著幾片葉子
     for (k = motes.length - 1; k >= 0; k--) { o = motes[k]; o.t += dt; if (o.t > o.life) { motes.splice(k, 1); continue; } o.x += (o.vx + 0.006 * Math.sin(T + o.r)) * dt; o.y += o.vy * dt; f = o.t / o.life; spr(o.k, o.x * W, o.y * H, o.z * W * 0.85, o.z * W * 0.85, o.r + (o.k === C.glow ? 0 : o.t * 0.9), o.c, Math.min(1, 3 * (1 - f), 6 * f + 0.2), false); }
