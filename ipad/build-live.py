@@ -72,12 +72,18 @@ css = css.replace('</style>', '''
 .stage .in{width:41vh;height:41vh;margin-left:-20.5vh}.end>.side{flex:none;width:100%;max-width:620px;margin:0 auto;padding:24px 0 0;text-align:center}.side h1{font-size:46px;white-space:normal}.left{font-size:29px}.side .bye{margin-top:18px}.side button{min-height:68px}
 .scan>.stage{height:46vh}.cam>i{left:7%;right:7%;top:34%;bottom:34%}.scan .side{padding-top:34px}.scan .side h1{font-size:54px}.scan .fact{font-size:27px}
 .all{grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:14px}.knock{grid-template-rows:repeat(4,minmax(0,1fr))}.knock button{min-height:0;overflow:hidden}.knock .dark,.knock .had{max-width:none;width:auto;height:calc((100vh - 330px)/4 - 50px)}.all b{font-size:30px}
-.jobs{grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:12px}.jobs .g{width:35%;margin-top:0}.jobs button{padding:8px 4px 6px;justify-content:center}.jobs b{font-size:23px}.jobs em{font-size:18px}
+.jobs{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr)) auto;grid-gap:12px;min-height:0}.jobs .g{width:calc((100vh - 330px)/3 - 112px);max-width:120px;margin-top:0}.jobs button{min-height:0;padding:6px 4px;justify-content:center}.jobs b{font-size:23px;margin-top:6px}.jobs strong{margin-top:4px}.jobs em{font-size:18px}
+/* 隱藏職業：自己一條，橫著排 */
+.jobs button:last-child{grid-column:1/-1;flex-direction:row;padding:8px 20px}.jobs button:last-child>*{margin:0 0 0 22px}.jobs button:last-child .g{width:64px;margin-left:0}.jobs button:last-child strong{line-height:1.5}
 .shop{display:block}.try .stage{width:100%;height:21vh;max-height:none}.try .in{width:18vh;height:18vh;margin-left:-9vh}.goods{margin:14px 0 0}.gp{height:60px}.gp img{max-height:60px}.fact{font-size:20px}.scan .fact{font-size:27px}
 }
+@media (orientation:portrait) and (min-width:600px) and (max-height:945px){.end>.stage{height:45vh}.stage .in{width:39vh;height:39vh;margin-left:-19.5vh}.try .stage{height:18vh}.try .in{width:16vh;height:16vh;margin-left:-8vh}.gp{height:54px}.gp img{max-height:54px}}
+@media (orientation:landscape) and (max-height:760px){#app{padding-top:14px;padding-bottom:14px}.goods{grid-gap:8px!important}.goods button{padding-top:6px;padding-bottom:6px;min-height:0}.gp{height:46px}.gp img{max-height:46px}}
 </style>''')
+# iPad 的 100vh 比真正看得到的高（分頁列、網址列）：改用量出來的高度
+css = re.sub(r'(?<![\w.])(\d+(?:\.\d+)?)vh', r'calc(var(--vh,1vh)*\1)', css)
 v = '?v=' + VER; tags = ''.join(f'<script src="{n}.js{v}"></script>' for n in ('bcode', 'rig', 'fx', 'pet', 'shop', 'egg', 'pad'))
-wr('index.html', '<!DOCTYPE html>\n<!-- 這個檔案由 ipad-lab/build-live.py 產生，不要直接改 -->\n<html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><title>我的書寵</title>\n<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="no">\n<link rel="icon" href="p/egg-0.png"><link rel="apple-touch-icon" href="p/shihu-0.png">\n' + css + '</head><body><div id="app"></div>\n<script src="zxing.min.js" async></script>' + tags + '</body></html>\n')
+wr('index.html', '<!DOCTYPE html>\n<!-- 這個檔案由 ipad-lab/build-live.py 產生，不要直接改 -->\n<html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><title>我的書寵</title>\n<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="no">\n<link rel="icon" href="p/egg-0.png"><link rel="apple-touch-icon" href="p/shihu-0.png">\n' + css + '</head><body><div id="app"></div>\n<script>(function(){function f(){document.documentElement.style.setProperty("--vh",window.innerHeight/100+"px")}f();window.addEventListener("resize",f);window.addEventListener("orientationchange",function(){setTimeout(f,400)})})();</script>\n<script src="zxing.min.js" async></script>' + tags + '</body></html>\n')
 # ---- 電視牆 ----
 w = ver(rd('world.js')); i = w.index('var CAST = ['); j = w.index('  var prev = 0, sum = 0', i)
 cast = re.search(r'var CAST = (\[\[.*?\]\]), q', w[i:j]).group(1)
