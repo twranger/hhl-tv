@@ -4,7 +4,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=4", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=5", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; fail("webgl"); return; }
   function fail(why) { try { if (window.parent !== window && window.parent.petsFail) window.parent.petsFail(why); } catch (e) {} }
@@ -77,12 +77,13 @@
   // 紙牌：米色紙、手繪感的細框、角落一朵屬性的花，班級和座號兩種顏色
   var INK = { n: "#3f6b2b", h: "#a8431c", s: "#2f5b9c", a: "#a8611a" }, TW = 512, TH = 256;
   function card(o) {
-    var id = o.m.i; if (!/^[1-6]\d{4}$/.test(id || "")) return; var m = new Image(); m.onload = function () {
-      if (pets.indexOf(o) < 0) return; var c = document.createElement("canvas"), g = c.getContext("2d"), a = id.slice(0, 3), b = id.slice(3); c.width = TW; c.height = TH; g.font = "600 112px tagnum, Georgia, serif";
-      var wa = g.measureText(a).width, gap = 18, w = wa + g.measureText(b).width + gap + 104, x = (TW - w) / 2, y = 96, h = 132;
+    // 剛在 iPad 孵化、進化的：還不知道是哪一位，牌子先寫「剛孵化」（老師 12-31）
+    var id = o.m.i || "", W0 = { hatch: ["剛", "孵化"], evolve: ["剛", "進化"] }[o.m.w], ab = /^[1-6]\d{4}$/.test(id) ? [id.slice(0, 3), id.slice(3)] : W0; if (!ab) return; var m = new Image(); m.onload = function () {
+      if (pets.indexOf(o) < 0) return; var c = document.createElement("canvas"), g = c.getContext("2d"), a = ab[0], b = ab[1]; c.width = TW; c.height = TH; g.font = ab === W0 ? "700 88px 'Noto Sans TC','LG Smart UI TC','Microsoft JhengHei',sans-serif" : "600 112px tagnum, Georgia, serif";
+      var wa = g.measureText(a).width, gap = ab === W0 ? 0 : 18, w = wa + g.measureText(b).width + gap + 104, x = (TW - w) / 2, y = 96, h = 132;
       g.beginPath(); g.moveTo(x + 12, y); g.quadraticCurveTo(x + w / 2, y - 4, x + w - 11, y + 2); g.quadraticCurveTo(x + w, y + 2, x + w, y + 13); g.quadraticCurveTo(x + w + 3, y + h / 2, x + w - 2, y + h - 12); g.quadraticCurveTo(x + w - 2, y + h, x + w - 13, y + h); g.quadraticCurveTo(x + w / 2, y + h + 4, x + 11, y + h - 2); g.quadraticCurveTo(x, y + h - 2, x, y + h - 13); g.quadraticCurveTo(x - 3, y + h / 2, x + 2, y + 12); g.quadraticCurveTo(x + 2, y, x + 12, y); g.closePath();
       g.fillStyle = "#fffaf0"; g.fill(); g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#4a3222"; g.stroke(); g.drawImage(m, x - 40, y - 82, 132, 132);
-      g.fillStyle = "#3a2a20"; g.fillText(a, x + 72, y + 106); g.fillStyle = INK[o.m.e]; g.fillText(b, x + 72 + wa + gap, y + 106); o.tag = tex(c, false);
+      g.fillStyle = "#3a2a20"; g.fillText(a, x + 72, y + (ab === W0 ? 98 : 106)); g.fillStyle = INK[o.m.e]; g.fillText(b, x + 72 + wa + gap, y + (ab === W0 ? 98 : 106)); o.tag = tex(c, false);
     }; pic(m, "p/plant" + o.m.e + "-1.png" + V);
   }
   function drop(id) { var s = shapes[id]; if (s && --s.use <= 0) { if (s.ready) { gl.deleteTexture(s.a); if (s.reel) gl.deleteTexture(s.reel); gl.deleteBuffer(s.ib); s.parts.forEach(function (p) { gl.deleteBuffer(p.ib); }); } delete shapes[id]; } }
@@ -217,9 +218,11 @@
   // ---- 開場、從 iPad 送來的、畫面太慢就自動降低解析度 ----
   size(); window.addEventListener("resize", size);
   // 沒有人來的時候，先由這幾隻陪大家
-  // 正式版：外層的電視牆把今天的名單放在 HHLPETS；還沒有人的時候，由這幾隻陪大家（沒有牌子）
+  // 正式版：外層的電視牆把今天的名單放在 HHLPETS
   var CAST = [["lu", 2, "n", "", "garden"], ["shihu", 0, "n", "butterfly", ""], ["caoxiao", 0, "s", "", "garden"], ["meng", 2, "h", "", "ripple"], ["xiniu", 1, "a", "", ""], ["pilu", 2, "s", "", ""], ["lu", 0, "a", "butterfly", "stardust"], ["shihu", 1, "h", "", ""]], out = null; try { out = window.parent !== window ? window.parent : null; } catch (e) {}
-  var q = ((out && out.HHLPETS) || []).slice(0, LIMIT), wait = 0.4; if (!q.length) q = CAST.slice(0, LIMIT).map(function (c) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: "" }; });
+  var q = ((out && out.HHLPETS) || []).slice(0, LIMIT), wait = 0.4; var real = q.map(function (o) { return o.p + o.s; });
+  // 今天來的還不多：真的書寵先上，再由沒有牌子的動物補滿，草地才不會空空的（老師 12-31：只有一隻）
+  q = q.concat(CAST.filter(function (c) { return real.indexOf(c[0] + c[1]) < 0; }).map(function (c) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: "" }; })).slice(0, LIMIT);
   var prev = 0, sum = 0, cnt = 0, warm = 0, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   function tick(t) { var raw = (t - prev) / 1000, dt = Math.min(0.05, raw || 0.016); prev = t; wait -= dt; if (wait <= 0 && q.length) { join(q.shift()); wait = 1.1; }
     frame(dt); warm += dt; if (warm > 12 && raw < 0.5) { sum += raw; if (++cnt >= 90) { if (sum / cnt > 1 / 23 && wide > 800) { wide = Math.round(wide * 0.78); size(); } window.WORLD.fps = Math.round(cnt / sum); if (window.WORLD.fps < 9 && wide <= 800) fail("fps" + window.WORLD.fps); sum = cnt = 0; } }
