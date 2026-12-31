@@ -4,7 +4,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=6", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=7", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; fail("webgl"); return; }
   function fail(why) { try { if (window.parent !== window && window.parent.petsFail) window.parent.petsFail(why); } catch (e) {} }
@@ -149,12 +149,12 @@
       if (o.t > 6.2) { o.st = "walk"; o.t = 0; o.cool = rnd(16, 28); aim(o, p); o.pal = null; }
     }
   }
-  // 蝴蝶、螢火蟲、小魚：繞著主人飛，後半圈在身後、前半圈在身前
-  function mates(o, front, X, Y, S) { var c = o.m.c, k, m = c === "fish" ? 6 : c === "firefly" ? 7 : 3; if (!c) return;
-    for (k = 0; k < m; k++) { var a = o.ph * (c === "fish" ? 0.8 : 0.62) * (k % 2 && c !== "fish" ? -1 : 1) + k * 6.283 / m, si = Math.sin(a); if (si > 0 !== front) continue; var x = X + Math.cos(a) * S * (0.62 + 0.1 * Math.sin(k * 5 + T)), y = Y - S * (0.52 + 0.24 * Math.sin(k * 2.3 + T * 0.8)) + si * S * 0.13 + (front && c === "fish" ? S * 0.3 : 0), al = 1 - o.gone;
+  // 蝴蝶、螢火蟲、蜻蜓（代號 fish）：繞著主人飛，後半圈在身後、前半圈在身前
+  function mates(o, front, X, Y, S) { var c = o.m.c, k, m = c === "fish" ? 4 : c === "firefly" ? 7 : 3; if (!c) return;
+    for (k = 0; k < m; k++) { var a = o.ph * (c === "fish" ? 0.8 : 0.62) * (k % 2 && c !== "fish" ? -1 : 1) + k * 6.283 / m, si = Math.sin(a); if (si > 0 !== front) continue; var x = X + Math.cos(a) * S * (0.62 + 0.1 * Math.sin(k * 5 + T)), y = Y - S * (0.52 + 0.24 * Math.sin(k * 2.3 + T * 0.8)) + si * S * 0.13, al = 1 - o.gone;
       if (c === "firefly") { var tw = 0.55 + 0.45 * Math.sin(T * 2.6 + k * 2); spr(C.glow, x, y, S * 0.24, S * 0.24, 0, WARM, al * tw, false); spr(C.glow, x, y, S * 0.1, S * 0.1, 0, [1, 0.97, 0.75], al, false); }
       else if (c === "butterfly") { var fl = 0.25 + 0.75 * Math.abs(Math.sin(T * 7 + k * 1.7)), z = S * 0.17, tl = Math.sin(a) * 0.25; spr(C.wing, x + Math.cos(tl) * z * 0.45 * fl, y + Math.sin(tl) * z * 0.45 * fl, z * fl, z, tl, WHITE, al, false); spr(C.wing, x - Math.cos(tl) * z * 0.45 * fl, y - Math.sin(tl) * z * 0.45 * fl, -z * fl, z, tl, WHITE, al, false); spr(C.body, x, y, z * 0.75, z * 0.75, tl, WHITE, al, false); }
-      else { var way = -si > 0 ? 1 : -1; spr(C.fish, x, y, S * 0.17 * way * (k % 2 && 0 ? -1 : 1), S * 0.17 * (0.94 + 0.06 * Math.sin(T * 9 + k)), 0.1 * Math.sin(T * 5 + k) * way, WHITE, al, false); } } }
+      else { var way = -si > 0 ? 1 : -1; spr(C.fish, x, y, S * 0.21 * way, S * 0.21 * (0.93 + 0.07 * Math.sin(T * 40 + k)), 0.12 * Math.sin(T * 1.6 + k) * way, WHITE, al, false); } } }
   var MB = new Float32Array(23 * 23 * 8);
   function reel(o, X, Y, S, al) {
     var q = REEL[cur(o)], b = q.box, c = q.cell, f = Math.floor((o.cyc - Math.floor(o.cyc)) * 24) % 24, z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * z, x0 = X + (b[0] - 240) * w, x1 = x0 + b[2] * w, y0 = Y + (b[1] - 468) * z, y1 = y0 + b[3] * z, u0 = (f % 8 * 256 + 1.5) / 2048, v0 = (Math.floor(f / 8) * 341 + 1.5) / 1024, u1 = u0 + (c[0] - 3) / 2048, v1 = v0 + (c[1] - 3) / 1024;
