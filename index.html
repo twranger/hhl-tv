@@ -804,10 +804,13 @@
     }
     // 每輪換一批，今天來過的同學都有機會出現
     function petTurn() {
-      var n = petList.length, i, a = [];
+      // 花書幣上來的排最前面，每輪都在（最多四隻）；其他人輪流
+      var i, a = [], b = [], n, m;
+      for (i = 0; i < petList.length; i++) (petList[i].g && a.length < 4 ? a : b).push(petList[i]);
+      n = b.length; m = Math.min(n, PET_SHOW - a.length);
       if (petAt >= n) petAt = 0;
-      for (i = 0; i < Math.min(n, PET_SHOW); i++) a.push(petList[(petAt + i) % n]);
-      petAt += PET_SHOW;
+      for (i = 0; i < m; i++) a.push(b[(petAt + i) % n]);
+      petAt += m;
       window.HHLPETS = a;
     }
     // 這台電視畫不動：今天就不再排這一頁，馬上換下一張，並記到試算表
@@ -1404,7 +1407,7 @@
       holder.innerHTML = slideHtml[current];
       var el = holder.firstChild;
       box.appendChild(el);   // #player 一直留在 #slides 最底層
-      if (slides[current].type === 'qyp-pets') { petTurn(); el.querySelector('iframe').src = 'ipad/world.html?v=5'; }
+      if (slides[current].type === 'qyp-pets') { petTurn(); el.querySelector('iframe').src = 'ipad/world.html?v=6'; }
       void el.offsetWidth;                 // 讓淡入動畫生效
       el.className += ' active';
 
