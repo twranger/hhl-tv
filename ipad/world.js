@@ -217,9 +217,11 @@
   // ---- 開場、從 iPad 送來的、畫面太慢就自動降低解析度 ----
   size(); window.addEventListener("resize", size);
   // 沒有人來的時候，先由這幾隻陪大家
-  // 正式版：外層的電視牆把今天的名單放在 HHLPETS；還沒有人的時候，由這幾隻陪大家（沒有牌子）
+  // 正式版：外層的電視牆把今天的名單放在 HHLPETS
   var CAST = [["lu", 2, "n", "", "garden"], ["shihu", 0, "n", "butterfly", ""], ["caoxiao", 0, "s", "", "garden"], ["meng", 2, "h", "", "ripple"], ["xiniu", 1, "a", "", ""], ["pilu", 2, "s", "", ""], ["lu", 0, "a", "butterfly", "stardust"], ["shihu", 1, "h", "", ""]], out = null; try { out = window.parent !== window ? window.parent : null; } catch (e) {}
-  var q = ((out && out.HHLPETS) || []).slice(0, LIMIT), wait = 0.4; if (!q.length) q = CAST.slice(0, LIMIT).map(function (c) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: "" }; });
+  var q = ((out && out.HHLPETS) || []).slice(0, LIMIT), wait = 0.4; var real = q.map(function (o) { return o.p + o.s; });
+  // 今天來的還不多：真的書寵先上，再由沒有牌子的動物補滿，草地才不會空空的（老師 12-31：只有一隻）
+  q = q.concat(CAST.filter(function (c) { return real.indexOf(c[0] + c[1]) < 0; }).map(function (c) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: "" }; })).slice(0, LIMIT);
   var prev = 0, sum = 0, cnt = 0, warm = 0, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   function tick(t) { var raw = (t - prev) / 1000, dt = Math.min(0.05, raw || 0.016); prev = t; wait -= dt; if (wait <= 0 && q.length) { join(q.shift()); wait = 1.1; }
     frame(dt); warm += dt; if (warm > 12 && raw < 0.5) { sum += raw; if (++cnt >= 90) { if (sum / cnt > 1 / 23 && wide > 800) { wide = Math.round(wide * 0.78); size(); } window.WORLD.fps = Math.round(cnt / sum); if (window.WORLD.fps < 9 && wide <= 800) fail("fps" + window.WORLD.fps); sum = cnt = 0; } }
