@@ -1,0 +1,76 @@
+/* 書寵的畫面（老師 12-31：要有設計感、高級感）。整個螢幕就是那張草地水彩，牠站在畫裡；字放天空，操作放底下一張紙。
+   顏色都從畫裡取：深草綠寫字、湖水綠做唯一的主要按鈕、蛋黃只給書幣和進度、磚紅只給「新」。 */
+:root{--ink:#22392f;--mute:#53675b;--paper:#fdfbf4;--tile:#eef1e1;--go:#1d5a50;--go2:#143f38;--yolk:#e9ac35;--new:#b23a2a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:#dbe5b9 url(p/stage-0.png) center 60%/cover no-repeat fixed;color:var(--ink);font:21px/1.5 "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;touch-action:manipulation}
+h1,h2,p{margin:0}h1:focus{outline:0}em,i,u,s{font-style:normal;text-decoration:none}
+h1,.zy,.k{font-family:kai,"PingFang TC","Microsoft JhengHei",sans-serif;font-weight:700}
+#app{height:100%}
+.zy{display:inline-block;position:relative;padding-right:.6em;line-height:1.3}
+.zy i{position:absolute;left:2.78em;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);font-size:.36em;line-height:1;width:1em;text-align:center}
+.zy s{display:block;position:relative;height:1em}.zy s.d{height:.5em}.zy u{position:absolute;left:.72em;top:-.3em;font-size:1.25em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:48px;padding:0;margin:0}
+button:focus{outline:4px solid #17657f;outline-offset:3px}
+.go{display:block;width:100%;min-height:70px;border-radius:35px;background:var(--go);color:#fff;font-size:30px;text-align:center}.go:hover,.go:active{background:var(--go2)}
+.sub{min-height:52px;padding:4px 24px;border-radius:26px;background:var(--tile);font-size:22px;text-align:center}.sub:hover,.sub:active{background:#dde4c8}
+/* 主畫面：字在天空、牠在草地、紙在底下 */
+.scene{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.ttl{flex:none;text-align:center;padding:30px 20px 0}.ttl h1{font-size:58px;line-height:1.3;padding-left:.2em}
+.kind{font-size:24px;color:var(--ink);margin-top:2px}.kind .zy{margin:0 .02em}.kind span+span.gap{margin-left:18px}
+.stage{flex:1;min-height:0;width:100%;position:relative;display:block;padding:0}.stage:focus{outline-offset:-10px}
+.stage .in{position:absolute;left:50%;bottom:3%;width:46vh;height:46vh;margin-left:-23vh}
+.stage .in>img{width:100%;height:100%;display:block;-webkit-transform-origin:50% 92%;transform-origin:50% 92%}
+.stage .in>.egg,.stage .in>.shell{width:76%;height:76%;left:12%;top:auto;bottom:0;position:absolute}
+.stage .floor{position:absolute;left:50%;bottom:2%;width:34vh;height:5vh;margin-left:-17vh;border-radius:50%;background:radial-gradient(closest-side,rgba(44,66,24,.42),rgba(44,66,24,0))}.floor[hidden]{display:none}
+.pet{position:relative;display:block;z-index:0;width:100%}.pet img{width:100%;height:auto;display:block}.pet canvas{position:absolute;left:-16%;top:-16%;width:132%;height:132%;pointer-events:none}
+.z0{width:66%}.z1{width:84%}.z2{width:100%}.stage .in>.pet{position:absolute;left:50%;bottom:0;-webkit-transform:translateX(-50%);transform:translateX(-50%)}
+.sheet{flex:none;width:calc(100% - 36px);max-width:980px;margin:0 auto 18px;background:var(--paper);border-radius:34px;padding:22px 26px 16px;text-align:center}
+.left{font-size:30px;line-height:1.35}.left em{font:700 1.35em/1 kai,sans-serif;margin:0 .22em 0 .08em;vertical-align:-.04em}
+.fact{font-size:20px;color:var(--mute);margin-top:4px}.fact b{color:var(--new)}
+.pips{display:flex;justify-content:center;margin-top:10px}.pips i{width:46px;height:12px;border-radius:6px;background:#dfe4cc;margin:0 5px}.pips .on{background:var(--yolk)}
+.grow{height:12px;border-radius:6px;background:#dfe4cc;max-width:440px;margin:10px auto 0;overflow:hidden}.grow i{display:block;height:100%;border-radius:6px;background:var(--yolk)}
+.do{max-width:620px;margin:0 auto}.do .go+.fact,.do .left+.go{margin-top:10px}.do .sub{display:block;width:100%;margin-top:12px;min-height:60px}
+/* 底下四個去處：用畫好的圖，不用框線 */
+.dock{display:flex;justify-content:center;margin-top:16px;padding-top:12px;border-top:2px solid #e6e9d8}
+.dock button,.dock a{flex:1;position:relative;padding:4px 2px;border-radius:20px;color:inherit;text-decoration:none;font-size:22px;text-align:center;display:block;white-space:nowrap}.dock button:hover,.dock button:active,.dock a:hover{background:var(--tile)}
+.dock .ic{display:flex;height:68px;align-items:center;justify-content:center;margin-bottom:2px}.dock .ic img{height:66px;width:auto;display:block}
+.dock .have{position:absolute;left:50%;top:0;margin-left:22px;background:var(--ink);color:#fff;border-radius:15px;font-size:18px;line-height:30px;padding:0 11px 0 8px}
+.new{position:absolute;left:50%;top:0;margin-left:16px;background:var(--new);color:#fff;border-radius:15px;font-size:17px;line-height:30px;padding:0 11px}
+.tvi{position:relative;display:block;width:82px;height:56px;border:5px solid #5d4632;border-radius:9px;background:#bfe0e4;overflow:hidden}.dock .tvi img{height:44px;margin:4px auto 0}
+/* 還沒有蛋：三顆素蛋藏在草叢裡 */
+.nest{position:absolute;left:50%;bottom:6%;width:62vh;max-width:94vw;margin-left:-31vh;height:34vh}@media (max-width:660px){.nest{margin-left:-47vw}}
+.nest span{position:absolute;bottom:0;width:36%}.nest span:nth-child(1){left:0;bottom:12%}.nest span:nth-child(2){left:64%;bottom:12%}.nest span:nth-child(3){left:32%}
+.nest span:before,.pick button:before{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(44,66,24,.5),rgba(44,66,24,0))}
+.nest .e{position:relative;display:block;width:100%;height:auto;-webkit-transform-origin:50% 92%;transform-origin:50% 92%;-webkit-animation:peek 4.5s ease-in-out 4;animation:peek 4.5s ease-in-out 4}.nest span:nth-child(2) .e{-webkit-animation-delay:1.5s;animation-delay:1.5s}.nest span:nth-child(3) .e{-webkit-animation-delay:3s;animation-delay:3s}
+.nest .t{position:absolute;bottom:-9%;height:auto}.nest .a{left:-14%;width:62%}.nest .b{right:-12%;width:56%}
+@-webkit-keyframes peek{0%,72%,100%{-webkit-transform:none}78%,90%{-webkit-transform:rotate(-5deg)}84%,96%{-webkit-transform:rotate(5deg)}}@keyframes peek{0%,72%,100%{transform:none}78%,90%{transform:rotate(-5deg)}84%,96%{transform:rotate(5deg)}}
+/* 選一顆蛋：直接站在草地上，不用卡片 */
+.pick{flex:1;display:flex;justify-content:center;align-items:flex-end;padding:0 3% 13vh}.pick button{position:relative;flex:1;max-width:300px;margin:0 1%}.pick button:nth-child(2){-webkit-transform:translateY(5vh);transform:translateY(5vh)}.pick img{position:relative;display:block;width:100%;height:auto}.pick button:before{bottom:52px;height:34px}
+.pick b{display:inline-block;margin-top:14px;background:var(--paper);border-radius:28px;padding:5px 22px;font-size:28px;white-space:nowrap}.pick button:hover img,.pick button:active img{-webkit-transform:translateY(-8px);transform:translateY(-8px)}.pick img{transition:transform .2s ease-out}.pick button:active b,.pick button:hover b{background:var(--go);color:#fff}
+/* 紙頁：我的書寵、主人職業、商店 */
+.book{min-height:100%;background:var(--paper);padding:20px 26px 26px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;margin-bottom:6px}.top h1{flex:1;text-align:center;font-size:42px;line-height:1.35}.top>.sub,.top>.r{width:150px;flex:none;padding:4px 8px;text-align:center;white-space:nowrap}.top .r{font-size:30px;font-weight:700}
+.book>.fact{text-align:center;margin:0 0 14px}
+.all{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:16px}
+.all button,.all .none{border-radius:26px;background:var(--tile);overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 0 12px;min-height:0}
+.all .pc{flex:1;min-height:90px;width:100%;position:relative;background:url(p/stage-0.png) 50% 88%/330% auto;margin-bottom:8px}.all .pc img{position:absolute;left:0;right:0;bottom:4%;margin:auto;max-width:86%;max-height:88%;width:auto;height:auto}
+.all b{font-size:27px;line-height:1.3;white-space:nowrap}.all em{font-size:19px;color:var(--mute)}.all .cur{box-shadow:0 0 0 5px var(--go)}
+.mk{position:absolute;left:10px;top:10px;text-align:left}.mk i{display:table;font-size:18px;line-height:30px;padding:0 13px;border-radius:15px;background:var(--go);color:#fff;margin-bottom:6px}.mk .o{background:var(--paper);color:var(--ink)}
+.all .none{color:var(--mute);font-size:19px;justify-content:center;background:#f6f6ea;padding:10px}
+.jobs{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:14px}.jobs button{border-radius:26px;background:var(--tile);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 4px;position:relative;z-index:0;min-height:0}.jobs button:not([disabled]):hover{background:#dde4c8}.jobs b{font-size:22px;line-height:1.3;white-space:nowrap;margin-top:6px}.jobs .g{width:58%;max-width:130px}.jobs em{font-size:18px;color:var(--mute)}.jobs strong{font-size:17px;line-height:27px;border-radius:14px;padding:0 14px;color:#fff;margin:3px 0}.jobs .l1{background:#8a5a34}.jobs .l2{background:#5c6672}.jobs .l3{background:#8a6008}.jobs .now{box-shadow:0 0 0 5px var(--go)}.jobs .no{position:absolute;left:16px;top:8px;font:700 24px/1.4 kai,sans-serif;color:var(--mute)}.jobs button[disabled]{background:#f6f6ea;cursor:default}.jobs button[disabled] .g{opacity:.32}
+.shop{flex:1;display:flex}.try{flex:0 0 38%;display:flex;border-radius:26px;overflow:hidden;background:url(p/stage-0.png) 50% 60%/cover}.try .in{width:290px;height:290px;margin-left:-145px;bottom:9%}.try .floor{width:220px;margin-left:-110px;bottom:7%}
+.goods{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:12px;margin-left:18px}.goods button{border-radius:22px;background:var(--tile);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0;padding:8px 4px}.goods button:not([disabled]):hover{background:#dde4c8}.gp{height:72px;width:100%;display:flex;align-items:center;justify-content:center}.gp img{max-width:110px;max-height:70px;width:auto}.goods b{font-size:24px;line-height:1.3;white-space:nowrap}.goods em{font-size:21px;font-weight:700;white-space:nowrap}.goods .use{box-shadow:0 0 0 4px var(--go)}.goods button[disabled]{background:#f6f6ea;cursor:default}.goods button[disabled] .gp{opacity:.45}.goods button[disabled] em{font-weight:400;color:var(--mute);font-size:18px}
+.coin{display:inline-block;width:.95em;height:.95em;margin-right:.3em;vertical-align:-.12em;border-radius:50%;background:#efb52f;border:.1em solid #7a4d12;position:relative}.coin:after{content:"";position:absolute;left:28%;top:22%;width:44%;height:56%;box-sizing:border-box;border:.08em solid #7a4d12;border-left-width:.17em;background:#fff3cf}
+.line{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:14px}.line button{border-radius:26px;background:var(--tile);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px}.slot{display:flex;width:100%;max-width:270px;flex:1;align-items:flex-end;justify-content:center}.line b{font-size:26px;white-space:nowrap}.desk{display:none}.txt{text-decoration:underline;font-size:17px;padding:8px 12px}.foot{font-size:17px;color:var(--mute);text-align:center;margin-top:12px}
+/* 橫放：紙條變寬，左邊進度、右邊四個去處 */
+@media (orientation:landscape) and (min-width:900px){.ttl{padding-top:20px}.ttl h1{font-size:52px}.stage .in{width:50vh;height:50vh;margin-left:-25vh}.two{display:flex;align-items:center}.two .do{flex:0 0 42%;padding-right:22px}.two .dock{flex:1;margin:0;padding:0 0 0 14px;border-top:0;border-left:2px solid #e6e9d8}.two .left{font-size:27px}.two .pips i{width:38px}.sheet{padding-bottom:20px}}
+/* 直放：圖書室的 iPad */
+@media (orientation:portrait){.all{grid-template-columns:repeat(2,minmax(0,1fr))}.jobs{grid-template-columns:repeat(3,minmax(0,1fr))}.jobs button:last-child{grid-column:1/-1;flex-direction:row;padding:8px 20px}.jobs button:last-child>*{margin:0 10px}.jobs button:last-child .g{width:70px}.jobs .g{width:46%}.shop{display:block}.shop{display:flex;flex-direction:column}.try{flex:0 0 25vh}.try .in{width:20vh;height:20vh;margin-left:-10vh;bottom:5%}.try .floor{width:16vh;margin-left:-8vh;bottom:2%}.goods{margin:16px 0 0}}
+@media (max-width:660px){.ttl h1{font-size:44px}.stage .in{width:38vh;height:38vh;margin-left:-19vh}.sheet{width:calc(100% - 20px);margin-bottom:10px;padding:16px 10px 10px}.left{font-size:23px}.dock button,.dock a{font-size:14px}.dock .ic{height:52px}.dock .ic img{height:48px}.dock .have,.new{font-size:14px;line-height:24px;padding:0 7px;margin-left:8px}.tvi{width:64px;height:44px}.dock .tvi img{height:34px}.pick{padding-bottom:20vh}.pick b{font-size:17px;padding:5px 9px}.pick button:before{bottom:40px}.top h1{font-size:28px}.top>.sub,.top>.r{width:88px;font-size:17px}.book{padding:14px}.fact{font-size:17px}.all b,.goods b{font-size:19px}.jobs b{font-size:15px}.jobs em,.goods em,.goods button[disabled] em{font-size:15px}}
+
+/* 收尾 */
+.ty{width:13vh}.toyleaf{width:20vh}.dock button,.dock a{flex:1 1 0;min-width:0}.all{grid-auto-rows:minmax(0,1fr)}
+@media (orientation:landscape) and (min-width:900px){.two .do{flex:0 0 40%}.two .left{font-size:25px;white-space:nowrap}.two .dock button,.two .dock a{font-size:20px}.dock .have{margin-left:10px;font-size:17px;padding:0 8px 0 6px}.shop{height:0;min-height:560px}.gp{height:58px}.gp img{max-height:56px}.goods{grid-auto-rows:minmax(0,1fr)}.decoreed{width:22%}.decolamp{width:26%}.decoraft{width:12%}}
+@media (orientation:portrait) and (min-width:660px){.try{flex:0 0 22vh}.gp{height:52px}.gp img{max-height:52px}.goods{grid-gap:10px;margin-top:12px;grid-auto-rows:minmax(0,1fr)}.goods button{padding:4px}.goods b{font-size:23px}.book{padding:16px 24px 18px}.decoreed{width:26%}}
+@media (max-width:660px){.ty{width:10vh}.dock .have{left:auto;right:0;margin:0}.new{left:auto;right:0;margin:0}.dock button,.dock a{font-size:13px}.goods b{font-size:16px}.jobs b{font-size:13px}}
