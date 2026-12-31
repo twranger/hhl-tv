@@ -25,7 +25,7 @@
   function price(n) { return '<span class="coin" aria-hidden="true"></span>' + n; }
   function open(view, back) {
     var P = K(), g = window.EGG, m = g.coins(), T = { toy: ["玩|ㄨㄢˊ", "收|ㄕㄡ 起|ㄑㄧˇ 來|ㄌㄞˊ"], mate: ["一|ㄧˋ 起|ㄑㄧˇ 走|ㄗㄡˇ", "先|ㄒㄧㄢ 休|ㄒㄧㄡ 息|ㄒㄧˊ"], step: ["用|ㄩㄥˋ 這|ㄓㄜˋ 個|ㄍㄜ˙", "收|ㄕㄡ 起|ㄑㄧˇ 來|ㄌㄞˊ"], deco: ["擺|ㄅㄞˇ 出|ㄔㄨ 來|ㄌㄞˊ", "收|ㄕㄡ 起|ㄑㄧˇ 來|ㄌㄞˊ"] };
-    P.show('<div class="top shoptop"><span class="boss">' + pic("boss", 0) + '</span><h1 tabindex="-1">' + P.Z("小|ㄒㄧㄠˇ 鼠|ㄕㄨˇ 商|ㄕㄤ 店|ㄉㄧㄢˋ") + '</h1><p class="purse" aria-label="有 ' + m + ' 枚書幣">' + price(m) + '</p><button class="sub">' + P.Z("回|ㄏㄨㄟˊ 去|ㄑㄩˋ") + '</button></div><div class="shop"><div class="try">' + view + '</div><div class="goods">' + S.map(function (x, i) {
+    P.show('<div class="top shoptop"><span class="boss">' + pic("boss", 0) + '</span><h1 tabindex="-1">' + P.Z("小|ㄒㄧㄠˇ 鼠|ㄕㄨˇ 商|ㄕㄤ 店|ㄉㄧㄢˋ") + '</h1><p class="purse" aria-label="有 ' + m + ' 枚書幣">' + price(m) + '</p><button class="sub">' + P.Z("回|ㄏㄨㄟˊ 去|ㄑㄩˋ") + '</button></div><p class="fact how">借一本沒借過的書，得 1 枚書幣，明天拿到。</p><div class="shop"><div class="try">' + view + '</div><div class="goods">' + S.map(function (x, i) {
       var h = own[x[0]], u = h && using(x), poor = !h && x[3] > m, n = P.plain(x[1]);
       return '<button data-g="' + i + '"' + (poor ? " disabled" : "") + ' class="' + (u ? "use" : h ? "own" : "") + '" aria-label="' + n + (h ? "，" + P.plain(T[x[2]][u ? 1 : 0]) : "，" + x[3] + " 枚書幣" + (poor ? "，還差 " + (x[3] - m) + " 枚" : "")) + '"><span class="gp">' + pic(x[0], 0) + "</span><b>" + P.Z(x[1]) + "</b><em>" + (h ? P.Z(T[x[2]][u ? 1 : 0]) : poor ? "還差 " + (x[3] - m) + " 枚" : price(x[3])) + "</em></button>"; }).join("") + "</div></div>");
     g.wake(); P.on(".sub", back);

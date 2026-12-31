@@ -83,10 +83,10 @@ css = css.replace('</style>', '''
 .jobs{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr)) auto;grid-gap:12px;min-height:0}.jobs .g{width:calc((100vh - 330px)/3 - 112px);max-width:120px;margin-top:0}.jobs button{min-height:0;padding:6px 4px;justify-content:center}.jobs b{font-size:23px;margin-top:6px}.jobs strong{margin-top:4px}.jobs em{font-size:18px}
 /* 隱藏職業：自己一條，橫著排 */
 .jobs button:last-child{grid-column:1/-1;flex-direction:row;padding:8px 20px}.jobs button:last-child>*{margin:0 0 0 22px}.jobs button:last-child .g{width:64px;margin-left:0}.jobs button:last-child strong{line-height:1.5}
-.shop{display:block}.try .stage{width:100%;height:21vh;max-height:none}.try .in{width:18vh;height:18vh;margin-left:-9vh}.goods{margin:14px 0 0}.gp{height:60px}.gp img{max-height:60px}.fact{font-size:20px}.scan .fact{font-size:27px}
+.shop{display:block}.shoptop{margin-bottom:6px}.how{margin-bottom:8px}.try .stage{width:100%;height:18vh;max-height:none}.try .in{width:16vh;height:16vh;margin-left:-8vh}.goods{margin:14px 0 0}.gp{height:60px}.gp img{max-height:60px}.fact{font-size:20px}.scan .fact{font-size:27px}
 }
-@media (orientation:portrait) and (min-width:600px) and (max-height:945px){.end>.stage{height:40vh}.stage .in{width:36vh;height:36vh;margin-left:-18vh}.try .stage{height:18vh}.try .in{width:16vh;height:16vh;margin-left:-8vh}.gp{height:54px}.gp img{max-height:54px}}
-@media (orientation:landscape) and (max-height:760px){#app{padding-top:14px;padding-bottom:14px}.goods{grid-gap:8px!important}.goods button{padding-top:6px;padding-bottom:6px;min-height:0}.gp{height:46px}.gp img{max-height:46px}}
+@media (orientation:portrait) and (min-width:600px) and (max-height:945px){.end>.stage{height:40vh}.stage .in{width:36vh;height:36vh;margin-left:-18vh}.try .stage{height:16vh}.try .in{width:14vh;height:14vh;margin-left:-7vh}.gp{height:50px}.gp img{max-height:50px}}
+@media (orientation:landscape) and (max-height:760px){#app{padding-top:14px;padding-bottom:14px}.shoptop{margin-bottom:2px}.how{font-size:20px;margin-bottom:6px}.goods{grid-gap:8px!important}.goods button{padding-top:6px;padding-bottom:6px;min-height:0}.gp{height:40px}.gp img{max-height:40px}}
 </style>''')
 # iPad 的 100vh 比真正看得到的高（分頁列、網址列）：改用量出來的高度
 css = re.sub(r'(?<![\w.])(-?\d+(?:\.\d+)?)vh', r'calc(var(--vh,1vh)*\1)', css); assert '-calc' not in css
