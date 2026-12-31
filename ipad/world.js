@@ -77,12 +77,13 @@
   // 紙牌：米色紙、手繪感的細框、角落一朵屬性的花，班級和座號兩種顏色
   var INK = { n: "#3f6b2b", h: "#a8431c", s: "#2f5b9c", a: "#a8611a" }, TW = 512, TH = 256;
   function card(o) {
-    var id = o.m.i; if (!/^[1-6]\d{4}$/.test(id || "")) return; var m = new Image(); m.onload = function () {
-      if (pets.indexOf(o) < 0) return; var c = document.createElement("canvas"), g = c.getContext("2d"), a = id.slice(0, 3), b = id.slice(3); c.width = TW; c.height = TH; g.font = "600 112px tagnum, Georgia, serif";
-      var wa = g.measureText(a).width, gap = 18, w = wa + g.measureText(b).width + gap + 104, x = (TW - w) / 2, y = 96, h = 132;
+    // 剛在 iPad 孵化、進化的：還不知道是哪一位，牌子先寫「剛孵化」（老師 12-31）
+    var id = o.m.i || "", W0 = { hatch: ["剛", "孵化"], evolve: ["剛", "進化"] }[o.m.w], ab = /^[1-6]\d{4}$/.test(id) ? [id.slice(0, 3), id.slice(3)] : W0; if (!ab) return; var m = new Image(); m.onload = function () {
+      if (pets.indexOf(o) < 0) return; var c = document.createElement("canvas"), g = c.getContext("2d"), a = ab[0], b = ab[1]; c.width = TW; c.height = TH; g.font = ab === W0 ? "700 88px 'Noto Sans TC','LG Smart UI TC','Microsoft JhengHei',sans-serif" : "600 112px tagnum, Georgia, serif";
+      var wa = g.measureText(a).width, gap = ab === W0 ? 0 : 18, w = wa + g.measureText(b).width + gap + 104, x = (TW - w) / 2, y = 96, h = 132;
       g.beginPath(); g.moveTo(x + 12, y); g.quadraticCurveTo(x + w / 2, y - 4, x + w - 11, y + 2); g.quadraticCurveTo(x + w, y + 2, x + w, y + 13); g.quadraticCurveTo(x + w + 3, y + h / 2, x + w - 2, y + h - 12); g.quadraticCurveTo(x + w - 2, y + h, x + w - 13, y + h); g.quadraticCurveTo(x + w / 2, y + h + 4, x + 11, y + h - 2); g.quadraticCurveTo(x, y + h - 2, x, y + h - 13); g.quadraticCurveTo(x - 3, y + h / 2, x + 2, y + 12); g.quadraticCurveTo(x + 2, y, x + 12, y); g.closePath();
       g.fillStyle = "#fffaf0"; g.fill(); g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#4a3222"; g.stroke(); g.drawImage(m, x - 40, y - 82, 132, 132);
-      g.fillStyle = "#3a2a20"; g.fillText(a, x + 72, y + 106); g.fillStyle = INK[o.m.e]; g.fillText(b, x + 72 + wa + gap, y + 106); o.tag = tex(c, false);
+      g.fillStyle = "#3a2a20"; g.fillText(a, x + 72, y + (ab === W0 ? 98 : 106)); g.fillStyle = INK[o.m.e]; g.fillText(b, x + 72 + wa + gap, y + (ab === W0 ? 98 : 106)); o.tag = tex(c, false);
     }; pic(m, "p/plant" + o.m.e + "-1.png" + V);
   }
   function drop(id) { var s = shapes[id]; if (s && --s.use <= 0) { if (s.ready) { gl.deleteTexture(s.a); if (s.reel) gl.deleteTexture(s.reel); gl.deleteBuffer(s.ib); s.parts.forEach(function (p) { gl.deleteBuffer(p.ib); }); } delete shapes[id]; } }
