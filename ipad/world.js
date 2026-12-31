@@ -4,7 +4,7 @@
 // 不打架、沒有輸贏。頭上的紙牌是班級＋座號（老師 12-30 要的），沒有姓名；測試版一律用假座號（90 以後）。只用 ES5＋WebGL，給 LG webOS 4（約 Chromium 53）長時間開著：所有東西都有數量上限，動物離開就把貼圖還掉。
 (function () {
   "use strict";
-  var V = "?v=8", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
+  var V = "?v=9", cv = document.getElementById("c"), old = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 99])[1]) < 80, wide = old ? 1280 : Math.min(1920, Math.round(window.innerWidth * (window.devicePixelRatio || 1))), W, H, gl = null;
   try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false }); } catch (e) {}
   if (!gl) { var no = document.getElementById("no"); no.hidden = false; no.textContent = "這台電視的瀏覽器畫不出書寵"; fail("webgl"); return; }
   function fail(why) { try { if (window.parent !== window && window.parent.petsFail) window.parent.petsFail(why); } catch (e) {} }
@@ -30,10 +30,10 @@
   var BG = null, KEY = { n: 0, h: 1, s: 2, a: 3 }; (function () { var m = new Image(); m.onload = function () { var c = document.createElement("canvas"); c.width = old ? 1280 : 1920; c.height = c.width * 9 / 16; c.getContext("2d").drawImage(m, 0, 0, c.width, c.height); BG = tex(c, false); }; pic(m, "day.jpg" + V); })();
   var SLOT = [2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], ready = false;
   // 昆蟲和足跡的花（NEON 畫的），放進小圖案那一區原本沒在用的八格
-  var BUG = { butterfly: 0, dragonfly: 2, firefly: 4, dandelion: 5, starflower: 6 };
-  (function () { var c = document.createElement("canvas"), g = c.getContext("2d"), left = 19; c.width = c.height = 1024; g.drawImage(FX.atlas(), 0, 0); g.clearRect(0, 0, 512, 256);
+  var BUG = { yellow: 0, dragonfly: 2, cicada: 4, dandelion: 6, starflower: 7 };
+  (function () { var c = document.createElement("canvas"), g = c.getContext("2d"), left = 20; c.width = c.height = 1024; g.drawImage(FX.atlas(), 0, 0); g.clearRect(0, 0, 512, 256);
     function done() { if (!--left) { AT = now = tex(c, true); ready = true; } }
-    ["butterfly-0", "butterfly-1", "dragonfly-0", "dragonfly-1", "firefly-0", "dandelion-0", "starflower-0"].forEach(function (f) { var m = new Image(), q = BUG[f.slice(0, -2)] + +f.slice(-1); m.onload = function () { g.drawImage(m, q % 4 * 128 + 2, Math.floor(q / 4) * 128 + 2, 124, 124); done(); }; pic(m, "p/" + f + ".png" + V); }); ["n", "h", "s", "a"].forEach(function (e) { [0, 1, 2].forEach(function (k) { var m = new Image(); m.onload = function () { var q = SLOT[KEY[e] * 3 + k]; g.drawImage(m, q % 4 * 256, Math.floor(q / 4) * 256, 256, 256); done(); }; pic(m, "p/plant" + e + "-" + k + ".png" + V); }); }); })();
+    ["yellow-0", "yellow-1", "dragonfly-0", "dragonfly-1", "cicada-0", "cicada-1", "dandelion-0", "starflower-0"].forEach(function (f) { var m = new Image(), q = BUG[f.slice(0, -2)] + +f.slice(-1); m.onload = function () { g.drawImage(m, q % 4 * 128 + 2, Math.floor(q / 4) * 128 + 2, 124, 124); done(); }; pic(m, "p/" + f + ".png" + V); }); ["n", "h", "s", "a"].forEach(function (e) { [0, 1, 2].forEach(function (k) { var m = new Image(); m.onload = function () { var q = SLOT[KEY[e] * 3 + k]; g.drawImage(m, q % 4 * 256, Math.floor(q / 4) * 256, 256, 256); done(); }; pic(m, "p/plant" + e + "-" + k + ".png" + V); }); }); })();
   // ---- 大家 ----
   // 圖裡的動物本來面向哪邊（1 右、-1 左）、哪些型態浮著、每種的大小
   var FACE = { shihu: [1, 1, 1], meng: [1, 1, -1], pilu: [1, 1, -1], xiniu: [1, 1, 1], caoxiao: [1, -1, -1], bibi: [1, -1, -1], shuizhi: [1, 1, 1], lu: [1, 1, 1] }, AIR = {}, BIG = { xiniu: 1.12, lu: 1.18, meng: 0.84, shuizhi: 0.94 }, TALL = [0.2, 0.28, 0.35];
@@ -153,13 +153,12 @@
       if (o.t > 6.2) { o.st = "walk"; o.t = 0; o.cool = rnd(16, 28); aim(o, p); o.pal = null; }
     }
   }
-  // 蝴蝶、螢火蟲、蜻蜓（代號 fish）：繞著主人飛，後半圈在身後、前半圈在身前
-  function mates(o, front, X, Y, S) { var c = o.m.c, k, m = c === "butterfly" ? 3 : 4; if (!c) return;
+  // 黃蝶、台灣暗蟬（代號 firefly）、蜻蜓（代號 fish）：繞著主人飛，後半圈在身後、前半圈在身前
+  function mates(o, front, X, Y, S) { var c = o.m.c, k, m = c === "fish" ? 4 : 3; if (!c) return;
     for (k = 0; k < m; k++) { var a = o.ph * (c === "fish" ? 0.8 : 0.62) * (k % 2 && c !== "fish" ? -1 : 1) + k * 6.283 / m, si = Math.sin(a); if (si > 0 !== front) continue; var x = X + Math.cos(a) * S * (0.62 + 0.1 * Math.sin(k * 5 + T)), y = Y - S * (0.52 + 0.24 * Math.sin(k * 2.3 + T * 0.8)) + si * S * 0.13, al = 1 - o.gone;
       // 圖裡的昆蟲頭朝右；兩張輪流畫就是拍翅膀
-      var way = si < 0 === (k % 2 && c !== "fish" ? false : true) ? 1 : -1, z = H * depth(o.y) * (c === "fish" ? 0.052 : c === "firefly" ? 0.024 : 0.044), up = Math.floor(T * (c === "fish" ? 11 : 6) + k * 0.4) % 2, tl = 0.1 * Math.sin(T * 1.6 + k) * way;
-      if (c === "firefly") { var tw = 0.45 + 0.55 * Math.max(0, Math.sin(T * 2.6 + k * 2)); spr(C.glow, x - way * z * 0.34, y + z * 0.16, z * 3, z * 3, 0, [0.86, 0.96, 0.3], al * tw, false); }
-      spr(c === "butterfly" ? BUG.butterfly + up : c === "fish" ? BUG.dragonfly + up : BUG.firefly, x, y, z * way, z, tl, WHITE, al, false); } }
+      var way = si < 0 === (k % 2 && c !== "fish" ? false : true) ? 1 : -1, z = H * depth(o.y) * (c === "fish" ? 0.052 : c === "firefly" ? 0.034 : 0.044), up = Math.floor(T * (c === "butterfly" ? 6 : 11) + k * 0.4) % 2, tl = 0.1 * Math.sin(T * 1.6 + k) * way;
+      spr((c === "butterfly" ? BUG.yellow : c === "fish" ? BUG.dragonfly : BUG.cicada) + up, x, y, z * way, z, tl, WHITE, al, false); } }
   var MB = new Float32Array(23 * 23 * 8);
   function reel(o, X, Y, S, al) {
     var q = REEL[cur(o)], b = q.box, c = q.cell, f = Math.floor((o.cyc - Math.floor(o.cyc)) * 24) % 24, z = S / 480, w = (o.turn < 0 ? -1 : 1) * Math.max(0.6, Math.abs(o.turn)) * z, x0 = X + (b[0] - 240) * w, x1 = x0 + b[2] * w, y0 = Y + (b[1] - 468) * z, y1 = y0 + b[3] * z, u0 = (f % 8 * 256 + 1.5) / 2048, v0 = (Math.floor(f / 8) * 341 + 1.5) / 1024, u1 = u0 + (c[0] - 3) / 2048, v1 = v0 + (c[1] - 3) / 1024;
