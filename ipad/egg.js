@@ -41,7 +41,10 @@
   function poly(up) { return "polygon(" + (up ? "0 0,100% 0," : "0 100%,100% 100%,") + CRACK.slice().reverse().map(function (p) { return p[0] + "% " + p[1] + "%"; }).join(",") + ")"; }
   function find(id) { return K().P.filter(function (p) { return p[0] === id; })[0]; }
   function books() { return ""; }
-  function left(n, what) { return '<p class="left">' + K().Z("再|ㄗㄞˋ 借|ㄐㄧㄝˋ " + n + " 本|ㄅㄣˇ " + what) + "</p>"; }
+  // 今天借的書要帶回家過一夜才算（老師 12-31）：先扣掉在等的本數，另外寫一行說明
+  function wait() { return V && V.w || 0; }
+  function slept() { return wait() ? '<p class="fact slept">今天借了 ' + wait() + " 本，帶回家睡一晚，明天就算進去。</p>" : ""; }
+  function left(n, what, soon) { n -= wait(); return '<p class="left">' + K().Z(n > 0 ? "再|ㄗㄞˋ 借|ㄐㄧㄝˋ " + n + " 本|ㄅㄣˇ " + what : "明|ㄇㄧㄥˊ 天|ㄊㄧㄢ " + soon) + "</p>"; }
   function page(stage, h, body) {
     K().show('<div class="end">' + stage + '<div class="side"><h1 tabindex="-1">' + K().Z(h) + "</h1>" + body + '<button class="sub bye" data-a="bye">' + K().Z("換|ㄏㄨㄢˋ 下|ㄒㄧㄚˋ 一|ㄧˊ 位|ㄨㄟˋ") + "</button></div></div>");
     K().on("#job", jobs);
@@ -53,7 +56,7 @@
     var ready = tot - base >= HATCH;
     page('<div class="stage"><span class="floor"></span><span class="in">' + (ready ? '<span class="shell shake"><i class="lo">' + pic(egg()) + '</i><i class="up">' + pic(egg()) + "</i></span>" : pic(egg(), "egg " + cls)) + "</span></div>",
       ready ? "蛋|ㄉㄢˋ 裂|ㄌㄧㄝˋ 開|ㄎㄞ 了|ㄌㄜ˙" : "你|ㄋㄧˇ 的|ㄉㄜ˙ 蛋|ㄉㄢˋ",
-      ready ? '<p class="left">' + K().Z("好|ㄏㄠˇ 像|ㄒㄧㄤˋ 有|ㄧㄡˇ 人|ㄖㄣˊ 在|ㄗㄞˋ 敲|ㄑㄧㄠ 門|ㄇㄣˊ") + '</p><button class="go" id="who">' + K().Z("看|ㄎㄢˋ 看|ㄎㄢˋ 是|ㄕˋ 誰|ㄕㄟˊ") + "</button>" : left(HATCH + base - tot, "就|ㄐㄧㄡˋ 會|ㄏㄨㄟˋ 孵|ㄈㄨ 出|ㄔㄨ 來|ㄌㄞˊ") + (tot ? '<div class="bar">' + '<button class="sub" id="job">' + K().Z("職|ㄓˊ 業|ㄧㄝˋ") + "</button>" + "</div>" : "") + (M.length ? '<div class="bar"><button class="sub" id="mine">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + "</button></div>" : "") + books()); K().on("#mine", mine);
+      ready ? '<p class="left">' + K().Z("好|ㄏㄠˇ 像|ㄒㄧㄤˋ 有|ㄧㄡˇ 人|ㄖㄣˊ 在|ㄗㄞˋ 敲|ㄑㄧㄠ 門|ㄇㄣˊ") + '</p><button class="go" id="who">' + K().Z("看|ㄎㄢˋ 看|ㄎㄢˋ 是|ㄕˋ 誰|ㄕㄟˊ") + "</button>" : left(HATCH + base - tot, "就|ㄐㄧㄡˋ 會|ㄏㄨㄟˋ 孵|ㄈㄨ 出|ㄔㄨ 來|ㄌㄞˊ", "就|ㄐㄧㄡˋ 會|ㄏㄨㄟˋ 孵|ㄈㄨ 出|ㄔㄨ 來|ㄌㄞˊ") + slept() + (tot ? '<div class="bar">' + '<button class="sub" id="job">' + K().Z("職|ㄓˊ 業|ㄧㄝˋ") + "</button>" + "</div>" : "") + (M.length ? '<div class="bar"><button class="sub" id="mine">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + "</button></div>" : "") + books()); K().on("#mine", mine);
     if (ready) { var s = K().app.querySelector(".shell"); [["i.up", true], ["i.lo", false]].forEach(function (x) { var e = s.querySelector(x[0]); e.style.webkitClipPath = e.style.clipPath = poly(x[1]); }); K().on("#who", knock); }
   }
   function borrow(k) {
@@ -79,8 +82,8 @@
   function box() { return '<button class="stage" aria-label="摸摸' + K().plain(pet[1]) + '">' + floor() + fx() + '<span class="in">' + K().rigged(pet, st) + "</span>" + window.SHOP.mates() + window.SHOP.toy(); }
   function touch() { K().pets(pet); K().on(".stage", function () { RIG.poke(); var f = K().app.querySelector(".fx"), g = f.cloneNode(true); f.parentNode.replaceChild(g, f); window.SHOP.play(K().app); }); }
   function home(joy, born) {
-    var next = held() ? '<p class="left">長大的樣子正在重畫，先陪你玩</p>' : st === 2 ? '<button class="go" id="egg2">' + K().Z("領|ㄌㄧㄥˇ 一|ㄧˋ 顆|ㄎㄜ 新|ㄒㄧㄣ 蛋|ㄉㄢˋ") + "</button>" : ready() ? '<button class="go" id="evo">' + K().Z("進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ") + "</button>" : left(NEED[st + 1] + base - tot, "可|ㄎㄜˇ 以|ㄧˇ 進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ");
-    page(box() + (born ? '<span class="in"><span class="shell open"><i class="lo">' + pic(egg()) + '</i><i class="up">' + pic(egg()) + "</i></span></span>" : "") + "</button>", K().name(pet, st), '<p class="kind">' + (st ? K().Z(pet[1]) + "　" : "") + K().Z(K().AGE[st]) + "</p>" + tag() + next + bar() + books());
+    var next = held() ? '<p class="left">長大的樣子正在重畫，先陪你玩</p>' : st === 2 ? '<button class="go" id="egg2">' + K().Z("領|ㄌㄧㄥˇ 一|ㄧˋ 顆|ㄎㄜ 新|ㄒㄧㄣ 蛋|ㄉㄢˋ") + "</button>" : ready() ? '<button class="go" id="evo">' + K().Z("進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ") + "</button>" : left(NEED[st + 1] + base - tot, "可|ㄎㄜˇ 以|ㄧˇ 進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ", "可|ㄎㄜˇ 以|ㄧˇ 進|ㄐㄧㄣˋ 化|ㄏㄨㄚˋ");
+    page(box() + (born ? '<span class="in"><span class="shell open"><i class="lo">' + pic(egg()) + '</i><i class="up">' + pic(egg()) + "</i></span></span>" : "") + "</button>", K().name(pet, st), '<p class="kind">' + (st ? K().Z(pet[1]) + "　" : "") + K().Z(K().AGE[st]) + "</p>" + tag() + next + slept() + bar() + books());
     touch(); bars(); K().on("#egg2", fresh); K().on("#evo", evolve); if (joy) setTimeout(function () { RIG.poke(); }, 250);
   }
   // 商店、換一隻：書寵出生以後才有
