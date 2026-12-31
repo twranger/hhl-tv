@@ -5,7 +5,7 @@
 // 只用 ES5。這一頁用按鈕假裝借書，不連雲端、不記錄。
 (function () {
   "use strict";
-  var TVOK = false, V = null;
+  var V = null, SHOW = 3;
   var HATCH = 5, NEED = [0, 30, 50];       // 測試用的本數：孵化、第二型態、第三型態。老師 12-29 提議正式用 5／30／50，跨學年累計；同意雲端多記動物、屬性、型態、職業、九類各幾本（不含姓名座號證號）
   // 四種屬性：名稱、孵化時說的話
   var T = {
@@ -87,9 +87,10 @@
     touch(); bars(); K().on("#egg2", fresh); K().on("#evo", evolve); if (joy) setTimeout(function () { RIG.poke(); }, 250);
   }
   // 商店、換一隻：書寵出生以後才有
-  function bar() { return '<div class="bar"><button class="sub" id="shop">' + K().Z("商|ㄕㄤ 店|ㄉㄧㄢˋ") + '<span class="have">' + window.SHOP.price(coins()) + "</span></button>" + '<button class="sub" id="job">' + K().Z("職|ㄓˊ 業|ㄧㄝˋ") + "</button>" + (TVOK ? '<button class="sub" id="tv">' + K().Z("去|ㄑㄩˋ 電|ㄉㄧㄢˋ 視|ㄕˋ 牆|ㄑㄧㄤˊ") + "</button>" : "") + (M.length ? '<button class="sub" id="mine">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + "</button>" : "") + "</div>"; }
-  // 送牠去電視牆：只送動物、型態、屬性、夥伴、足跡
-  function go() {}
+  function bar() { return '<div class="bar"><button class="sub" id="shop">' + K().Z("商|ㄕㄤ 店|ㄉㄧㄢˋ") + '<span class="have">' + window.SHOP.price(coins()) + "</span></button>" + '<button class="sub" id="job">' + K().Z("職|ㄓˊ 業|ㄧㄝˋ") + "</button>" + walkBtn() + (M.length ? '<button class="sub" id="mine">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + "</button>" : "") + "</div>"; }
+  // 花書幣去電視牆：按一下就好，一天一次。排在最前面，牌子有金邊（老師 12-31）
+  function go() { window.PAD.act({ op: "show" }, function () { home(false); }); }
+  function walkBtn() { var a = K().Z("去|ㄑㄩˋ 電|ㄉㄧㄢˋ 視|ㄕˋ 牆|ㄑㄧㄤˊ"), n = SHOW - coins(); return V.tv ? '<p class="onair">' + K().Z("牠|ㄊㄚ 在|ㄗㄞˋ 電|ㄉㄧㄢˋ 視|ㄕˋ 牆|ㄑㄧㄤˊ 上|ㄕㄤˋ") + "</p>" : '<button class="sub" id="tv"' + (n > 0 ? ' disabled aria-label="去電視牆，還差 ' + n + ' 枚書幣"' : "") + ">" + a + '<span class="have">' + (n > 0 ? "還差 " + n + " 枚" : window.SHOP.price(SHOW)) + "</span></button>"; }
   function bars() { K().on("#tv", go); K().on("#shop", shop); K().on("#mine", mine); }
   function coins() { return tot - window.SHOP.spent(); }
   function shop() { window.SHOP.open(box() + "</button>", function () { home(false); }); }
@@ -127,5 +128,5 @@
       return '<button data-j="' + i + '"' + (lv ? "" : " disabled") + (job === i ? ' class="now" aria-pressed="true"' : "") + ">" + (t ? "" : '<u class="no">' + b.d + "</u>") + gem(i, lv) + "<b>" + (t && !lv ? "？？？" : K().Z(b.j)) + "</b>" + (lv ? '<strong class="l' + lv + '">' + K().plain(LV[lv]) + "</strong>" : "") + "<em>" + (job === i ? "使用中" : c) + "</em></button>"; }).join("") + "</div>");
     K().on("[data-j]", function (b) { window.PAD.act({ op: "job", j: +b.getAttribute("data-j") }, jobs); }); K().on(".sub", function () { if (pet) home(false); else eggPage(""); });
   }
-  window.EGG = { start: start, load: load, home: function () { if (pet) home(false); else eggPage(""); }, coins: coins, shop: shop, wake: touch };
+  window.EGG = { start: start, load: load, look: function () { var l = window.SHOP.look(); return { p: V.p, s: V.s, e: V.e, c: l.c, f: l.f }; }, home: function () { if (pet) home(false); else eggPage(""); }, coins: coins, shop: shop, wake: touch };
 })();
