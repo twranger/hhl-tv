@@ -1,4 +1,4 @@
-// 書寵的光：花、蝴蝶、螢火蟲、小魚、漣漪。全部用程式畫，電視牆和 iPad 共用同一套。只用 ES5。
+// 書寵的光：花、蝴蝶、螢火蟲、蜻蜓、漣漪。全部用程式畫，電視牆和 iPad 共用同一套。只用 ES5。
 (function () {
   "use strict";
   var Z = 128, seed = 7; function R() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -26,9 +26,14 @@
       g.translate(-58, 0); g.save(); g.rotate(0.95); petal(g, 104, 44, "#ffdf8e", "#f39a3c", "rgba(95,42,14,.75)"); g.restore(); g.save(); g.rotate(2.2); petal(g, 72, 34, "#fff0bd", "#f5b85a", "rgba(95,42,14,.6)"); g.restore();
       g.fillStyle = "#5f2a0e"; [[78, -57, 7], [90, -44, 5], [66, -66, 5], [50, 41, 5], [57, 32, 4]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], p[2], 0, 7); g.fill(); }); g.fillStyle = "#fff6dc"; [[78, -57, 2.6], [90, -44, 2], [50, 41, 2]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], p[2], 0, 7); g.fill(); }); },
     body: function (g) { g.fillStyle = "#4a2614"; g.beginPath(); g.ellipse(0, 6, 5, 30, 0, 0, 7); g.fill(); g.beginPath(); g.arc(0, -26, 6, 0, 7); g.fill(); g.strokeStyle = "#4a2614"; g.lineWidth = 2; [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(0, -28); g.quadraticCurveTo(s * 6, -46, s * 16, -52); g.stroke(); }); },
-    fish: function (g) {        // 發亮的小魚，頭朝右
-      var q = g.createLinearGradient(0, -20, 0, 22); q.addColorStop(0, "#2f8f9a"); q.addColorStop(0.45, "#a8e6e2"); q.addColorStop(1, "#f6fff6"); g.fillStyle = q; g.beginPath(); g.moveTo(54, 0); g.bezierCurveTo(32, -26, -12, -22, -34, -3); g.lineTo(-56, -20); g.quadraticCurveTo(-46, 0, -56, 20); g.lineTo(-34, 4); g.bezierCurveTo(-12, 23, 32, 24, 54, 0); g.fill();
-      g.strokeStyle = "rgba(20,84,96,.55)"; g.lineWidth = 2; for (var i = 0; i < 4; i++) { g.beginPath(); g.arc(8 - i * 11, 0, 10, -0.9, 0.9); g.stroke(); } g.fillStyle = "#173c46"; g.beginPath(); g.arc(37, -4, 4, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(38.4, -5.4, 1.5, 0, 7); g.fill(); },
+    // 蜻蜓，頭朝右（老師 12-31：場景是草地，小魚在天上飛很怪）。代號還是叫 fish，雲端和買過的紀錄不用改
+    fish: function (g) {
+      function w(x, rot, len, wid) { g.save(); g.translate(x, -4); g.rotate(rot); var q = g.createLinearGradient(0, 0, 0, -len); q.addColorStop(0, "rgba(214,236,240,.95)"); q.addColorStop(1, "rgba(246,253,255,.8)"); g.fillStyle = q; g.strokeStyle = "#5c7f8c"; g.lineWidth = 2.2; g.beginPath(); g.moveTo(-3, 0); g.bezierCurveTo(-wid, -len * 0.5, -wid * 0.9, -len, 0, -len); g.bezierCurveTo(wid * 0.8, -len, wid * 0.6, -len * 0.4, 3, 0); g.closePath(); g.fill(); g.stroke();
+        g.lineWidth = 1.1; [0.3, 0.55, 0.78].forEach(function (k) { g.beginPath(); g.moveTo(-wid * 0.62, -len * k); g.lineTo(wid * 0.5, -len * (k + 0.05)); g.stroke(); }); g.beginPath(); g.moveTo(0, -4); g.lineTo(-1, -len * 0.92); g.stroke(); g.fillStyle = "#8a3a1c"; g.beginPath(); g.ellipse(wid * 0.25, -len * 0.86, 2.6, 5, 0.3, 0, 7); g.fill(); g.restore(); }
+      w(14, 0.5, 52, 13); w(6, -0.62, 52, 14);
+      g.lineCap = "round"; g.strokeStyle = "#6b1d12"; g.lineWidth = 11; g.beginPath(); g.moveTo(6, 2); g.quadraticCurveTo(-26, 0, -56, 9); g.stroke(); g.strokeStyle = "#d8432b"; g.lineWidth = 7.5; g.beginPath(); g.moveTo(6, 1.5); g.quadraticCurveTo(-26, -0.5, -56, 8.5); g.stroke(); g.strokeStyle = "rgba(107,29,18,.75)"; g.lineWidth = 1.8; [-12, -23, -34, -45].forEach(function (x) { g.beginPath(); g.moveTo(x, -3 + (x < -30 ? 2 : 0)); g.lineTo(x - 1, 6 + (x < -30 ? 2 : 0)); g.stroke(); });
+      g.fillStyle = "#d8432b"; g.strokeStyle = "#6b1d12"; g.lineWidth = 2.2; g.beginPath(); g.ellipse(15, 2, 16, 10.5, -0.08, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#8f2a1a"; g.beginPath(); g.arc(37, 1, 9.5, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#3a1712"; g.beginPath(); g.arc(39, -1, 6, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(41, -3.4, 2, 0, 7); g.fill();
+      g.strokeStyle = "#6b1d12"; g.lineWidth = 1.8; [[10, 5], [17, 7], [24, 6]].forEach(function (p) { g.beginPath(); g.moveTo(p[0], 10); g.lineTo(p[0] + 2, 10 + p[1]); g.lineTo(p[0] - 2, 13 + p[1]); g.stroke(); }); },
     petal: function (g) { g.translate(0, 34); petal(g, 68, 26, "#ffffff", "#ffffff", "rgba(0,0,0,.08)"); },
     star: function (g) { glow(g, 40, "255,255,255", 0.7); g.fillStyle = "#fff"; round(g, 4, 0, function () { g.beginPath(); g.moveTo(-5, 0); g.quadraticCurveTo(-1, -14, 0, -56); g.quadraticCurveTo(1, -14, 5, 0); g.fill(); }); },
     dash: function (g) { var q = g.createLinearGradient(-60, 0, 60, 0); q.addColorStop(0, "rgba(255,255,255,0)"); q.addColorStop(0.5, "rgba(255,255,255,.9)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.beginPath(); g.ellipse(0, 0, 60, 5, 0, 0, 7); g.fill(); }
@@ -39,7 +44,7 @@
   var ICON = {
     butterfly: [["wing", 95, 64, 0.54, 0, 1], ["wing", 33, 64, 0.54, 0, -1], ["body", 64, 64, 0.62, 0, 1]],
     firefly: [["glow", 38, 42, 0.55, 0, 1, "#f0aa1c"], ["glow", 88, 60, 0.75, 0, 1, "#f0aa1c"], ["glow", 52, 92, 0.6, 0, 1, "#f0aa1c"], ["star", 88, 60, 0.3, 0, 1], ["star", 38, 42, 0.22, 0, 1], ["star", 52, 92, 0.25, 0, 1]],
-    fish: [["fish", 58, 40, 0.62, -0.15, 1], ["fish", 78, 72, 0.7, 0.05, 1], ["fish", 42, 98, 0.5, -0.1, 1]],
+    fish: [["fish", 60, 48, 0.8, -0.2, 1], ["fish", 74, 98, 0.62, 0.05, -1]],
     ripple: [["ring", 64, 72, 1, 0, 1, "#2f8f9a", 0.45], ["ring", 64, 72, 0.62, 0, 1, "#2f8f9a", 0.45], ["ring", 64, 72, 0.3, 0, 1, "#2f8f9a", 0.45]],
     garden: [["n0", 34, 84, 0.5, 0, 1], ["h1", 66, 58, 0.56, 0, 1], ["a0", 96, 88, 0.52, 0, 1], ["s0", 98, 34, 0.42, 0, 1]],
     stardust: [["star", 44, 82, 0.62, 0.1, 1, "#e8a92e"], ["star", 86, 48, 0.82, 0, 1, "#e8a92e"], ["star", 34, 34, 0.38, 0, 1, "#e8a92e"], ["star", 98, 102, 0.36, 0, 1, "#e8a92e"]]

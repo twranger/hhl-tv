@@ -99,14 +99,14 @@
   function fresh() { keep(); base += NEED[2]; pet = null; st = 0; skip = false; elem = null; D = [0, 0, 0, 0, 0, 0, 0, 0, 0]; var n = tot - base, i; for (i = 0; i < 9 && n > 0; i++) if (B[i].e === last) { D[i] = n; n = 0; } eggPage(""); }
   function mine() {
     var L = M.concat(pet ? [{ p: pet, st: st, e: elem }] : []);
-    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + '</h1><button class="sub">' + K().Z("回|ㄏㄨㄟˊ 去|ㄑㄩˋ") + '</button></div><p class="fact">養過的每一隻都在這裡，點牠就能去看牠。</p><div class="all">' + L.map(function (x, i) { return '<button data-v="' + i + '">' + pic(x.p[0] + "-" + x.st) + "<b>" + K().Z(K().name(x.p, x.st)) + '</b><em class="el-' + x.e + '">' + K().plain(T[x.e].e) + "屬性</em></button>"; }).join("") + "</div>");
+    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 書|ㄕㄨ 寵|ㄔㄨㄥˇ") + '</h1><button class="sub">' + K().Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 頁|ㄧㄝˋ") + '</button></div><p class="fact">養過的每一隻都在這裡，點牠就能去看牠。</p><div class="all">' + L.map(function (x, i) { return '<button data-v="' + i + '">' + pic(x.p[0] + "-" + x.st) + "<b>" + K().Z(K().name(x.p, x.st)) + '</b><em class="el-' + x.e + '">' + K().plain(T[x.e].e) + "屬性</em></button>"; }).join("") + "</div>");
     K().on("[data-v]", function (b) { visit(L[+b.getAttribute("data-v")]); });
     K().on(".sub", function () { if (pet) home(false); else eggPage(""); });
   }
   // 去看養過的那一隻：暫時換牠上場，畫好就換回來
   function visit(x) {
     var a = [pet, st, elem]; pet = x.p; st = x.st; elem = x.e;
-    K().show('<div class="end">' + box() + '</button><div class="side"><h1 tabindex="-1">' + K().Z(K().name(pet, st)) + '</h1><p class="kind">' + K().Z(pet[1]) + "　" + K().Z(K().AGE[st]) + "</p>" + tag() + '<p>' + K().Z("摸|ㄇㄛ 摸|ㄇㄛ 牠|ㄊㄚ") + '</p><button class="sub">' + K().Z("回|ㄏㄨㄟˊ 去|ㄑㄩˋ") + "</button></div></div>");
+    K().show('<div class="end">' + box() + '</button><div class="side"><h1 tabindex="-1">' + K().Z(K().name(pet, st)) + '</h1><p class="kind">' + K().Z(pet[1]) + "　" + K().Z(K().AGE[st]) + "</p>" + tag() + '<p>' + K().Z("摸|ㄇㄛ 摸|ㄇㄛ 牠|ㄊㄚ") + '</p><button class="sub">' + K().Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 頁|ㄧㄝˋ") + "</button></div></div>");
     touch(); K().on(".sub", mine); pet = a[0]; st = a[1]; elem = a[2];
   }
   // 可以進化時問一次；說不要就留著現在的樣子，按鈕還在，想進化隨時可以
@@ -121,7 +121,7 @@
     setTimeout(function () { lock = false; home(true); }, 2900);
   }
   function jobs() {
-    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 職|ㄓˊ 業|ㄧㄝˋ") + '</h1><button class="sub">' + K().Z("回|ㄏㄨㄟˊ 去|ㄑㄩˋ") + '</button></div><p class="fact">書背開頭的號碼，就是職業的號碼。' + (level(9) ? "九種都收集到了，館長解鎖！" : "九種都收集到，會出現隱藏職業。") + '</p><div class="jobs">' + B.map(function (b, i) {
+    K().show('<div class="top"><h1 tabindex="-1">' + K().Z("我|ㄨㄛˇ 的|ㄉㄜ˙ 職|ㄓˊ 業|ㄧㄝˋ") + '</h1><button class="sub">' + K().Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 頁|ㄧㄝˋ") + '</button></div><p class="fact">書背開頭的號碼，就是職業的號碼。' + (level(9) ? "九種都收集到了，館長解鎖！" : "九種都收集到，會出現隱藏職業。") + '</p><div class="jobs">' + B.map(function (b, i) {
       var lv = level(i), c, t = i === 9; if (t) c = lv ? "九類都讀過的人" : "已收集 " + C.filter(function (x, k) { return level(k) > 0; }).length + "／9"; else c = lv === 3 ? "最高等級" : "再借 " + (b.l[lv] - C[i]) + " 本" + (lv ? "升" + K().plain(LV[lv + 1]) : "");
       return '<button data-j="' + i + '"' + (lv ? "" : " disabled") + (job === i ? ' class="now" aria-pressed="true"' : "") + ">" + (t ? "" : '<u class="no">' + b.d + "</u>") + gem(i, lv) + "<b>" + (t && !lv ? "？？？" : K().Z(b.j)) + "</b>" + (lv ? '<strong class="l' + lv + '">' + K().plain(LV[lv]) + "</strong>" : "") + "<em>" + (job === i ? "使用中" : c) + "</em></button>"; }).join("") + "</div>");
     K().on("[data-j]", function (b) { job = +b.getAttribute("data-j"); jobs(); }); K().on(".sub", function () { if (pet) home(false); else eggPage(""); });
