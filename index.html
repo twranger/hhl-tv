@@ -853,8 +853,17 @@
         });
       })();
     }
+    // 只在某一天播的圖：接在 after 那支影片後面，過了那天自己不見（老師 12-31：跨年摸彩感謝頁，隔天就不用）
+    var DAY_PAGE = { day: '2026-12-31', image: 'https://tv.twranger.com/images/raffle1231-thanks.jpg', duration: 15, after: 'raffle1231.mp4' };
+    function addDayPage() {
+      if (petDay() !== DAY_PAGE.day) return;
+      var i, at = slides.length;
+      for (i = 0; i < slides.length; i++) if (String(slides[i].image || '').indexOf(DAY_PAGE.after) > -1) { at = i + 1; break; }
+      slides.splice(at, 0, { type: 'post', title: '', subtitle: '', image: DAY_PAGE.image, duration: DAY_PAGE.duration });
+    }
     function refreshSlides() {
       buildSlides();
+      addDayPage();
       addLadder();
       addPets();
       var sig = JSON.stringify(slides);
