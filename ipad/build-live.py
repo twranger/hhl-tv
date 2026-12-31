@@ -81,15 +81,17 @@ css = css.replace('</style>', '''
 @media (orientation:landscape) and (max-height:760px){#app{padding-top:14px;padding-bottom:14px}.goods{grid-gap:8px!important}.goods button{padding-top:6px;padding-bottom:6px;min-height:0}.gp{height:46px}.gp img{max-height:46px}}
 </style>''')
 # iPad 的 100vh 比真正看得到的高（分頁列、網址列）：改用量出來的高度
-css = re.sub(r'(?<![\w.])(\d+(?:\.\d+)?)vh', r'calc(var(--vh,1vh)*\1)', css)
+css = re.sub(r'(?<![\w.])(-?\d+(?:\.\d+)?)vh', r'calc(var(--vh,1vh)*\1)', css); assert '-calc' not in css
 v = '?v=' + VER; tags = ''.join(f'<script src="{n}.js{v}"></script>' for n in ('bcode', 'rig', 'fx', 'pet', 'shop', 'egg', 'pad'))
 wr('index.html', '<!DOCTYPE html>\n<!-- 這個檔案由 ipad-lab/build-live.py 產生，不要直接改 -->\n<html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><title>我的書寵</title>\n<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="no">\n<link rel="icon" href="p/egg-0.png"><link rel="apple-touch-icon" href="p/shihu-0.png">\n' + css + '</head><body><div id="app"></div>\n<script>(function(){function f(){document.documentElement.style.setProperty("--vh",window.innerHeight/100+"px")}f();window.addEventListener("resize",f);window.addEventListener("orientationchange",function(){setTimeout(f,400)})})();</script>\n<script src="zxing.min.js" async></script>' + tags + '</body></html>\n')
 # ---- 電視牆 ----
 w = ver(rd('world.js')); i = w.index('var CAST = ['); j = w.index('  var prev = 0, sum = 0', i)
 cast = re.search(r'var CAST = (\[\[.*?\]\]), q', w[i:j]).group(1)
-w = w[:i] + '''  // 正式版：外層的電視牆把今天的名單放在 HHLPETS；還沒有人的時候，由這幾隻陪大家（沒有牌子）
+w = w[:i] + '''  // 正式版：外層的電視牆把今天的名單放在 HHLPETS
   var CAST = ''' + cast + ''', out = null; try { out = window.parent !== window ? window.parent : null; } catch (e) {}
-  var q = ((out && out.HHLPETS) || []).slice(0, LIMIT), wait = 0.4; if (!q.length) q = CAST.slice(0, LIMIT).map(function (c) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: "" }; });
+  var q = ((out && out.HHLPETS) || []).slice(0, LIMIT), wait = 0.4; var real = q.map(function (o) { return o.p + o.s; });
+  // 今天來的還不多：真的書寵先上，再由沒有牌子的動物補滿，草地才不會空空的（老師 12-31：只有一隻）
+  q = q.concat(CAST.filter(function (c) { return real.indexOf(c[0] + c[1]) < 0; }).map(function (c) { return { p: c[0], s: c[1], e: c[2], c: c[3], f: c[4], i: "" }; })).slice(0, LIMIT);
 ''' + w[j:]
 w = sub(w, [('LIMIT = 8;', 'LIMIT = old ? 6 : 8;'), ('wait -= dt; ask += dt;', 'wait -= dt;'), (' if (ask > 5) { ask = 0; poll(); }', ''),
     ('no.textContent = "這台電視的瀏覽器畫不出書寵"; return; }', 'no.textContent = "這台電視的瀏覽器畫不出書寵"; fail("webgl"); return; }'),
