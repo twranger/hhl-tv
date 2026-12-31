@@ -24,7 +24,7 @@ live = rd('live/pad.js'); assert live.count('  //SCAN//\n') == 1; wr('pad.js', H
 wr('pet.js', HEAD + sub(ver(rd('pet.js')), [('  if (location.hash === "#all") list(); else window.EGG.start();      // 預設從一顆蛋開始；網址加 #all 直接看八隻\n', '')]))
 # ---- 書寵：資料改由雲端給，按鈕先問過雲端 ----
 egg = ver(rd('egg.js'))
-i, j = egg.index('  function books() {'), egg.index('  function left(n, what)'); egg = egg[:i] + '  function books() { return ""; }\n' + egg[j:]
+i, j = egg.index('  function books() {'), egg.index('  // 今天借的書要帶回家過一夜'); egg = egg[:i] + '  function books() { return ""; }\n' + egg[j:]
 i, j = egg.index('  function page(stage, h, body) {'), egg.index('  function start() {')
 egg = egg[:i] + '''  function page(stage, h, body) {
     K().show('<div class="end">' + stage + '<div class="side"><h1 tabindex="-1">' + K().Z(h) + "</h1>" + body + '<button class="sub bye" data-a="bye">' + K().Z("換|ㄏㄨㄢˋ 下|ㄒㄧㄚˋ 一|ㄧˊ 位|ㄨㄟˋ") + "</button></div></div>");
@@ -35,6 +35,7 @@ egg = egg[:i] + '''  function page(stage, h, body) {
 ''' + egg[j:]
 egg = sub(egg, [
     ('NEED = [0, 10, 15]', 'NEED = [0, 30, 50]'), ('var TVOK = true;', 'var TVOK = false, V = null;'),
+    ('function wait() { return 0; }', 'function wait() { return V && V.w || 0; }'),
     ('  function top() { return', '  function top() { return V ? V.e :'),
     ('  function start() { reset(); eggPage(""); }', '  function start(v) { reset(); load(v); if (!pet) eggPage(""); else if (ready()) evolve(); else home(true); }'),
     ('K().on(".knock button", function (b) { pet = find(b.getAttribute("data-i")); hatch(); });', 'K().on(".knock button", function (b) { window.PAD.act({ op: "hatch", p: b.getAttribute("data-i") }, hatch); });'),
