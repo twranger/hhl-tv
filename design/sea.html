@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>書海水族館樣張</title>
+<meta name="claude:search" content="圖書室電視牆的水族館風格樣張。蠟筆質感的書中生物在發光的海裡游泳，翻開的書像魚群一樣飛過，字變成泡泡往上飄。點水面可以撒字給牠們吃，按按鈕可以看收到禮物時的大特寫。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101a4a;color:#f4f8ff;font:16px/1.6 "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}canvas{display:block;width:100%;max-width:calc((100vh - 84px)*16/9);margin:auto;aspect-ratio:16/9;cursor:pointer}canvas:fullscreen{max-width:none;width:100vw;height:100vh;object-fit:contain}.b{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 16px;max-width:1500px;margin:auto}button{font:inherit;font-weight:700;min-height:48px;padding:0 18px;border-radius:8px;border:2px solid #ffe08a;background:transparent;color:#ffe08a;cursor:pointer}button:hover{text-decoration:underline}button:active{background:#26347a}button:focus-visible{outline:3px solid #fff;outline-offset:2px}.m{background:#ffe08a;color:#17225a}p{margin:0}</style></head><body>
+<canvas id="c" width="1920" height="1080" role="img" aria-label="書中生物在海裡游泳的動畫"></canvas>
+<div class="b"><button class="m" id="g">有人送禮物</button><button id="f">放大到全螢幕</button><p>點水面，撒字給牠們吃。</p></div>
+<script src="art.js"></script><script src="sea.js"></script>
+<script>document.getElementById("g").onclick=function(){window.gift()};document.getElementById("f").onclick=function(){var c=document.getElementById("c");if(c.requestFullscreen)c.requestFullscreen().catch(function(){})}</script></body></html>

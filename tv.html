@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><title>地下室的電視牆</title><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex">
+<style>
+/* Chromium 53：不用 grid、gap、inset。所有尺寸用 vw，1920 寬時 1vw = 19.2px */
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#33243f;color:#fff6e6;font-family:"Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif}
+#s{position:absolute;left:0;top:50%;width:100vw;height:56.25vw;margin-top:-28.125vw;overflow:hidden;background:#33243f}
+.sc{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .7s;will-change:opacity}.sc.on{opacity:1}
+h1{position:absolute;left:4vw;top:2.4vw;margin:0;font-size:4vw;line-height:1.25;font-weight:700;z-index:2}
+.cap{position:absolute;left:4vw;right:4vw;bottom:2.4vw;margin:0;font-size:2.7vw;line-height:1.4;font-weight:700;z-index:3}
+.a{position:absolute}.a svg,.b svg{display:block;width:100%}
+.fill svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.bob{animation:bob 2.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-1vw)}}
+.walk{animation:walk 14s linear infinite alternate}@keyframes walk{from{transform:translateX(-3vw)}to{transform:translateX(5vw)}}
+.in{animation:in 1.5s cubic-bezier(.2,.7,.3,1) both}@keyframes in{from{transform:translateX(-60vw)}to{transform:none}}
+.pop{animation:pop .8s ease-out both}@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.shake{animation:sh .5s ease-in-out 4}@keyframes sh{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.row{position:absolute;left:4vw;right:4vw;display:-webkit-flex;display:flex;justify-content:space-around;align-items:flex-end}
+.tag{font-size:2.2vw;font-weight:700;text-align:center;line-height:1.4}
+.wl,.wr{animation:fl .55s ease-in-out infinite}@keyframes fl{50%{transform:scaleX(.45)}}
+.drift{animation:dr 16s ease-in-out infinite alternate}@keyframes dr{0%{transform:translate(0,0)}40%{transform:translate(14vw,-6vw)}100%{transform:translate(28vw,3vw)}}
+.gone{animation:gone 5s ease-in both}@keyframes gone{from{transform:translate(0,0)}to{transform:translate(56vw,-34vw)}}
+#rain{position:absolute;left:0;top:0;width:100%;height:100%;z-index:9;pointer-events:none;overflow:hidden}
+#rain i{position:absolute;top:-12vw;width:.7vw;height:14vw;border-radius:1vw;opacity:0;animation:me 1.5s ease-in both}@keyframes me{0%{transform:rotate(28deg) translateY(-10vw);opacity:0}15%{opacity:1}100%{transform:rotate(28deg) translateY(84vw);opacity:.1}}
+.film{position:absolute;top:10.5vw;left:0;white-space:nowrap;will-change:transform}.film span{display:inline-block;width:43vw;margin-left:1.6vw}.film svg{width:100%;display:block;border-radius:1vw}
+.bar{height:1.3vw;border-radius:1vw;background:#251a2f;overflow:hidden;margin:.8vw auto 0;width:78%}.bar b{display:block;height:100%;background:#ffd05a;transform-origin:0 0}
+</style></head><body><div id="s"></div><script src="art.js"></script><script src="net.js"></script><script src="tv.js"></script></body></html>

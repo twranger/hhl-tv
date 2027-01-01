@@ -1,0 +1,11 @@
+/* 老師測試台：在 iPad 畫面外面，學生不會看到 */
+html,body{height:100%;margin:0}body{background:#24352e;color:#f2f1e6;font:17px/1.5 "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+*{box-sizing:border-box}button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px;background:#36493f;text-align:center;padding:4px 10px}button:hover{background:#455b50}button:focus{outline:3px solid #e9ac35;outline-offset:2px}
+.lb{display:flex;height:100%;align-items:center;justify-content:center;padding:22px}
+.dev{flex:none;position:relative;background:#0f1613;border-radius:34px;overflow:hidden}.dev iframe{border:0;position:absolute;left:0;top:0;-webkit-transform-origin:0 0;transform-origin:0 0;background:#dbe5b9}
+.pn{width:380px;flex:none;margin-left:36px;max-height:100%;overflow:auto;padding:4px}.pn h2{font-size:24px;line-height:1.4;margin:0}.pn p{margin:0}.pn .q{color:#b9c6bb}
+.pn h3{font-size:17px;margin:20px 0 8px}.bk{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:8px}.bk button{min-height:54px;font-weight:700}.sg{display:flex;background:#1a2822;border-radius:14px;padding:4px;margin-top:10px}.sg button{flex:1;background:none}.sg .on{background:#f2f1e6;color:#22392f;font-weight:700}
+.ct{display:flex;align-items:center;background:#fdfbf4;color:#22392f;border-radius:14px;padding:8px 16px}.ct img{width:74px;height:74px;object-fit:contain;margin-right:14px}
+.od{display:grid;grid-template-columns:86px 1fr 46px;grid-gap:4px 10px;align-items:center;font-size:16px}.od i{display:block;height:8px;border-radius:4px;background:#e9ac35}.od u{text-decoration:none;text-align:right}
+.ft{display:flex;margin-top:20px}.ft button{flex:1}.ft button+button{margin-left:8px}.tab{display:none}
+@media (max-width:1050px){.lb{display:block;padding:0}.dev{border-radius:0}.pn{position:fixed;right:0;top:0;bottom:0;width:340px;margin:0;padding:18px;background:#24352e;display:none}.show .pn{display:block}.tab{display:block;position:fixed;right:8px;top:8px;z-index:2;opacity:.85}.show .tab{right:348px}}
