@@ -1,4 +1,4 @@
-// 這個檔案由 ipad-lab/build-live.py 產生，不要直接改
+// 這個檔案由 ipad-next/build-live.py 產生，不要直接改
 // iPad 正式頁：掃借書證 → 看自己的書寵 → 換下一位。掃證和書寵在同一頁，相機整天開著，不用每次按同意（老師 12-30）。只用 ES5（iOS 12）。
 // 證號只在這台 iPad 上換成匿名代號，不送出去。畫面上不會出現姓名、班級、座號。
 (function () {
@@ -128,7 +128,7 @@
     }).then(null, no);
   }
   // 上電視牆：只送座號和書寵的樣子，不帶匿名代號，雲端對不起來
-  function tv(w) { var v = window.EGG.look(), b = { op: "tv", p: v.p, s: v.s, e: v.e, c: v.c, f: v.f }; if (seat) b.i = seat; else b.w = w; if (w === "show") b.g = 1; post(PAIR, b, function () {}); }
+  function tv(w) { var v = window.EGG.look(w), b = { op: "tv", p: v.p, s: v.s, e: v.e, c: v.c, f: v.f }; if (seat) b.i = seat; else b.w = w; if (w === "show") b.g = 1; post(PAIR, b, function () {}); }
   function hashed(card) {
     if (!PAIR) return note("這台還沒配對", "請老師在櫃台電腦的設定頁按「顯示 iPad 配對碼」，再用這台掃一下。", 6000);
     if (busy) return; busy = true; cur = "load"; clearTimeout(Scan.t); var ph = document.getElementById("ph"); if (ph) { ph.className = "ph yes"; ph.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 52 L43 73 L79 31"/></svg><p>找到了，書寵走過來了</p>'; }
@@ -161,6 +161,6 @@
   document.addEventListener("visibilitychange", function () { if (document.hidden) Scan.drop(); else { Scan.tries = 0; if (cur === "home") home(); } });
   setInterval(function () { Scan.watch(); }, 3000);
   Scan.back = /back/.test(location.hash);
-  window.PAD = { act: act, home: home, card: hashed };
+  window.PAD = { act: act, send: function (b) { b.h = me; if (me) post(PAIR, b, function () {}); }, home: home, card: hashed };
   home();
 })();

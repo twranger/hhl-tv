@@ -1,4 +1,4 @@
-// 這個檔案由 ipad-lab/build-live.py 產生，不要直接改
+// 這個檔案由 ipad-next/build-live.py 產生，不要直接改
 // 書寵的光：花、蝴蝶、螢火蟲、蜻蜓、漣漪。全部用程式畫，電視牆和 iPad 共用同一套。只用 ES5。
 (function () {
   "use strict";
