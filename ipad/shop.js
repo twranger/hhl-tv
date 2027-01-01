@@ -1,4 +1,4 @@
-// 這個檔案由 ipad-lab/build-live.py 產生，不要直接改
+// 這個檔案由 ipad-next/build-live.py 產生，不要直接改
 // 書寵的商店（測試版）：借一本得 1 枚書幣，買道具、夥伴、足跡、裝飾。夥伴和足跡會跟著牠上電視牆，不用「戴」，所以不會有合不合頭的問題。花書幣不會扣進化的本數。只用 ES5。
 (function () {
   "use strict";
@@ -29,9 +29,9 @@
   function price(n) { return '<span class="coin" aria-hidden="true"></span>' + n; }
   function open(view, back) {
     var P = K(), g = window.EGG, m = g.coins(), T = { toy: ["玩|ㄨㄢˊ", "收|ㄕㄡ 起|ㄑㄧˇ 來|ㄌㄞˊ"], mate: ["一|ㄧˋ 起|ㄑㄧˇ 走|ㄗㄡˇ", "先|ㄒㄧㄢ 休|ㄒㄧㄡ 息|ㄒㄧˊ"], step: ["用|ㄩㄥˋ 這|ㄓㄜˋ 個|ㄍㄜ˙", "收|ㄕㄡ 起|ㄑㄧˇ 來|ㄌㄞˊ"], deco: ["擺|ㄅㄞˇ 出|ㄔㄨ 來|ㄌㄞˊ", "收|ㄕㄡ 起|ㄑㄧˇ 來|ㄌㄞˊ"] };
-    P.show('<div class="top shoptop"><span class="boss">' + pic("boss", 0) + '</span><h1 tabindex="-1">' + P.Z("小|ㄒㄧㄠˇ 鼠|ㄕㄨˇ 商|ㄕㄤ 店|ㄉㄧㄢˋ") + '</h1><p class="purse" aria-label="有 ' + m + ' 枚書幣">' + price(m) + '</p><button class="sub">' + P.Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 頁|ㄧㄝˋ") + '</button></div><p class="fact how">借一本沒借過的書，得 1 枚書幣，明天拿到。</p><div class="shop"><div class="try">' + view + '</div><div class="goods">' + S.map(function (x, i) {
+    P.show('<div class="book"><div class="top"><button class="sub">' + P.Z("回|ㄏㄨㄟˊ 上|ㄕㄤˋ 頁|ㄧㄝˋ") + '</button><h1 tabindex="-1">' + P.Z("小|ㄒㄧㄠˇ 鼠|ㄕㄨˇ 商|ㄕㄤ 店|ㄉㄧㄢˋ") + '</h1><span class="r" aria-label="有 ' + m + ' 枚書幣">' + price(m) + '</span></div><p class="fact">借一本沒借過的書，得 1 枚書幣，明天拿到。</p><div class="shop"><div class="try">' + view + '</div><div class="goods">' + S.map(function (x, i) {
       var h = own[x[0]], u = h && using(x), poor = !h && x[3] > m, n = P.plain(x[1]);
-      return '<button data-g="' + i + '"' + (poor ? " disabled" : "") + ' class="' + (u ? "use" : h ? "own" : "") + '" aria-label="' + n + (h ? "，" + P.plain(T[x[2]][u ? 1 : 0]) : "，" + x[3] + " 枚書幣" + (poor ? "，還差 " + (x[3] - m) + " 枚" : "")) + '"><span class="gp">' + pic(x[0], 0) + "</span><b>" + P.Z(x[1]) + "</b><em>" + (h ? P.Z(T[x[2]][u ? 1 : 0]) : poor ? "還差 " + (x[3] - m) + " 枚" : price(x[3])) + "</em></button>"; }).join("") + "</div></div>");
+      return '<button data-g="' + i + '"' + (poor ? " disabled" : "") + ' class="' + (u ? "use" : h ? "own" : "") + '" aria-label="' + n + (h ? "，" + P.plain(T[x[2]][u ? 1 : 0]) : "，" + x[3] + " 枚書幣" + (poor ? "，還差 " + (x[3] - m) + " 枚" : "")) + '"><span class="gp">' + pic(x[0], 0) + "</span><b>" + P.Z(x[1]) + "</b><em>" + (h ? P.Z(T[x[2]][u ? 1 : 0]) : poor ? "還差 " + (x[3] - m) + " 枚" : price(x[3])) + "</em></button>"; }).join("") + "</div></div></div>");
     g.wake(); P.on(".sub", back);
     P.on("[data-g]", function (b) { var x = S[+b.getAttribute("data-g")], y = window.pageYOffset; window.PAD.act(own[x[0]] ? { op: "wear", g: x[0], on: !using(x) } : { op: "buy", g: x[0] }, function () { g.shop(); window.scrollTo(0, y); var f = P.app.querySelector('[data-g="' + b.getAttribute("data-g") + '"]'); if (f) f.focus(); }); });
   }
